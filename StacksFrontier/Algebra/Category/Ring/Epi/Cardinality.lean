@@ -796,7 +796,7 @@ theorem epi_quotient_jacobson_fg (R S : Type u) [CommRing R] [CommRing S] (f : R
       rw [Algebra.smul_def, RingHom.algebraMap_toAlgebra, mul_one]
     rw [he]
     exact Submodule.smul_mem _ r (Submodule.mem_span_singleton_self _)
-  simpa using Submodule.add_mem_sup h1 hr
+  simpa [hJ] using Submodule.add_mem_sup h1 hr
 
 /-- If `R` is finite and `f : R → S` is a ring epimorphism, then `S` is module-finite over `R`
 (via the algebra structure induced by `f`). -/

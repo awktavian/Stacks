@@ -159,8 +159,8 @@ lemma iSupIndep_of_disjoint_biSup_lt {α : Type*} [CompleteLattice α] [IsModula
     · have hm : s.max' hs ∈ s := s.max'_mem hs
       have hdis : Disjoint (F (s.max' hs)) ((s.erase (s.max' hs)).sup F) :=
         (h (s.max' hs)).mono_right <| Finset.sup_le fun j hj =>
-          le_biSup F (lt_of_le_of_ne (s.le_max' j (Finset.mem_of_mem_erase hj))
-            (Finset.ne_of_mem_erase hj))
+          le_iSup₂ (f := fun j (_ : j < s.max' hs) => F j) j
+            (lt_of_le_of_ne (s.le_max' j (Finset.mem_of_mem_erase hj)) (Finset.ne_of_mem_erase hj))
       rw [← Finset.insert_erase hm]
       exact (ih _ (Finset.erase_ssubset hm)).insert hdis
 

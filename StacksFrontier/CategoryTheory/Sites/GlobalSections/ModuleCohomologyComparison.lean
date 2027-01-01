@@ -23,6 +23,8 @@ public import Mathlib.RingTheory.Flat.Equalizer
 public import Mathlib.RingTheory.Flat.TorsionFree
 public import StacksCore.CategoryTheory.Abelian.DeltaFunctor.Effaceable
 public import StacksCore.Tactic.StacksAttribute
+public import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
+public import Mathlib.CategoryTheory.Abelian.Exact
 
 /-!
 # Cohomology of sheaves of modules and of their underlying abelian sheaves

@@ -230,5 +230,5 @@ theorem krullIntersection_eq_bot_of_le_jacobson
     {M : Type*} [AddCommGroup M] [Module R M] [Module.Finite R M]
     (I : Ideal R) (hI : I ≤ Ideal.jacobson ⊥) :
     krullIntersection M I = ⊥ :=
-  Ideal.iInf_pow_smul_eq_bot_of_le_jacobson I hI
+  Ideal.iInf_pow_smul_eq_bot_of_le_jacobson I (hI.trans_eq Ideal.jacobson_bot)
 

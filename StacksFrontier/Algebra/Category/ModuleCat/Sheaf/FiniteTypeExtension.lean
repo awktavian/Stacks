@@ -7,6 +7,7 @@ public import Mathlib.CategoryTheory.Sites.Spaces
 public import Mathlib.Topology.Sheaves.Abelian
 public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.EpiLocallySurjective
 public import StacksCore.Tactic.StacksAttribute
+public import Mathlib.Algebra.Category.Grp.FilteredColimits
 
 /-!
 # Finite type sheaves of modules are closed under extensions

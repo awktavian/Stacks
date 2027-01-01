@@ -10,6 +10,8 @@ public import Mathlib.CategoryTheory.Triangulated.TStructure.TruncLTGE
 public import Mathlib.Combinatorics.Quiver.ReflQuiver
 public import Mathlib.Logic.Equiv.Fin.Basic
 public import StacksFrontier.CategoryTheory.Triangulated.ZeroRetract
+public import Mathlib.CategoryTheory.ObjectProperty.BinaryProductsClosure
+public import Mathlib.CategoryTheory.ObjectProperty.LimitsClosure
 
 /-!
 # Operations on full subcategories of a triangulated category

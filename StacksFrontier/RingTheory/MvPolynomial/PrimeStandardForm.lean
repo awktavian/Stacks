@@ -364,7 +364,7 @@ private lemma map_finSuccEquiv_span_X_image {k : Type*} [CommRing k] {m e : ℕ}
     Set.image_insert_eq, Set.image_insert_eq, Ideal.span_insert, sup_comm]
   congr 1
   · rw [← Set.image_comp, ← Set.image_comp, ← Set.image_comp]
-    congr 1
+    congr 2
     funext i
     simp [finSuccEquiv_X_succ]
   · rw [show ((finSuccEquiv k m).toAlgHom) (X 0) = (Polynomial.X : (MvPolynomial (Fin m) k)[X])

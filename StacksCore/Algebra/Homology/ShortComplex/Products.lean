@@ -2,6 +2,9 @@ module
 
 public import Mathlib.Algebra.Category.Grp.AB
 import StacksCore.Tactic.StacksAttribute
+public import Mathlib.Algebra.Homology.ShortComplex.Abelian
+public import Mathlib.CategoryTheory.Abelian.FunctorCategory
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-! # Homology of a product of short complexes (Stacks 060K, exactness of products)
 

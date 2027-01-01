@@ -2,6 +2,8 @@ module
 
 public import Mathlib.Algebra.Category.Grp.AB
 public import Mathlib.CategoryTheory.Sites.LocallyBijective
+public import Mathlib.Algebra.Category.Grp.FilteredColimits
+public import Mathlib.CategoryTheory.Limits.Preserves.Filtered
 
 /-!
 # Sheafification of abelian presheaves on a small site

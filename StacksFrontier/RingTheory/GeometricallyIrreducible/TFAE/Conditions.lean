@@ -552,6 +552,10 @@ theorem geomIrred_fields_colimit
         hF'
     set ι := Algebra.TensorProduct.map E'.val F'.val with hι
     -- ι is injective
+    -- Instance search for `Module.Flat L F'` runs out of heartbeats on Mathlib 6c9a0a07 (it tries
+    -- the Dedekind/torsion-free, faithfully flat and étale routes before `Module.Flat.of_free`),
+    -- so the instance is given here: a vector space is free, hence flat.
+    have : Module.Flat L F' := Module.Flat.of_free
     have hinj : Function.Injective ι := fun _ _ hab =>
       TensorProduct.map_injective_of_flat_flat E'.val.toLinearMap F'.val.toLinearMap
         E'.val.injective F'.val.injective hab

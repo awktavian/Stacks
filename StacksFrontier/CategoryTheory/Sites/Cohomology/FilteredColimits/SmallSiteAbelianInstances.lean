@@ -5,6 +5,7 @@ public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Sheaf
 public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.EnoughInjectives
 public import Mathlib.CategoryTheory.Sites.GlobalSections
 import StacksCore.Tactic.EgaSgaAttribute
+public import Mathlib.Algebra.Category.Grp.FilteredColimits
 
 /-!
 # Abelian sheaves on a site: enough injectives, and additivity of global sections

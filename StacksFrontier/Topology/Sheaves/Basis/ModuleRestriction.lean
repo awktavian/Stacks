@@ -48,7 +48,6 @@ universe u w
 -- Since Lean 4.34 instance synthesis will not unfold a semireducible definition, so without
 -- this the `Category (SheafOfModules 𝒪)` instance cannot be matched against a sheaf of rings
 -- presented as `𝒪 : TopCat.Sheaf RingCat X`.
-attribute [local instance_reducible] TopCat.Sheaf
 
 -- Likewise `PresheafOfModules.presheaf` is a plain `def`, so the module-sections spelling
 -- `M.val.obj (op V)` and the underlying-abelian-group spelling `M.toSheaf.obj.obj (op V)` are

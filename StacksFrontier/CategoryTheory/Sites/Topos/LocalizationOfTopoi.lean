@@ -35,6 +35,7 @@ public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
 import StacksCore.Tactic.EgaSgaAttribute
+public import Mathlib.CategoryTheory.Comma.Presheaf.Basic
 
 /-!
 # Sheaves on the site `C/F` of elements of a sheaf

@@ -9,6 +9,8 @@ public import Mathlib.CategoryTheory.Localization.Adjunction
 public import Mathlib.Combinatorics.Quiver.ReflQuiver
 public import Mathlib.Data.Int.ConditionallyCompleteOrder
 import StacksCore.Tactic.EgaSgaAttribute
+public import Mathlib.CategoryTheory.Abelian.FunctorCategory
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 @[expose] public section
 

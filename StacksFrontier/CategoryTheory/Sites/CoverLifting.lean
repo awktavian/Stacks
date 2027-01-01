@@ -4,6 +4,7 @@ public import Mathlib.CategoryTheory.Sites.CoverLifting
 public import Mathlib.CategoryTheory.Sites.Pullback
 public import Mathlib.CategoryTheory.Sites.Limits
 public import StacksCore.Tactic.StacksAttribute
+public import Mathlib.CategoryTheory.Limits.Preserves.FunctorCategory
 
 /-!
 # The sheaf pullback along a cocontinuous functor

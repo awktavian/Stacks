@@ -69,12 +69,17 @@ open Limits ZeroObject
 
 variable (C : Type u) [Category.{v} C] [HasZeroMorphisms C]
 
-/-- The relations `[S.X₂] - [S.X₁] - [S.X₃]` in the free abelian group on the objects of `C`,
-one for each short exact sequence `S`. -/
-inductive GrothendieckGroup.relations : Set (FreeAbelianGroup C)
+/-- `IsRelation C x` says that `x` is one of the relations `[S.X₂] - [S.X₁] - [S.X₃]` in the free
+abelian group on the objects of `C`, one for each short exact sequence `S`. -/
+inductive GrothendieckGroup.IsRelation : FreeAbelianGroup C → Prop
   /-- The relation `[S.X₂] - [S.X₁] - [S.X₃]` of a short exact sequence `S`. -/
   | ofShortExact {S : ShortComplex C} (hS : S.ShortExact) :
-      relations (.of S.X₂ - .of S.X₁ - .of S.X₃)
+      IsRelation (.of S.X₂ - .of S.X₁ - .of S.X₃)
+
+/-- The relations `[S.X₂] - [S.X₁] - [S.X₃]` in the free abelian group on the objects of `C`,
+one for each short exact sequence `S`. -/
+def GrothendieckGroup.relations : Set (FreeAbelianGroup C) :=
+  {x | GrothendieckGroup.IsRelation C x}
 
 /-- The Grothendieck group `K₀(C)`: the free abelian group on the objects of `C` modulo
 `[S.X₂] = [S.X₁] + [S.X₃]` for every short exact sequence `S`. -/
@@ -110,14 +115,14 @@ lemma mk_eq_zero_iff {x : FreeAbelianGroup C} :
     mk x = 0 ↔ x ∈ AddSubgroup.closure (relations C) :=
   QuotientAddGroup.eq_zero_iff x
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The universal property: a function on objects that is additive on short exact sequences
 induces a homomorphism out of `K₀(C)`. -/
 def lift (f : C → G) (hf : ∀ ⦃S : ShortComplex C⦄, S.ShortExact → f S.X₂ = f S.X₁ + f S.X₃) :
     GrothendieckGroup C →+ G :=
   QuotientAddGroup.lift _ (FreeAbelianGroup.lift f) <| (AddSubgroup.closure_le _).2 <| by
-    rw [Set.subset_def]
-    intro x hx
-    cases hx with | ofShortExact hS => simp [hf hS]
+    rintro _ ⟨hS⟩
+    simp [hf hS]
 
 /-- `lift f hf` sends the class of a formal sum of objects `x` to `FreeAbelianGroup.lift f x`. -/
 @[simp]
@@ -141,10 +146,11 @@ lemma induction_on {motive : GrothendieckGroup C → Prop} (x : GrothendieckGrou
 /-- The class `[X]` of an object `X` in `K₀(C)`. -/
 abbrev of (X : C) : GrothendieckGroup C := mk (FreeAbelianGroup.of X)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The class of the middle term of a short exact sequence is the sum of the other two. -/
 @[stacks 02MU "the relation `[B] = [A] + [C]` of a short exact sequence"]
 lemma additivity {S : ShortComplex C} (hS : S.ShortExact) : of S.X₂ = of S.X₁ + of S.X₃ := by
-  have h := mk_eq_zero_iff.2 (AddSubgroup.mem_closure_of_mem (relations.ofShortExact hS))
+  have h := mk_eq_zero_iff.2 (AddSubgroup.mem_closure_of_mem (IsRelation.ofShortExact hS))
   rwa [map_sub, map_sub, sub_sub, sub_eq_zero] at h
 
 variable {D : Type u'} [Category.{v'} D] [HasZeroMorphisms D]
@@ -170,6 +176,7 @@ lemma of_eq_of_iff {X Y : C} :
       AddSubgroup.closure (relations C) :=
   mk_eq_mk_iff
 
+set_option backward.isDefEq.respectTransparency false in
 /-- `lift f hf` sends the class of an object `X` to `f X`. This is not a `simp` lemma: `simp`
 proves it from `lift_mk` and `FreeAbelianGroup.lift_apply_of`, since `of X` is
 `mk (FreeAbelianGroup.of X)`. -/
@@ -253,6 +260,7 @@ section map
 
 variable {E : Type*} [Category* E] [HasZeroMorphisms E]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- `K₀(F)` sends the class of `X` to the class of `F(X)`. -/
 @[simp, stacks 02MV "`K₀(F)[A] = [F(A)]`"]
 lemma map_of (F : C ⥤ D) [F.PreservesZeroMorphisms]

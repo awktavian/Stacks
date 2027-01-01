@@ -7,6 +7,7 @@ public import Mathlib.CategoryTheory.Abelian.LeftDerived
 public import Mathlib.CategoryTheory.Generator.Presheaf
 public import Mathlib.CategoryTheory.Limits.FunctorCategory.EpiMono
 import StacksCore.Tactic.StacksAttribute
+public import Mathlib.CategoryTheory.Abelian.FunctorCategory
 
 /-!
 # Homology on a category

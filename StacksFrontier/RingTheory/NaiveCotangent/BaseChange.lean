@@ -471,7 +471,7 @@ Under flatness it is the underlying map of the Mathlib iso
   (via `Algebra.Extension.toBaseChange_toRingHom` + `RingHom.algebraMap_toAlgebra`,
   with `letI := Algebra.Extension.algebraBaseChange P R'`);
 - `hbk : Function.Bijective (((P.toBaseChange R').mapKer halg).liftBaseChange (P.baseChange).Ring)`
-  reuses `statement1_kerEquiv`: `subtype ∘ₗ Hm = kerMapPrime` (via `LinearMap.liftBaseChange_comp`,
+  reuses `statement1_kerEquiv`: `subtype ∘ₗ Hm = kerMapPrime` (via `LinearMap.comp_liftBaseChange`,
   `Algebra.Extension.Hom.mapKer`, `toBaseChange_toRingHom`), so `Hm`'s bijectivity transfers
   from `kerMapPrime`'s (range = I', injective).
 
@@ -493,7 +493,7 @@ theorem cotComparison1_bijective [Module.Flat R R'] (P : Algebra.Extension R S) 
     set Hm := LinearMap.liftBaseChange (P.baseChange (T := R')).Ring
         ((P.toBaseChange R').mapKer halg) with hHm
     have hsub : (P.baseChange (T := R')).ker.subtype ∘ₗ Hm = kerMapPrime R' P := by
-      rw [hHm, LinearMap.liftBaseChange_comp]
+      rw [hHm, LinearMap.comp_liftBaseChange]
       congr 1
     have hkmInj : Function.Injective (kerMapPrime R' P) := by
       rw [← hek]

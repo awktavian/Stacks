@@ -9,6 +9,7 @@ public import Mathlib.CategoryTheory.Preadditive.Injective.Preserves
 public import Mathlib.CategoryTheory.Sites.Pullback
 public import Mathlib.Combinatorics.Quiver.ReflQuiver
 import StacksCore.Tactic.EgaSgaAttribute
+public import Mathlib.Algebra.Category.Grp.FilteredColimits
 
 @[expose] public section
 

@@ -315,12 +315,12 @@ lemma rightHomologyData_ι_edgeEpiStep_compatibility [E.HasEdgeEpiAt pq' r]
 end
 
 /-- The set of pages `r` from which all differentials into `pq` vanish. -/
-def hasEdgeMonoSet (pq : ι) : Set ℤ  :=
-  fun r => r₀ ≤ r ∧ ∀ (r' : ℤ) (_ : r ≤ r'), E.HasEdgeMonoAt pq r'
+def hasEdgeMonoSet (pq : ι) : Set ℤ :=
+  {r | r₀ ≤ r ∧ ∀ (r' : ℤ) (_ : r ≤ r'), E.HasEdgeMonoAt pq r'}
 
 /-- The set of pages `r` from which all differentials out of `pq` vanish. -/
 def hasEdgeEpiSet (pq : ι) : Set ℤ :=
-  fun r => r₀ ≤ r ∧ ∀ (r' : ℤ) (_ : r ≤ r'), E.HasEdgeEpiAt pq r'
+  {r | r₀ ≤ r ∧ ∀ (r' : ℤ) (_ : r ≤ r'), E.HasEdgeEpiAt pq r'}
 
 section
 

@@ -261,13 +261,17 @@ private theorem bijective_lift [Nonempty Λ] [IsDirectedOrder Λ] (hSf : Monoton
     Function.Bijective (DirectLimit.Algebra.lift (fun l => Quo R A (Sf l) (Ef l))
       (fun _i _j h => trans R A (hSf h) (hEf h)) A (fun l => toA R A (Sf l) (Ef l))
       (fun _i _j h x => toA_trans R A (hSf h) (hEf h) x)) := by
-  refine ⟨(injective_iff_map_eq_zero _).2 fun z hz => ?_, fun a => ?_⟩
-  · obtain ⟨l, x, rfl⟩ := DirectLimit.exists_eq_mk _ z
+  refine ⟨fun z w hzw => ?_, fun a => ?_⟩
+  · obtain ⟨l, x, x', rfl, rfl⟩ := DirectLimit.exists_eq_mk₂ _ z w
     obtain ⟨y, rfl⟩ := Ideal.Quotient.mk_surjective x
-    have h0 : evOn R A (Sf l) y = 0 := hz
-    obtain ⟨l', hll', hy⟩ := hker l y h0
-    rw [DirectLimit.exists_eq_zero]
-    exact ⟨l', hll', trans_mk_eq_zero R A (hSf hll') (hEf hll') y hy h0⟩
+    obtain ⟨y', rfl⟩ := Ideal.Quotient.mk_surjective x'
+    have h0 : evOn R A (Sf l) (y - y') = 0 := by
+      rw [map_sub, sub_eq_zero]
+      exact hzw
+    obtain ⟨l', hll', hy⟩ := hker l (y - y') h0
+    refine Quotient.sound ⟨l', hll', hll', sub_eq_zero.1 ?_⟩
+    rw [← map_sub, ← map_sub]
+    exact trans_mk_eq_zero R A (hSf hll') (hEf hll') (y - y') hy h0
   · obtain ⟨l, hl⟩ := hmem a
     obtain ⟨x, hx⟩ := (evOn R A (Sf l)).mem_range.mp ((range_evOn R A (Sf l)).ge hl)
     exact ⟨⟦⟨l, Ideal.Quotient.mk _ x⟩⟧, hx⟩

@@ -43,9 +43,9 @@ namespace Stacks.Cohomology
 product of whose members over `U` lie in `B`. -/
 public def HasIntersectionsIn {C : Type u} [Category.{v} C] (B : Set C) {U : C}
     (E : PreZeroHypercover.{w} U) : Prop :=
-  Finite E.I₀ ∧ B U ∧ (∀ i, B (E.X i)) ∧
+  Finite E.I₀ ∧ U ∈ B ∧ (∀ i, E.X i ∈ B) ∧
     ∀ (n : ℕ) (a : Fin (n + 1) → E.I₀),
-      ∃ t : WidePullbackCone (fun i ↦ E.f (a i)), Nonempty (IsLimit t) ∧ B t.pt
+      ∃ t : WidePullbackCone (fun i ↦ E.f (a i)), Nonempty (IsLimit t) ∧ t.pt ∈ B
 
 end Stacks.Cohomology
 

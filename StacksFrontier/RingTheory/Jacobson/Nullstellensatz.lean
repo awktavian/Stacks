@@ -387,7 +387,7 @@ lemma Ideal.jacobson_bot_eq_bot_of_rank_lt_card {K : Type u} {A : Type v} [Field
 theorem isJacobsonRing_of_rank_lt_card {K : Type u} {A : Type v} [Field K] [CommRing A]
     [Algebra K A] (h : lift.{u} (Module.rank K A) < lift.{v} #K) : IsJacobsonRing A := by
   refine isJacobsonRing_iff_prime_eq.mpr fun P hP ↦ ?_
-  rw [Ideal.jacobson_eq_iff_jacobson_quotient_eq_bot]
+  rw [Ideal.jacobson_eq_iff_jacobson_quotient_eq_bot, ← Ideal.jacobson_bot]
   exact Ideal.jacobson_bot_eq_bot_of_rank_lt_card
     ((lift_le.mpr (P.rank_quotient_le K)).trans_lt h)
 

@@ -5,6 +5,7 @@ import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Basic
 public import Mathlib.CategoryTheory.Filtered.Final
 public import Mathlib.CategoryTheory.Functor.OfSequence
 public import Mathlib.CategoryTheory.Preadditive.AdditiveFunctor
+import Mathlib.CategoryTheory.Limits.Preserves.FunctorCategory
 
 /-!
 # Countable direct sums and the presentation of a colimit over `ℕ`

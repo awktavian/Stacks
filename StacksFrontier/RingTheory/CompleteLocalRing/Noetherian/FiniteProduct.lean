@@ -124,9 +124,8 @@ private lemma finite_isAdicComplete_of_complete
   set m : Ideal R := IsLocalRing.maximalIdeal R with hm
   rw [IsAdicComplete.map_algebraMap_iff m S]
   have hHaus : IsHausdorff m S := by
-    have hjac : m ≤ (⊥ : Ideal R).jacobson := IsLocalRing.maximalIdeal_le_jacobson ⊥
     have hbot : (⨅ i, m ^ i • (⊤ : Submodule R S)) = ⊥ :=
-      Ideal.iInf_pow_smul_eq_bot_of_le_jacobson m hjac
+      Ideal.iInf_pow_smul_eq_bot_of_isLocalRing m (IsLocalRing.maximalIdeal.isMaximal R).ne_top
     refine ⟨fun x hx => ?_⟩
     have hmem : x ∈ (⨅ i, m ^ i • (⊤ : Submodule R S)) := by
       rw [Submodule.mem_iInf]
@@ -489,7 +488,7 @@ private lemma S3a_artinian_coi_fin {A : Type*} [CommRing A] [IsArtinianRing A] :
       rw [heqi]
       exact hlocB I
     exact S3a_local_factor_of_le_jacobson N
-      (S3a_nilpotent_le_jacobson A N IsArtinianRing.isNilpotent_nilradical) (ē I)
+      (S3a_nilpotent_le_jacobson A N (IsArtinianRing.isNilpotent_nilradical A)) (ē I)
   let σ : Fin (Fintype.card (MaximalSpectrum B)) ≃ MaximalSpectrum B :=
     (Fintype.equivFin (MaximalSpectrum B)).symm
   exact ⟨_, ē ∘ σ, (CompleteOrthogonalIdempotents.equiv σ).mpr hē, fun i => hlocA (σ i)⟩

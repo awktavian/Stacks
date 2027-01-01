@@ -94,12 +94,12 @@ noncomputable def rToMin : ℤ :=
 
 /-- `E.rToMin pq` belongs to `E.hasEdgeMonoSet pq`. -/
 lemma rToMin_mem : E.rToMin pq ∈ E.hasEdgeMonoSet pq :=
-  (choose_least_spec _ (fun _ hx ↦ hx.1) (E.nonempty_hasEdgeMonoSet pq)).1
+  (choose_least_spec (E.hasEdgeMonoSet pq) (fun _ hx ↦ hx.1) (E.nonempty_hasEdgeMonoSet pq)).1
 
 /-- `E.rToMin pq` is the least element of `E.hasEdgeMonoSet pq`. -/
 lemma rToMin_LE (r : ℤ) (hr : r ∈ E.hasEdgeMonoSet pq) :
     E.rToMin pq ≤ r :=
-  (choose_least_spec _ (fun _ hx ↦ hx.1) (E.nonempty_hasEdgeMonoSet pq)).2 r hr
+  (choose_least_spec (E.hasEdgeMonoSet pq) (fun _ hx ↦ hx.1) (E.nonempty_hasEdgeMonoSet pq)).2 r hr
 
 /-- `E.rToMin pq` is at least the starting page `r₀`. -/
 lemma LE_rToMin :
@@ -113,12 +113,12 @@ noncomputable def rFromMin : ℤ :=
 
 /-- `E.rFromMin pq` belongs to `E.hasEdgeEpiSet pq`. -/
 lemma rFromMin_mem : E.rFromMin pq ∈ E.hasEdgeEpiSet pq :=
-  (choose_least_spec _ (fun _ hx ↦ hx.1) (E.nonempty_hasEdgeEpiSet pq)).1
+  (choose_least_spec (E.hasEdgeEpiSet pq) (fun _ hx ↦ hx.1) (E.nonempty_hasEdgeEpiSet pq)).1
 
 /-- `E.rFromMin pq` is the least element of `E.hasEdgeEpiSet pq`. -/
 lemma rFromMin_LE (r : ℤ) (hr : r ∈ E.hasEdgeEpiSet pq) :
     E.rFromMin pq ≤ r :=
-  (choose_least_spec _ (fun _ hx ↦ hx.1) (E.nonempty_hasEdgeEpiSet pq)).2 r hr
+  (choose_least_spec (E.hasEdgeEpiSet pq) (fun _ hx ↦ hx.1) (E.nonempty_hasEdgeEpiSet pq)).2 r hr
 
 /-- `E.rFromMin pq` is at least the starting page `r₀`. -/
 lemma LE_rFromMin :

@@ -319,7 +319,7 @@ agrees with the lift along `polyToMatrix` of the left-multiplication matrix of `
     (leftMulMatrix (basis b)).restrictScalars R = (leftMulMatrix b).polyToMatrix := by
   ext : 2 <;>
   simp [← Matrix.ext_iff, leftMulMatrix_apply, LinearMap.toMatrix_apply, ← map_mul,
-    Finsupp.single_apply, one_apply, eq_comm]
+    Finsupp.single_apply, Matrix.one_apply, eq_comm]
 
 /-- Pointwise form of `leftMulMatrix_basis`. -/
 @[simp] theorem leftMulMatrix_basis_apply {R S ι : Type*} [CommRing R] [Ring S] [Algebra R S]
@@ -392,7 +392,7 @@ theorem charpoly_leftMulMatrix_eq_charpoly_mul
 characteristic matrix. -/
 theorem Matrix.charmatrix_def {R n : Type*} [CommRing R] [DecidableEq n] [Fintype n]
     (M : Matrix n n R) : M.charmatrix = (X : R[X]) • 1 - M.map C := by
-  ext; simp [charmatrix_apply, diagonal_apply, one_apply]
+  ext; simp [charmatrix_apply, diagonal_apply, Matrix.one_apply]
 
 /-- The polynomial norm of the linear factor `X - C s` over a finite free `R`-algebra `S`
 agrees with the characteristic polynomial of left multiplication by `s`. -/
@@ -512,9 +512,9 @@ theorem charpoly_restrictScalars_of_tower (R : Type*) {S A : Type*}
     smul_eq_mul, AlgHom.coe_polyToMatrix, reindex_apply, Equiv.prodComm_symm, Equiv.coe_prodComm,
     submatrix_apply, Prod.swap_prod_mk, comp_apply, map_sub, apply_ite, RingHom.polyToMatrix_X,
     map_zero, RingHom.polyToMatrix_C, RingHom.coe_coe, leftMulMatrix_apply, coe_lmul_eq_mul,
-    Matrix.ite_apply, Matrix.smul_apply, one_apply, mul_comm, one_mul, zero_mul, Matrix.zero_apply,
-    ← ite_and, LinearMap.mul_apply_apply, sub_left_inj, ite_eq_left_iff, not_and, ite_eq_right_iff,
-    and_imp]
+    Matrix.ite_apply, Matrix.smul_apply, Matrix.one_apply, mul_comm, one_mul, zero_mul,
+    Matrix.zero_apply, ← ite_and, LinearMap.mul_apply_apply, sub_left_inj, ite_eq_left_iff, not_and,
+    ite_eq_right_iff, and_imp]
   grind
 
 /-- **Stacks 0BIJ** (generalization).
