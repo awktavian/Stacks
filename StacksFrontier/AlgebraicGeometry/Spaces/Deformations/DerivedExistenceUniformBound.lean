@@ -20,18 +20,15 @@ In Situation [Stacks, Tag 0DIK] the objects `Kₙ` of `D(𝒪_{Xₙ})` are pseud
 
 ## Main results
 
-* `AlgebraicGeometry.Space.SeparatedDerivedExistenceSystem.exists_isZero_homology_K_gt`: each `Kₙ`
-  is
+* `AlgebraicGeometry.Space.DerivedExistenceSystem.exists_isZero_homology_K_gt`: each `Kₙ` is
   bounded above.
-* `AlgebraicGeometry.Space.SeparatedDerivedExistenceSystem.isFiniteTypeOnSite_homology_K`: the top
+* `AlgebraicGeometry.Space.DerivedExistenceSystem.isFiniteTypeOnSite_homology_K`: the top
   cohomology of `Kₙ` is of finite type.
-* `AlgebraicGeometry.Space.SeparatedDerivedExistenceSystem.isZero_homology_K_succ`: if `Kₙ₊₁` lives
-  in
+* `AlgebraicGeometry.Space.DerivedExistenceSystem.isZero_homology_K_succ`: if `Kₙ₊₁` lives in
   degrees `≤ c` and `Kₙ` in degrees `< c`, then `Hᶜ(Kₙ₊₁) = 0`.
-* `AlgebraicGeometry.Space.SeparatedDerivedExistenceSystem.exists_isZero_homology_K_gt_uniform`: the
-  objects
+* `AlgebraicGeometry.Space.DerivedExistenceSystem.exists_isZero_homology_K_gt_uniform`: the objects
   `Kₙ` are uniformly bounded above.
-* `SeparatedDerivedExistenceSystem.exists_isZero_homology_towerObj_gt_uniform`: the
+* `AlgebraicGeometry.Space.DerivedExistenceSystem.exists_isZero_homology_towerObj_gt_uniform`: the
   same bound for the tower `Rjₙ,* Kₙ` in `D(𝒪_X)`.
 
 ## References
@@ -92,7 +89,7 @@ namespace AlgebraicGeometry.Space
 
 namespace SeparatedDerivedExistenceSystem
 
-variable (D : SeparatedDerivedExistenceSystem.{u})
+variable (D : DerivedExistenceSystem.{u})
 
 /-- The inverse-limit base `Spec A` is affine. -/
 theorem isAffine_limitBaseObject :
@@ -113,8 +110,7 @@ theorem isQuasiCompactSpace_stage (n : ℕ) :
     IsQuasiCompactSpace D.B (limitBase D.system) D.containsLimitBase (D.stage n).obj :=
   isQuasiCompactSpace_of_isClosedImmersion _ _ _ D.isQuasiCompactSpace_X
     (spaceProjection D.system D.B D.containsLimitBase D.containsBaseAt D.X n).hom
-    ((isClosedImmersion_spaceProjection D.system D.B D.containsLimitBase D.containsBaseAt D.X
-      D.transition_surjective n))
+    (D.toDerivedExistenceSituation.closedSpaceProjection n)
 
 /-- **Each `Kₙ` is bounded above**: a pseudo-coherent object on the quasi-compact algebraic space
 `Xₙ` has vanishing cohomology in all large degrees. -/
@@ -164,8 +160,7 @@ theorem homology_K_succ_hom_toposPushforward_eq_zero (n : ℕ) (c : ℤ)
     (transitionSpace D.system D.B D.containsLimitBase D.containsBaseAt D.X n)
   have := D.preservesFiniteColimits_toposPushforward
     (transitionSpace D.system D.B D.containsLimitBase D.containsBaseAt D.X n)
-    ((isClosedImmersion_transitionSpace D.system D.B D.containsLimitBase D.containsBaseAt D.X
-      D.transition_surjective n))
+    (D.toDerivedExistenceSituation.closedTransitionSpace n)
   have := D.φ_isIso n
   exact DerivedCategory.homology_hom_eq_zero_of_adjunction (D.toposPushforward
     (transitionSpace D.system D.B D.containsLimitBase D.containsBaseAt D.X n))
@@ -234,6 +229,6 @@ theorem exists_isZero_homology_towerObj_gt_uniform :
   D.exists_isZero_homology_K_gt_uniform.imp fun _ hb n j hj =>
     D.isZero_homology_towerObj n j (hb n j hj)
 
-end SeparatedDerivedExistenceSystem
+end DerivedExistenceSystem
 
 end AlgebraicGeometry.Space

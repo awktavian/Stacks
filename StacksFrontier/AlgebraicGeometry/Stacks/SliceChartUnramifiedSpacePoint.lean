@@ -212,7 +212,7 @@ chosen and no point is transported.
 
 No `@[stacks]` attribute is claimed: these are steps of the proof of **Stacks 06N3**, which is no
 tag of its own, and whose registration sits on
-`AlgebraicGeometry.Stack.isAbsolutelyDM_iff_isDeligneMumfordStack_unconditional`.
+`AlgebraicGeometry.Stack.isAbsolutelyDM_iff_isDeligneMumfordStack`.
 
 ## References
 

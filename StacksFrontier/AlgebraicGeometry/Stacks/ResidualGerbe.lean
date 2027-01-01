@@ -227,9 +227,7 @@ abbrev IsResidualGerbeAt
 
 /-- Condition (2) of **Stacks 06MT** implies its condition (1): a reduced one-point substack is in
 particular a one-point substack. This is the direction the source calls immediate; the converse,
-which replaces the substack by its reduction, is
-`AlgebraicGeometry.Stack.hasReducedSingletonPointMonomorphism_of_hasSingletonPointMonomorphism`
-of `StacksFrontier.AlgebraicGeometry.Stacks.ResidualGerbeEquivalentConditions`. -/
+which replaces the substack by its reduction, is not proved here. -/
 theorem hasSingletonPointMonomorphism_of_reduced
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (𝒳 : AlgebraicStacks.{u, w} B S hS)

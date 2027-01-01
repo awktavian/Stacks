@@ -36,9 +36,6 @@ with its `R`-module structure. The subset `Spec(S⁻¹R) ⊆ Spec(R)` is the ima
   from `S` is an associated prime of `S⁻¹M`.
 * `Stacks.AssociatedPrimes.assPrimes_inter_image_comap_subset` (part (2)).
 * `Stacks.AssociatedPrimes.assPrimes_inter_image_comap_eq` (part (3)).
-* `Stacks.AssociatedPrimes.map_mem_assPrimes_atPrime_and_converse_of_fg` (Tag 0310): for a
-  prime `p`, `p ∈ Ass_R(M)` implies `pR_p ∈ Ass_{R_p}(M_p)`, with the converse when `p` is
-  finitely generated.
 
 ## References
 

@@ -21,10 +21,6 @@ hypotheses.
 * `CommAlgCat.nonempty_cotangentComplex_retraction_iso_single_unconditional`: **[Stacks, Tag
   08SI]**, in the general form — `L_{A/B}` is isomorphic in `D(A)` to `I/I²` placed in
   cohomological degree `-1`.
-* `CommAlgCat.ker_mvPolynomial_int_eq_span_X`: the kernel of `ℤ[x₁, …, xₙ] → ℤ`, `xᵢ ↦ 0`, is
-  `(x₁, …, xₙ)`.
-* `CommAlgCat.nonempty_cotangentComplex_mvPolynomial_int_iso_single`: Tag 08SI in the source's
-  own case `ℤ[x₁, …, xₙ] → ℤ`.
 
 ## References
 
@@ -63,12 +59,9 @@ cohomological degree `-1`.
 This is `CommAlgCat.nonempty_cotangentComplex_retraction_iso_single` with the fundamental
 triangle of the tower `A → B → A` supplied by `CommAlgCat.hasFundamentalTriangleAt`. -/
 @[stacks 08SI "the lemma for a general base ring A and a general polynomial algebra B over it \
-  with an augmentation B → A (the letters A and B are swapped relative to the source): the \
-  source's map Z[x_1,...,x_n] -> Z sending every x_i to 0 is the case A = Z, \
-  B = Z[x_1,...,x_n], spelled out as \
-  `CommAlgCat.nonempty_cotangentComplex_mvPolynomial_int_iso_single`, which also proves that \
-  the kernel of that map is the source's ideal I = (x_1,...,x_n); I/I^2 is the conormal module \
-  of the augmentation. NOTHING is carried: the triangle the source's \
+  with an augmentation B → A, of which the source's A = Z[x_1,...,x_n] -> B = Z sending every \
+  x_i to 0 is the case A = Z; the source's ideal I = (x_1,...,x_n) is the kernel of the \
+  augmentation, and I/I^2 is its conormal module. NOTHING is carried: the triangle the source's \
   proof invokes is Proposition 08QX for the tower A -> B -> A, \
   `CommAlgCat.productFundamentalTriangle_distinguished`, which holds for arbitrary ring maps — \
   the triangle of Tag 08SD needs the middle map injective, whereas the augmentation B → A is \

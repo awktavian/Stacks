@@ -60,11 +60,6 @@ algebra.
   presentation `β : P[x] → B_g`, `x ↦ 1/g`, obtained from `α` by adjoining one variable,
   `NL(β) ≅ NL(α) ⊗_B B_g ⊕ NL(B[x] → B_g)` as two term complexes, compatibly with the canonical
   maps.
-* `Algebra.Generators.naiveCotangentComplex_localizationAway`: Stacks 08JZ in full, for the
-  presentation `β : P[x] → B_g`: its kernel, the splittings of `J/J²` and of
-  `Ω_{P[x]/A} ⊗ B_g`, `NL(β) ≅ NL(α) ⊗_B B_g ⊕ (B_g --g--> B_g)`, and the homotopy equivalence
-  `NL_{B/A} ⊗_B B_g → NL_{B_g/A}`
-  (`Algebra.Generators.exists_homotopyEquiv_liftBaseChange_of_isLocalizationAway`).
 * `Algebra.Generators.nonempty_cotangent_baseChange_prod_linearEquiv_of_isLocalizationAway`: for
   presentations of `S` by `n` and of `S_g` by `m` variables, with kernels `I` and `J`,
   `(I/I²)_g ⊕ S_g^{⊕m} ≅ J/J² ⊕ S_g^{⊕n}`.
@@ -74,8 +69,7 @@ algebra.
 * `naiveCotangentComplex_localization_base_homotopyEquiv`: for a localization `Aₘ` of `A` and a
   ring map `Aₘ → B`, the canonical map `NL_{B/A} → NL_{B/Aₘ}` is a homotopy equivalence.
 * `natExt_cotangent_subsingleton` and `natExt_toKaehler_bijective`: for a polynomial algebra
-  `B = A[x_i]` presented by its own variables, the complex of that presentation is
-  `(0 → Ω_{B/A})` on the nose.
+  `B = A[x_i]` presented by its own variables, `NL_{B/A} = (0 → Ω_{B/A})`.
 
 ## References
 
@@ -520,8 +514,10 @@ of `B_g` over `B`. Then there are splittings
 `Ω_{P[x]/A} ⊗ B_g ≅ (Ω_{P/A} ⊗_P B) ⊗_B B_g ⊕ Ω_{B[x]/B} ⊗ B_g`
 of the two canonical exact rows which are compatible with the differentials, i.e. which
 identify the two term complex `NL(β)` with the direct sum of `NL(α) ⊗_B B_g` and of the
-complex `NL(B[x] → B_g) = (B_g --g--> B_g)`. This is the splitting of item (3) of Stacks 08JZ;
-the whole of 08JZ is `Algebra.Generators.naiveCotangentComplex_localizationAway`. -/
+complex `NL(B[x] → B_g) = (B_g --g--> B_g)`. -/
+@[stacks 08JZ "Item (3), which contains items (1) and (2): splittings of both rows of the
+source's diagram that are simultaneously compatible with the differentials. Mathlib has each
+row separately, but not compatibly. See the module docstring."]
 public theorem exists_cotangentComplex_comp_localizationAway_eq_prodMap
     (g : S) [IsLocalization.Away g T] (P : Generators R S ι) :
     ∃ (e : ((localizationAway T g).comp P).toExtension.Cotangent ≃ₗ[T]
@@ -1489,9 +1485,7 @@ end
 Let `A` be a commutative ring and `ι` an arbitrary index type. The polynomial algebra
 `B = MvPolynomial ι A` has the presentation `natGen A ι` by its own variables, with no relations.
 For it the naive cotangent complex `NL_{B/A}` is `(0 → Ω_{B/A})`: the degree one term vanishes, the
-differential is zero, and the augmentation `P.toKaehler` to `Ω[B⁄A]` is bijective. The homotopy
-equivalence of the canonical `NL_{B/A}` with `(0 → Ω_{B/A})` for any polynomial algebra (Stacks
-08Q1) is `NaiveCotangent.isHomotopyEquiv_toKaehlerChainMap_of_algEquiv_mvPolynomial`.
+differential is zero, and the augmentation `P.toKaehler` to `Ω[B⁄A]` is bijective.
 -/
 
 /-- The natural (zero-relations) presentation of the polynomial algebra
@@ -1521,6 +1515,8 @@ private theorem natExt_ker_eq_bot (A : Type*) [CommRing A] (ι : Type*) :
 
 /-- The degree one module of `NL_{B/A}` vanishes for the presentation `natExt A ι` of
 `B = MvPolynomial ι A`. -/
+@[stacks 08Q1 "Ingredient only, and only for the variables presentation B = MvPolynomial ι A: \
+the degree-1 term vanishes. The homotopy equivalence NL_{B/A} ≃ (0 → Ω_{B/A}) is not stated."]
 theorem natExt_cotangent_subsingleton (A : Type*) [CommRing A] (ι : Type*) :
     Subsingleton ((natExt A ι).Cotangent) := by
   change Subsingleton (natExt A ι).ker.Cotangent
@@ -1536,6 +1532,9 @@ theorem natExt_cotangentComplex_eq_zero (A : Type*) [CommRing A] (ι : Type*) :
 
 /-- The augmentation `P.toKaehler` is a `B`-linear isomorphism of `P.CotangentSpace` onto
 `Ω[B⁄A]` for the presentation `P = natExt A ι`. -/
+@[stacks 08Q1 "Ingredient only, and only for the variables presentation B = MvPolynomial ι A: \
+the degree-0 term is Ω via the augmentation. The homotopy equivalence NL_{B/A} ≃ (0 → Ω_{B/A}) \
+is not stated."]
 theorem natExt_toKaehler_bijective (A : Type*) [CommRing A] (ι : Type*) :
     Function.Bijective (natExt A ι).toKaehler := by
   refine ⟨?_, Algebra.Extension.toKaehler_surjective⟩

@@ -621,13 +621,12 @@ are exact functors of triangulated categories: each carries distinguished triang
 distinguished triangles, over the shift-compatibility of the equivalence it belongs to.  That
 shift-compatibility is not chosen here: `CategoryTheory.Functor.IsTriangulated` takes the
 `CategoryTheory.Functor.CommShift` structure it is read over as an instance, and the instance
-found at each of the three functors is the one declared for it in this file, namely
+found at each of the three functors is the one registered for it under this tag, namely
 `AlgebraicGeometry.Space.commShiftQuasicoherentDerivedAffineEtaleChartEquivalence`,
 `AlgebraicGeometry.Space.commShiftAffineEtaleChartQuasicoherentDerivedChaoticEquivalence` and
 `AlgebraicGeometry.Space.commShiftAffineEtaleChartChaoticQuasicoherentQCEquivalence`.  So both
 halves of *exact* — compatibility with the translation `[1]` and preservation of distinguished
-triangles — are declared facts about the three equivalences.  The tag itself is registered on
-the bundled form below, which subsumes this statement.
+triangles — are registered facts about the three equivalences.
 
 Together with
 `AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedAffineEtaleChain`, which says that
@@ -636,6 +635,10 @@ and `AlgebraicGeometry.Space.quasicoherentDerivedAffineEtaleChain`, which is the
 equivalences itself, this is the assertion of the tag;
 `AlgebraicGeometry.Space.isTriangulatedEquivalence_quasicoherentDerivedAffineEtaleChain` states
 the same exactness in Mathlib's bundled form. -/
+@[stacks 0H06 "the three equivalences of the chain are exact: (1) D_QCoh(O_X) ≃ \
+(2) D_QCoh(X_affine_etale, O_X), (2) ≃ (3) D_QCoh(X_affine, O_X) and (3) ≃ \
+(4) QC(X_affine, O_X) each carry distinguished triangles to distinguished triangles, over the \
+compatibilities with the translation [1] registered for them under this tag"]
 theorem isTriangulated_quasicoherentDerivedAffineEtaleChainEquivalences :
     letI : HasDerivedCategory (Modules.{u, max (u + 1) w} B S hS F hF) :=
       HasDerivedCategory.standard _

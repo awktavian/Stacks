@@ -529,25 +529,18 @@ public theorem mul_comm_of_isCentralDataAt {w : Place K} {a : GL (Fin 2) (AdeleR
   ext i j
   simp [diagonal_mul, mul_diagonal, _root_.mul_comm]
 
-/-- `T_v f` satisfies the central condition `c · U_w f = f` when `f` does. -/
-public theorem heckeOperator_central_withChar {Λ : Type w} [CommRing Λ]
-    {f : GL (Fin 2) (AdeleRing K) → Λ} {w : Place K} {a : GL (Fin 2) (AdeleRing K)}
-    (ha : IsCentralDataAt w a) {c : Λ} (hf : ∀ x, c * centralOperator a f x = f x)
-    (x : GL (Fin 2) (AdeleRing K)) :
-    c * centralOperator a (heckeOperator g₀ g f) x = heckeOperator g₀ g f x := by
-  simp only [centralOperator, heckeOperator, mul_add, Finset.mul_sum]
-  have key : ∀ y : GL (Fin 2) (AdeleRing K), c * f (y * (a * x)) = f (y * x) := fun y => by
-    rw [← mul_assoc, ← mul_comm_of_isCentralDataAt ha y, mul_assoc]; exact hf (y * x)
-  simp only [key]
-
 /-- `T_v f` satisfies the central condition when `f` does. -/
 public theorem heckeOperator_central {Λ : Type w} [CommRing Λ] {f : GL (Fin 2) (AdeleRing K) → Λ}
     {w : Place K} {a : GL (Fin 2) (AdeleRing K)} (ha : IsCentralDataAt w a)
     (hf : ∀ x, (Place.residueCard w : Λ) * centralOperator a f x = f x)
     (x : GL (Fin 2) (AdeleRing K)) :
     (Place.residueCard w : Λ) * centralOperator a (heckeOperator g₀ g f) x =
-      heckeOperator g₀ g f x :=
-  heckeOperator_central_withChar ha hf x
+      heckeOperator g₀ g f x := by
+  simp only [centralOperator, heckeOperator, mul_add, Finset.mul_sum]
+  have key : ∀ y : GL (Fin 2) (AdeleRing K), (Place.residueCard w : Λ) * f (y * (a * x)) =
+      f (y * x) := fun y => by
+    rw [← mul_assoc, ← mul_comm_of_isCentralDataAt ha y, mul_assoc]; exact hf (y * x)
+  simp only [key]
 
 /-- `T_v` is additive in `f`. -/
 public theorem heckeOperator_add {Λ : Type w} [AddCommMonoid Λ]
@@ -683,14 +676,19 @@ public theorem isCuspFormCentralChar_heckeOperator {Λ : Type w} [CommRing Λ]
     (hp : IsUnit (ringChar k : Λ)) (hd : IsHeckeDataAt v π lam g₀ g)
     {f : GL (Fin 2) (AdeleRing K) → Λ} (hf : IsCuspFormCentralChar Λ f) :
     IsCuspFormCentralChar Λ (heckeOperator g₀ g f) :=
-  isCuspFormWithChar_heckeOperator k hp hd hf
+  ⟨heckeOperator_isUnramifiedCuspForm k hp hd hf.1,
+    fun _ _ ha x => heckeOperator_central ha (hf.2 _ _ ha) x⟩
 
 /-- `T_v` maps `C(Λ)` to itself. -/
 public theorem heckeOperator_mem_cuspFormsCentralChar {Λ : Type w} [CommRing Λ]
     (hp : IsUnit (ringChar k : Λ)) (hd : IsHeckeDataAt v π lam g₀ g)
     {f : GL (Fin 2) (AdeleRing K) → Λ} (hf : f ∈ cuspFormsCentralChar K Λ) :
-    heckeOperator g₀ g f ∈ cuspFormsCentralChar K Λ :=
-  heckeOperator_mem_cuspFormsWithChar k hp hd hf
+    heckeOperator g₀ g f ∈ cuspFormsCentralChar K Λ := by
+  induction hf using Submodule.span_induction with
+  | mem f hf => exact mem_cuspFormsCentralChar (isCuspFormCentralChar_heckeOperator k hp hd hf)
+  | zero => rw [heckeOperator_zero]; exact zero_mem _
+  | add f₁ f₂ _ _ h₁ h₂ => rw [heckeOperator_add]; exact add_mem h₁ h₂
+  | smul c f _ h => rw [heckeOperator_smul]; exact Submodule.smul_mem _ _ h
 
 /-- The Hecke operator `T_v` as a `Λ`-linear endomorphism of `C(Λ)`. -/
 public def cuspFormsHecke (Λ : Type w) [CommRing Λ] (hp : IsUnit (ringChar k : Λ))
@@ -709,39 +707,23 @@ public theorem coe_cuspFormsHecke (Λ : Type w) [CommRing Λ] (hp : IsUnit (ring
 
 variable {F Λ : Type w} [Field F] [Field Λ] [Algebra F Λ]
 
-section WithChar
-
-variable {φ : Place K → F} {ψ : Place K → Λ}
-
-/-- The base change map `Λ ⊗_F C(F) → C(Λ)` for the central characters `φ` and `ψ` intertwines
-`id ⊗ T_v` and `T_v`. -/
-public theorem cuspFormsBaseChangeWithChar_comp_baseChange_hecke (hp : IsUnit (ringChar k : Λ))
-    (hψ : ∀ v, algebraMap F Λ (φ v) = ψ v) (hd : IsHeckeDataAt v π lam g₀ g) :
-    (cuspFormsBaseChangeWithChar K F Λ hψ).comp
-        (LinearMap.baseChange Λ
-          (cuspFormsHeckeWithChar k F φ (isUnit_ringChar_of_algebra k hp) hd)) =
-      (cuspFormsHeckeWithChar k Λ ψ hp hd).comp (cuspFormsBaseChangeWithChar K F Λ hψ) := by
+/-- The base change map `Λ ⊗_F C(F) → C(Λ)` intertwines `id ⊗ T_v` and `T_v`. -/
+public theorem cuspFormsBaseChange_comp_baseChange_hecke (hp : IsUnit (ringChar k : Λ))
+    (hd : IsHeckeDataAt v π lam g₀ g) :
+    (cuspFormsBaseChange K F Λ).comp
+        (LinearMap.baseChange Λ (cuspFormsHecke k F (isUnit_ringChar_of_algebra k hp) hd)) =
+      (cuspFormsHecke k Λ hp hd).comp (cuspFormsBaseChange K F Λ) := by
   refine LinearMap.ext fun t => ?_
   induction t using TensorProduct.inductionOn with
   | tmul c f =>
     rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.baseChange_tmul,
-      cuspFormsBaseChangeWithChar_tmul, cuspFormsBaseChangeWithChar_tmul, map_smul]
+      cuspFormsBaseChange_tmul, cuspFormsBaseChange_tmul, map_smul]
     congr 1
     refine Subtype.ext (funext fun x => ?_)
     exact (heckeOperator_mapCoeffs (algebraMap F Λ) g₀ g _ x).symm
   | add a b ha hb =>
     exact (LinearMap.map_add _ a b).trans ((congrArg₂ (· + ·) ha hb).trans
       (LinearMap.map_add _ a b).symm)
-
-end WithChar
-
-/-- The base change map `Λ ⊗_F C(F) → C(Λ)` intertwines `id ⊗ T_v` and `T_v`. -/
-public theorem cuspFormsBaseChange_comp_baseChange_hecke (hp : IsUnit (ringChar k : Λ))
-    (hd : IsHeckeDataAt v π lam g₀ g) :
-    (cuspFormsBaseChange K F Λ).comp
-        (LinearMap.baseChange Λ (cuspFormsHecke k F (isUnit_ringChar_of_algebra k hp) hd)) =
-      (cuspFormsHecke k Λ hp hd).comp (cuspFormsBaseChange K F Λ) :=
-  cuspFormsBaseChangeWithChar_comp_baseChange_hecke k hp (fun _ => map_natCast _ _) hd
 
 /-- The base change isomorphism `Λ ⊗_F C(F) ≃ C(Λ)`, `c ⊗ f ↦ c · (ι ∘ f)`, when `p` is
 invertible in `Λ`. -/
@@ -764,40 +746,6 @@ public theorem cuspFormsBaseChangeEquiv_tmul (hp : IsUnit (ringChar k : Λ)) (c 
 public theorem cuspFormsBaseChangeEquiv_toLinearMap (hp : IsUnit (ringChar k : Λ)) :
     (cuspFormsBaseChangeEquiv k hp (F := F) (K := K)).toLinearMap = cuspFormsBaseChange K F Λ :=
   LinearMap.ext fun _ => rfl
-
-section WithChar
-
-variable {φ : Place K → F} {ψ : Place K → Λ}
-
-/-- The base change isomorphism `Λ ⊗_F C(F) ≃ C(Λ)`, `c ⊗ f ↦ c · (ι ∘ f)`, for the central
-characters `φ` and `ψ`, when `p` is invertible in `Λ`, every `φ_v` is a unit and `ψ_v` is the
-image of `φ_v`. -/
-public def cuspFormsBaseChangeEquivWithChar (hp : IsUnit (ringChar k : Λ))
-    (hφ : ∀ v, IsUnit (φ v)) (hψ : ∀ v, algebraMap F Λ (φ v) = ψ v) :
-    TensorProduct F Λ (cuspFormsWithChar K F φ) ≃ₗ[Λ] cuspFormsWithChar K Λ ψ :=
-  LinearEquiv.ofBijective (cuspFormsBaseChangeWithChar K F Λ hψ)
-    ⟨cuspFormsBaseChangeWithChar_injective hψ, cuspFormsBaseChangeWithChar_surjective k hp hφ hψ⟩
-
-/-- The base change isomorphism sends `c ⊗ f` to `c · (ι ∘ f)`. -/
-public theorem cuspFormsBaseChangeEquivWithChar_tmul (hp : IsUnit (ringChar k : Λ))
-    (hφ : ∀ v, IsUnit (φ v)) (hψ : ∀ v, algebraMap F Λ (φ v) = ψ v) (c : Λ)
-    (f : cuspFormsWithChar K F φ) :
-    ((cuspFormsBaseChangeEquivWithChar k hp hφ hψ (c ⊗ₜ f) : cuspFormsWithChar K Λ ψ) :
-      GL (Fin 2) (AdeleRing K) → Λ) = c • mapCoeffs (algebraMap F Λ) f := by
-  change ((cuspFormsBaseChangeWithChar K F Λ hψ (c ⊗ₜ f) : cuspFormsWithChar K Λ ψ) :
-    GL (Fin 2) (AdeleRing K) → Λ) = _
-  rw [cuspFormsBaseChangeWithChar_tmul]
-  rfl
-
-/-- The underlying linear map of `cuspFormsBaseChangeEquivWithChar` is
-`cuspFormsBaseChangeWithChar`. -/
-public theorem cuspFormsBaseChangeEquivWithChar_toLinearMap (hp : IsUnit (ringChar k : Λ))
-    (hφ : ∀ v, IsUnit (φ v)) (hψ : ∀ v, algebraMap F Λ (φ v) = ψ v) :
-    (cuspFormsBaseChangeEquivWithChar k hp hφ hψ (K := K)).toLinearMap =
-      cuspFormsBaseChangeWithChar K F Λ hψ :=
-  LinearMap.ext fun _ => rfl
-
-end WithChar
 
 end WithK
 

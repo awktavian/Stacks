@@ -47,12 +47,17 @@ the supported section is natural in `F`.
 
 ### The coefficient universe
 
-The graph-supported sections are constructed for abelian sheaves with coefficients in an
-arbitrary universe `AddCommGrpCat.{w}`. The finite-support direct image presheaf of this file is
-taken at the coefficient universe `AddCommGrpCat.{u + 1}`, the universe of extension by zero
-`AlgebraicGeometry.abelianExtensionByZero`; its counterpart at `AddCommGrpCat.{max (u + 1) v}`
-for every `v` is in
-`StacksFrontier.AlgebraicGeometry.Etale.FiniteSupportExtensionByZero.CoefficientUniverse`.
+Everything here happens at the single coefficient universe `AddCommGrpCat.{u + 1}` for the
+scheme universe `u`, rather than at the universe `max (u + 1) v` at which
+`AlgebraicGeometry.SmallEtale.finiteSupportPushforward` is available. That is forced from both
+ends and is not a restriction of the mathematics: extension by zero
+`AlgebraicGeometry.abelianExtensionByZero` and the whole stalk development of Stacks 03S5 are
+stated at `u + 1`, and so is the criterion
+`AlgebraicGeometry.isIso_of_isIso_etaleStalkMap` by which the sheafified map is shown to be an
+isomorphism — the points of the small étale site live relative to `Type u`, and the germ
+calculus delivers an isomorphism of sheaves only when the coefficient universe is `u + 1`.
+Instantiating the finite-support side at `max u v = u + 1` costs nothing, since the supports
+indexing the colimit are already small at `u + 1`.
 
 ### The graph and its two opens
 
@@ -80,7 +85,7 @@ what pins the construction down.
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
-universe u w
+universe u
 
 namespace AlgebraicGeometry.SmallEtale
 

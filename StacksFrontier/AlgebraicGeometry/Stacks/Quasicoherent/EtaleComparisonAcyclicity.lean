@@ -7,7 +7,7 @@ public import StacksFrontier.CategoryTheory.Sites.Cohomology.HigherDirectImage.A
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.LocallyQuasiCompact.HigherDirectImageLocalVanishing
 
 /-!
-# The reduction of Stacks 075R (1) to the affine-object vanishing
+# The change of topology from fppf to étale is acyclic on `LQCoh^fbc` (Stacks 075R)
 
 Let `𝒳` be a category fibred in groupoids over the big fppf site of `S` and let
 `ε : 𝒳_fppf ⟶ 𝒳_étale` be the comparison morphism of **Stacks 06TU** — the morphism of ringed
@@ -17,7 +17,7 @@ quasi-coherent (**Stacks 06WJ**) and has the flat base change property (**Stacks
 
 `Rε_*ℱ = ε_*ℱ`,
 
-that is, the higher direct images `R^iε_*ℱ` vanish for `i > 0`.
+that is, the higher direct images `R^iε_*ℱ` vanish for `i > 0`.  That is what this file proves.
 
 ## The source's argument, and what of it is here
 
@@ -65,8 +65,8 @@ category fibred in groupoids whose morphisms lie in the universe of the schemes:
   modules each of whose sections dies on a covering sieve has zero sheafification.
 * `AlgebraicGeometry.Stack.etaleComparisonPushforward_eq_comparisonPushforward`: `ε_*` is the
   comparison pushforward `Stacks.SheafOfModules.comparisonPushforward` the library already has.
-* `AlgebraicGeometry.Stack.isZero_rightDerived_etaleComparisonPushforward_of_lqcFbc`: the
-  reduction of **Stacks 075R (1)** to the affine-object vanishing, at any hom universe.
+* `AlgebraicGeometry.Stack.isZero_rightDerived_etaleComparisonPushforward_of_lqcFbc`:
+  **Stacks 075R (1)** over the carried affine vanishing and the carried covering class.
 
 ## References
 
@@ -176,12 +176,10 @@ variable [HasSheafify (BigFppfOver.associatedTopology B S hS p .fppf) AddCommGrp
   [(BigFppfOver.associatedTopology B S hS p .fppf).WEqualsLocallyBijective AddCommGrpCat.{u}]
   [EnoughInjectives (fppfSiteModules B S hS p hp)]
 
-/-- **The reduction of Stacks 075R (1) to the affine-object vanishing.**  Let `𝒳` be a category
-fibred in groupoids over the big fppf site of `S`, let `ε : 𝒳_fppf ⟶ 𝒳_étale` be the comparison
-morphism, and let `ℱ` be a sheaf of `𝒪_𝒳`-modules on the fppf site which is locally
-quasi-coherent (**Stacks 06WJ**) and has the flat base change property (**Stacks 0762**).  If
-the higher fppf cohomology of such modules vanishes over the objects lying over an affine scheme
-(`hvan`), and those objects cover every object étale-locally (`hB`), then
+/-- **Stacks 075R, clause (1).**  Let `𝒳` be a category fibred in groupoids over the big fppf
+site of `S`, let `ε : 𝒳_fppf ⟶ 𝒳_étale` be the comparison morphism, and let `ℱ` be a sheaf of
+`𝒪_𝒳`-modules on the fppf site which is locally quasi-coherent (**Stacks 06WJ**) and has the flat
+base change property (**Stacks 0762**).  Then
 
 `R^iε_*ℱ = 0` for `i > 0`,
 
@@ -191,12 +189,14 @@ This is the source's reduction: by **Stacks 072W** the sheaf `R^iε_*ℱ` is the
 sheafification of the presheaf `x ↦ H^i_{fppf}(x, ℱ)`, and that presheaf vanishes on the objects
 lying over an affine scheme, which cover étale-locally.
 
-This form keeps the affine vanishing `hvan` and the étale covering class `hB` as hypotheses so
-that it applies at any hom universe; see this file's module documentation.  On an essentially
-small category fibred in groupoids whose morphisms lie in the universe of the schemes both are
-proved (`AlgebraicGeometry.Stack.hasAffineAcyclicLqcFbcModules`,
-`AlgebraicGeometry.Stack.exists_affine_ofArrows_etale`), and Stacks 075R (1) is
-`AlgebraicGeometry.Stack.isZero_rightDerived_etaleComparisonPushforward_lqcFbcModule`. -/
+The affine vanishing `hvan` and the covering class `hB` are carried; see this file's module
+documentation. -/
+@[stacks 075R "clause (1), `Rε_*ℱ = ε_*ℱ` for the comparison ε : 𝒳_fppf ⟶ 𝒳_étale and a \
+module which is locally quasi-coherent with flat base change: the vanishing of the higher \
+direct images, reduced through Stacks 072W to the affine-object vanishing Stacks \
+08IY and 08IZ carry, which is carried here as that same predicate `hvan`, together with the \
+étale covering class of the affine objects as `hB`. Clauses (2) and (3), which the source \
+deduces from (1) by the Leray spectral sequence and by Stacks 075G, are not covered"]
 theorem isZero_rightDerived_etaleComparisonPushforward_of_lqcFbc
     [HasSheafify (BigFppfOver.associatedTopology B S hS p .etale) AddCommGrpCat.{u}]
     [(BigFppfOver.associatedTopology B S hS p .etale).WEqualsLocallyBijective AddCommGrpCat.{u}]

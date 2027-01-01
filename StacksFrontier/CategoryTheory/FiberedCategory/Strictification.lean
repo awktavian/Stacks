@@ -83,13 +83,7 @@ and `𝒮'` is recovered as the Grothendieck construction `𝒮_F` of that funct
   `CategoryTheory.Functor.SplitFiber.restrict_comp`: the strict functoriality of the pullback
   functors of `𝒮'`, i.e. `g₁^* ∘ g₂^* = (g₂ ∘ g₁)^*`;
 * `CategoryTheory.Functor.exists_isFibredEquivalenceOver_presheafOfCategories`: Stacks 004A;
-* `CategoryTheory.Functor.exists_isFibredEquivalenceOver_presheafOfGroupoids`: Stacks 02XY;
-* `CategoryTheory.strictMorPresheaf`: for an honest functor `F : 𝒞ᵒᵖ ⥤ Cat`, the presheaf
-  `Mor(x, y)` on `𝒞/U` with restriction maps the functors `F(h)`, whose presheaf axioms are the
-  functoriality of `F` (Stacks 02ZA);
-* `CategoryTheory.Functor.morPresheafIsoStrictMorPresheaf`: the presheaf `Mor(x, y)` of Stacks
-  02ZB of a fibred category is isomorphic to the strict presheaf `Mor((x, id), (y, id))` of its
-  split model `splitPresheaf p` (Stacks 02ZA).
+* `CategoryTheory.Functor.exists_isFibredEquivalenceOver_presheafOfGroupoids`: Stacks 02XY.
 
 ## Implementation notes
 

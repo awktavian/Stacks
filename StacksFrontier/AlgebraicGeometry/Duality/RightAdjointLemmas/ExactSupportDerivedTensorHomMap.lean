@@ -202,7 +202,8 @@ def derivedPullbackTensorSheafHomMateMap
 
 in `D(𝒪_Z)`: the map corresponding to `derivedPullbackTensorSheafHomMateMap` under the
 adjunction `i_* ⊣ R ℰom(𝒪_Z, -)` of [Stacks, Tag 0A76]. -/
-@[stacks 0B4C "the canonical map, defined for every complex"]
+@[stacks 0B4C "the canonical map, unconditionally; not functoriality in the complex and not \
+  compatibility with distinguished triangles"]
 def derivedPullbackTensorSheafHomMap
     (K : DerivedCategory (SheafOfModules.{u} (structureSheafRing S.X))) :
     S.derivedPullbackTensorSheafHom.obj K ⟶ S.derivedSheafHomExactSupport.obj K :=

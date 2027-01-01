@@ -1,6 +1,5 @@
 module
 
-public import Mathlib.Topology.Sheaves.Skyscraper
 public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.Topology.Sheaves.Limits.FilteredColimitSections
 
@@ -9,42 +8,38 @@ public import StacksFrontier.Topology.Sheaves.Limits.FilteredColimitSections
 
 Part (4) of Stacks 009F says that the canonical map
 `Ψ : colimᵢ ℱᵢ(U) → (colimᵢ ℱᵢ)(U)` is bijective as soon as `U` has a cofinal system of finite
-open coverings with quasi-compact pairwise intersections.  Stacks 009G shows that some such
-condition is needed, even for a quasi-compact `U`.
+open coverings with quasi-compact pairwise intersections.  This file shows the hypothesis
+cannot be dropped: there is a space `X`, a system `ℱ : ℕ ⥤ TopCat.Sheaf (Type) X` and an open
+(namely `U = X`) for which `Ψ` is *not* bijective.
 
-## The example of the source
+Take `X = ℕ` with the discrete topology, `Uₙ = {m : n ≤ m}` and `ℱₙ = jₙ,*𝐙` the pushforward
+of the constant sheaf along `jₙ : Uₙ → X`.  Concretely `ℱₙ(V)` is the set of `𝐙`-valued
+functions on `V ∩ Uₙ`, and that is how `sheafSystem` below builds it: as the sheaf of sections
+of the fibre family `fiber n x = PLift (n ≤ x) → 𝐙`, a copy of `𝐙` at the points `x ≥ n` and a
+singleton at the others.  (This presentation is available because `Uₙ` is discrete, so the
+constant sheaf on it is the sheaf of all `𝐙`-valued functions.)  Every transition map
+`ℱₙ → ℱₙ₊₁` forgets the coordinate at `n`.
 
-`QuasiCompactCounterexample` formalizes the example of 009G itself.  The space is
-`X = {s₁, s₂, ξ₁, ξ₂, …}` (`QuasiCompactCounterexample.space`), a subset being open if it contains
-all of the `ξᵢ` as soon as it contains `s₁` or `s₂`.  With `Uₙ = {ξₙ, ξₙ₊₁, …}` and
-`jₙ : Uₙ → X` the inclusion, the system is `ℱₙ = jₙ,* 𝐙` with the restriction maps as transition
-maps (`QuasiCompactCounterexample.sheafSystem`, a system of sheaves of sets, the setting of 009F;
-`QuasiCompactCounterexample.sheafSystemObjIso` identifies `ℱₙ` with the pushforward of the sheaf
-of locally constant `𝐙`-valued functions on `Uₙ`).  For `ℱ = colimₙ ℱₙ` and
-`M = colimₙ ∏_{m ≥ n} 𝐙` (`QuasiCompactCounterexample.tailColimit`) we prove:
+The colimit kills every stalk: `ℱₙ,ₓ = 0` for `n > x`, because `{x}` is an open subset of `X`
+missing `Uₙ`, so `(colimₙ ℱₙ)ₓ = 0` for every `x`.  Global sections of the system, on the other
+hand, survive: `colimₙ ℱₙ(X) = colimₙ ∏_{m ≥ n} 𝐙` is the set of eventually-equal sequences,
+which has more than one element.  Since a section of the sheafification is determined by its
+germs, `Ψ` collapses all of `colimₙ ℱₙ(X)` to a single element, so it is not injective.
 
-* `X` is quasi-compact (`QuasiCompactCounterexample.compactSpace_space`);
-* the stalks of `ℱ` are trivial at every `ξₙ` and equal to `M` at `s₁` and `s₂`
-  (`QuasiCompactCounterexample.subsingleton_stalk_ξ`, `QuasiCompactCounterexample.stalkEquiv`);
-* `colimₙ Γ(X, ℱₙ) = M` and `Γ(X, ℱ) = M ⊕ M` (as sets, `M × M`), and under these
-  identifications `Ψ` is the diagonal
-  (`QuasiCompactCounterexample.colimitGlobalSectionsEquiv`,
-  `QuasiCompactCounterexample.globalSectionsEquiv`,
-  `QuasiCompactCounterexample.globalSectionsEquiv_canonicalMap`);
-* `ℱ` is the direct sum of the skyscraper sheaves with value `M` at `s₁` and `s₂`
-  (`QuasiCompactCounterexample.bijective_toSkyscraper`);
-* hence `Ψ` on `X` is injective (as 009F (2) predicts) but not surjective.
+This is the example of the source with its two closed points `s₁, s₂` removed.  Those points
+are what makes `Γ(X, colim ℱₙ) = M ⊕ M` while `colimₙ Γ(X, ℱₙ) = M` there, i.e. they turn the
+failure into a failure of *surjectivity*; the whole space of the source is quasi-compact, so by
+009F (2) injectivity cannot fail for it.  Deleting them makes `X` non-quasi-compact and leaves
+the colimit sheaf with only trivial stalks, and the same mechanism — all stalks die, global
+sections do not — now breaks injectivity, which is the cheaper half to exhibit.  Either way
+the conclusion of 009F (4) fails, which is what the example is for.
 
-`QuasiCompactCounterexample.compactSpace_and_canonicalMap_top_injective_not_surjective`
-(`@[stacks 009G]`) states all of these together.
+Main results:
 
-## A variant on a discrete space
-
-`SectionsCounterexample` is an older, different example: the same system on the discrete space
-`ℕ` (the space of the source with `s₁, s₂` removed).  That space is not quasi-compact, all stalks
-of the colimit vanish while its global sections do not, so `Ψ` is not injective there
-(`exists_system_canonicalMap_not_bijective`).  It does not formalize 009G: it says nothing
-about a quasi-compact space or about surjectivity.
+* `exists_system_canonicalMap_not_bijective` (`@[stacks 009G]`): a space, a system indexed by
+  `ℕ` and an open on which the canonical map of 009F is not bijective.
+* `SectionsCounterexample.not_hasFiniteCompactCofinalCovers_top`: for this space the hypothesis
+  of 009F (4) indeed fails, so the counterexample is consistent with the lemma.
 -/
 
 @[expose] public section
@@ -154,17 +149,16 @@ lemma not_hasFiniteCompactCofinalCovers_top :
 
 end SectionsCounterexample
 
-/-- A variant of Stacks 009G on a non-quasi-compact space (not the example of the source, which
-is `QuasiCompactCounterexample.compactSpace_and_canonicalMap_top_injective_not_surjective`):
-there are a space `X` and a system of sheaves of sets `ℱ : ℕ ⥤ TopCat.Sheaf (Type) X` indexed
-by the directed set `ℕ` for which the canonical map `Ψ : colimₙ ℱₙ(X) → (colimₙ ℱₙ)(X)` is not
-bijective (in fact not injective).
+/-- **Stacks 009G.**  Some hypothesis is necessary in part (4) of 009F: there are a space `X`
+and a system of sheaves of sets `ℱ : ℕ ⥤ TopCat.Sheaf (Type) X` indexed by the directed set
+`ℕ` for which the canonical map `Ψ : colimₙ ℱₙ(X) → (colimₙ ℱₙ)(X)` is not bijective.
 
 The witness is `SectionsCounterexample.sheafSystem`, the pushforwards `jₙ,*𝐙` of the constant
 sheaf along the inclusions of the cofinal subsets `{m : n ≤ m}` of the discrete space `ℕ`.  All
 its stalks die in the colimit while its global sections do not, so `Ψ` is not injective; and
 `SectionsCounterexample.not_hasFiniteCompactCofinalCovers_top` checks that the hypothesis of
 009F (4) really fails here. -/
+@[stacks 009G]
 theorem exists_system_canonicalMap_not_bijective :
     ∃ (X : TopCat) (F : ℕ ⥤ TopCat.Sheaf (Type) X),
       ¬ Function.Bijective (canonicalMap F ⊤) := by

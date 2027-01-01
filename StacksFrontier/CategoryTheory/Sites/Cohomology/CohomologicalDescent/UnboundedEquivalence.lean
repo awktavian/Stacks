@@ -10,8 +10,7 @@ public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedLimit.Pushfo
 /-!
 # Derived pullback as an equivalence of unbounded derived categories
 
-Let `f : (Sh(C), 𝒪) ⟶ (Sh(C'), 𝒪')` be a flat morphism of ringed topoi induced by a morphism of
-sites, let `𝒜 ⊂ Mod(𝒪)` and
+Let `f : (Sh(C), 𝒪) ⟶ (Sh(C'), 𝒪')` be a flat morphism of ringed topoi, let `𝒜 ⊂ Mod(𝒪)` and
 `𝒜' ⊂ Mod(𝒪')` be weak Serre subcategories, and assume
 
 1. `f^*` induces an equivalence `𝒜' ⟶ 𝒜`,
@@ -23,9 +22,6 @@ Then
   `Lf^* : D_{𝒜'}(𝒪') ⟶ D_𝒜(𝒪)`
 
 is an equivalence of categories, with quasi-inverse `Rf_* : D_𝒜(𝒪) ⟶ D_{𝒜'}(𝒪')`.
-
-This is Stacks 0D7V for morphisms presented by sites. Stacks 0D7V itself, for an arbitrary
-morphism of ringed topoi, is in `UnboundedEquivalenceOfToposHom`, and carries the tag.
 
 ## The argument
 
@@ -83,10 +79,10 @@ objects of each site, an integer bound and a cofinal system of coverings of each
 class, rather than two `Stacks.Cohomology.OlssonLaszloSituation` arguments, because such a
 situation bundles its own site and sheaf of rings, which here must be those of `X` and of `Y`.
 
-**Flatness is the hypothesis of the source; the morphism-of-sites condition `hmos` is not.**
-As in Tag 0D7U, the final statements open with `letI`, because the *type* of `Lf^*` mentions the
-instance saying that degreewise pullback has a left derived functor, so nothing about `Lf^*` can
-be written down before that instance is in scope. The section `Exact` takes exactness of degreewise
+**Flatness and the morphism-of-sites condition are the hypotheses of the source.** As in Tag
+0D7U, the final statements open with `letI`, because the *type* of `Lf^*` mentions the instance
+saying that degreewise pullback has a left derived functor, so nothing about `Lf^*` can be
+written down before that instance is in scope. The section `Exact` takes exactness of degreewise
 pullback as instances and the propagated counit hypothesis of Tag 0D7S as an argument; the
 section `Descent` produces the instances from flatness and discharges that hypothesis.
 
@@ -529,14 +525,11 @@ theorem derivedCategoryB_derivedPullback_obj :
   exact derivedCategoryB_derivedPullback_obj_of_exact f A A' hA
 
 include hmos hf hA hEquiv basisCover vanishing basisCover' vanishing' in
-/-- **Derived pushforward restricts, for a morphism of ringed topoi induced by a morphism of sites**
-(the hypothesis `hmos`, which the source does not make). Under the other hypotheses of Stacks
-0D7V — `f` flat, `f^*` inducing an equivalence `𝒜' ⟶ 𝒜`, the unit `ℱ' ⟶ Rf_*f^*ℱ'` invertible
+/-- **Stacks 0D7V**, the assertion that derived pushforward restricts. Under the hypotheses of the
+source — `f` flat, `f^*` inducing an equivalence `𝒜' ⟶ 𝒜`, the unit `ℱ' ⟶ Rf_*f^*ℱ'` invertible
 on `𝒜'`, and both sites satisfying the Olsson--Laszlo hypothesis of Tag 0D6R — the pushforward
-`Rf_*` carries `D_𝒜(𝒪)` into `D_{𝒜'}(𝒪')`. The statement for an arbitrary morphism of ringed
-topoi is
-`Stacks.Cohomology.CohomologicalDescent.OfRingedToposHom.derivedCategoryB_derivedPushforward_obj`.
--/
+`Rf_*` carries `D_𝒜(𝒪)` into `D_{𝒜'}(𝒪')`. -/
+@[stacks 0D7V "derived pushforward"]
 theorem derivedCategoryB_derivedPushforward_obj :
     letI := f.pullbackTopos_preservesFiniteLimits hmos hf
     letI := f.pullbackTopos_preservesFiniteColimits
@@ -560,9 +553,8 @@ theorem derivedCategoryB_derivedPushforward_obj :
       have := isLE_derivedPushforward_singleFunctor_obj_of_exact f A A' hA hEquiv hUnit F hF
       DerivedCategory.isZero_of_isLE _ 0 (p : ℤ) hp))
 
-/-- **Stacks 0D7V for a morphism of ringed topoi induced by a morphism of sites** (the hypothesis
-`hmos`, which the source does not make). Let `f : (Sh(C), 𝒪) ⟶ (Sh(C'), 𝒪')` be a flat such
-morphism and let `𝒜 ⊂ Mod(𝒪)`, `𝒜' ⊂ Mod(𝒪')` be weak Serre subcategories such that `f^*` induces an
+/-- **Stacks 0D7V.** Let `f : (Sh(C), 𝒪) ⟶ (Sh(C'), 𝒪')` be a flat morphism of ringed topoi and
+let `𝒜 ⊂ Mod(𝒪)`, `𝒜' ⊂ Mod(𝒪')` be weak Serre subcategories such that `f^*` induces an
 equivalence `𝒜' ⟶ 𝒜` and the unit `ℱ' ⟶ Rf_*f^*ℱ'` is invertible for every `ℱ'` of `𝒜'`, and
 assume that `C, 𝒪, 𝒜` and `C', 𝒪', 𝒜'` both satisfy the standing hypothesis of Tag 0D6R. Then
 the derived pullback is an **equivalence** `D_{𝒜'}(𝒪') ≌ D_𝒜(𝒪)`.
@@ -570,8 +562,8 @@ the derived pullback is an **equivalence** `D_{𝒜'}(𝒪') ≌ D_𝒜(𝒪)`.
 The hypothesis on the unit propagates from `𝒜'` to all of `D⁺_{𝒜'}(𝒪')` by Tag 0D7T and the
 corresponding statement for the counit from `𝒜` to all of `D⁺_𝒜(𝒪)` by Tag 0D7S; the
 Olsson--Laszlo hypotheses then carry both from the bounded below subcategories to the whole
-derived categories, through Tag 0D6U. The statement for an arbitrary morphism of ringed topoi is
-`Stacks.Cohomology.CohomologicalDescent.OfRingedToposHom.derivedPullbackEquivalenceUnbounded`. -/
+derived categories, through Tag 0D6U. -/
+@[stacks 0D7V "equivalence"]
 def derivedPullbackEquivalenceUnbounded
     (hUnit :
       letI := f.pullbackTopos_preservesFiniteLimits hmos hf
@@ -592,9 +584,9 @@ def derivedPullbackEquivalenceUnbounded
       ((DerivedCategoryB.isBoundedBelow_iff_exists_isGE K).1 hK.1) fun q ↦
         isIso_derivedCounit_app_singleFunctor_obj_of_exact f A A' hA hEquiv hUnit _ (hK.2 q))
 
-/-- The identification of the forward functor of `derivedPullbackEquivalenceUnbounded` (Stacks
-0D7V for a morphism induced by a morphism of sites) with the restriction of the derived pullback.
--/
+/-- **Stacks 0D7V**, the identification of the forward functor of the equivalence with the
+restriction of the derived pullback. -/
+@[stacks 0D7V "forward functor"]
 theorem derivedPullbackEquivalenceUnbounded_functor
     (hUnit :
       letI := f.pullbackTopos_preservesFiniteLimits hmos hf
@@ -614,8 +606,9 @@ theorem derivedPullbackEquivalenceUnbounded_functor
         (fun K ↦ derivedCategoryB_derivedPullback_obj f A A' hmos hf hA K.obj K.property) :=
   rfl
 
-/-- The identification of the quasi-inverse of `derivedPullbackEquivalenceUnbounded` (Stacks 0D7V
-for a morphism induced by a morphism of sites) with the restriction of the derived pushforward. -/
+/-- **Stacks 0D7V**, the identification of the quasi-inverse of the equivalence with the
+restriction of the derived pushforward. -/
+@[stacks 0D7V "quasi-inverse"]
 theorem derivedPullbackEquivalenceUnbounded_inverse
     (hUnit :
       letI := f.pullbackTopos_preservesFiniteLimits hmos hf

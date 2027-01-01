@@ -1,7 +1,6 @@
 module
 
-public import StacksFrontier.AlgebraicGeometry.Constructions.RelativeGluingPairUniqueness
-public import StacksFrontier.AlgebraicGeometry.Descent.RelativeGluingOverBasis
+public import StacksFrontier.AlgebraicGeometry.Constructions.RelativeSheafGluing
 
 /-!
 # Functoriality of relative gluing for quasi-coherent sheaves
@@ -33,17 +32,8 @@ single morphism `h⁎𝒢 ⟶ ℱ` on the glued scheme, whose inverse image on t
 ## Main results
 
 * `Stacks.AlgebraicGeometry.RelativeSheafGluing.exists_pullbackHom_of_transitionCompatible`:
-  the sheaf half of the functoriality on the canonical glued schemes. A compatible family `τᵢ`
-  gives a morphism `h⁎𝒢 ⟶ ℱ` restricting back to the `τᵢ`.
-* `Stacks.AlgebraicGeometry.RelativeSheafGluing.existsUnique_hom_of_chartHomOn`: morphisms of
-  modules glue, uniquely, along the charts of an arbitrary gluing.
-* `Stacks.AlgebraicGeometry.RelativeSheafGluing.existsUnique_glueHom_and_pullbackHom`:
-  **Tag 01LK, both paragraphs**, for arbitrary pairs `(X, ℱ)` and `(Y, 𝒢)` obtained from the
-  data of Tag 01LI over a locally directed open cover: the induced morphism `h : X ⟶ Y` restricts
-  back to the `hᵢ`, lies over `S` and is unique as such, and there is a unique morphism
-  `h⁎𝒢 ⟶ ℱ` restricting back to the `τᵢ`.
-* `Stacks.AlgebraicGeometry.RelativeSheafGluing.existsUnique_glueHom_and_pullbackHom_basis`: the
-  same for data indexed by a basis of the topology of `S`, as in the source.
+  **the sheaf half of the functoriality of relative gluing.** A compatible family `τᵢ` gives a
+  morphism `h⁎𝒢 ⟶ ℱ` restricting back to the `τᵢ`.
 
 ## Implementation notes
 
@@ -341,7 +331,7 @@ private lemma isChartCompatible_pullbackChartHom (hom : dX.functor ⟶ dY.functo
   rw [chartComparison_compat_assoc, map_canHom_comp_map_localIso_inv_assoc,
     squareComparison_hom_naturality_assoc, ← realization_compatible_canHom, ← hT]
 
-/-- *Functoriality of relative gluing for quasi-coherent sheaves, on the canonical glued schemes.*
+/-- **Stacks Project, Tag 01LK.** *Functoriality of relative gluing for quasi-coherent sheaves.*
 Let `𝒰` be a locally directed open cover of a scheme `S` and let `dX`, `dY` be relative gluing
 data over it, carrying compatible families of quasi-coherent modules realized by `ℱ` on the glued
 scheme `X` and `𝒢` on the glued scheme `Y`. Given a family of morphisms `hᵢ : Xᵢ ⟶ Yᵢ` commuting
@@ -350,9 +340,10 @@ with the restriction maps — hence the morphism `h = colimMap` of glued schemes
 morphism `h⁎𝒢 ⟶ ℱ` whose inverse image on the `i`-th chart is `τᵢ`, read through the canonical
 identifications.
 
-The whole remark, for both paragraphs, on arbitrary pairs obtained from the data and with
-uniqueness of both induced morphisms, is
-`Stacks.AlgebraicGeometry.RelativeSheafGluing.existsUnique_glueHom_and_pullbackHom`. -/
+The companion half of the remark — that `h` is a morphism over `S` restricting to the given `hᵢ`
+— is `CategoryTheory.Limits.ι_colimMap` together with
+`AlgebraicGeometry.CompatibleRelativeGluingData.colimMap_localHom_toBase`. -/
+@[stacks 01LK "sheaf_morphism"]
 theorem exists_pullbackHom_of_transitionCompatible (hom : dX.functor ⟶ dY.functor)
     (A : DX.Realization) (B : DY.Realization)
     (τ : ∀ i, (Scheme.Modules.pullback (hom.app i)).obj (DY.obj i) ⟶ DX.obj i)

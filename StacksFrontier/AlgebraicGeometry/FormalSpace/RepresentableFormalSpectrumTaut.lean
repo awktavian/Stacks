@@ -160,9 +160,12 @@ formal spectrum `Spf φ : Spf C ⟶ Spf A` is representable by algebraic spaces 
 underlying ring map of `φ` is taut.
 
 Two hypotheses beyond those of the source are carried, the set-theoretic conditions
-`D.HasLargeSite` and `E.HasLargeSite` on the site. See the implementation notes of this file.
-Stacks 0AN5 itself is recorded, under exactly the source's hypotheses, at
-`AlgebraicGeometry.FormalSpace.formalSpectrumMap_tfae_of_isAffineFormalAlgebraicSpace`. -/
+`D.HasLargeSite` and `E.HasLargeSite` on the site; they are named in the tag. See the
+implementation notes of this file. -/
+@[stacks 0AN5 "(1) implies (3), under the set-theoretic conditions \
+`AlgebraicGeometry.FormalSpace.QuotientSystem.HasLargeSite` on both quotient systems, which are \
+what make the two formal spectra affine formal algebraic spaces by Stacks 0AIF; the converse \
+implication (3) implies (1) carries the second of them"]
 theorem isTaut_of_isRepresentableByAlgebraicSpacesULift_formalSpectrumMap
     (hA : TopologicalRing.IsWeaklyAdmissible A) (hC : TopologicalRing.IsWeaklyAdmissible C)
     (D : QuotientSystem B S hS A) (E : QuotientSystem B S hS C)

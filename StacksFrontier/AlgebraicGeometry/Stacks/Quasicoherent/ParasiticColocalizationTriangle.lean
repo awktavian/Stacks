@@ -85,9 +85,8 @@ proved there.
 
 ### What the proof reuses
 
-Everything geometric is the kernel of `g^*` of **Stacks 07B9** (2)(b), in the form
-`AlgebraicGeometry.Stack.FlatFppf.isZero_derivedModuleRestriction_iff` it takes for the presheaf
-form of the flat base change property used in this file: it turns both halves of
+Everything geometric is **Stacks 07B9** (2)(b),
+`AlgebraicGeometry.Stack.FlatFppf.isZero_derivedModuleRestriction_iff`: it turns both halves of
 the conclusion into the single statement `g^* P = 0`.  For the cone that vanishing comes from
 `g^* ε_K` being an isomorphism, by one triangle identity of the adjunction and
 `CategoryTheory.Pretriangulated.Triangle.isZero₃_iff_isIso₁`; for the orthogonality it comes
@@ -186,6 +185,9 @@ in the left orthogonal of `D_{Parasitic ∩ LQCoh^fbc}(𝒪_𝒳)`.
 
 Indeed `Hom(Lg_! g^* K, P') = Hom(g^* K, g^* P')` by the adjunction, and `g^* P' = 0` by
 **Stacks 07B9** (2)(b), so the right-hand group vanishes. -/
+@[stacks 07BA "the orthogonality: Hom_D(𝒪_𝒳)(E', P') = 0 for every P' in D_(Parasitic ∩ \
+LQCoh^fbc)(𝒪_𝒳), at E' = Lg_! g^* E; conditional on the derived module-level Lg_! of 07AS (4), \
+carried as the hypotheses Lsh and adj"]
 theorem leftOrthogonal_parasiticFreePart (K : DerivedCategory (fppfModules B S hS 𝒳)) :
     (derivedParasiticLocallyQuasicoherentFlatBaseChange B E h S hS 𝒳).leftOrthogonal
       (parasiticFreePart B S hS 𝒳 Lsh K) := by
@@ -208,6 +210,10 @@ Local quasi-coherence with flat base change is two out of three in the triangle.
 parasitic half, `g^*` is exact hence triangulated, and it inverts `ε_K`, so the third term of the
 image triangle vanishes: `g^* P = 0`, which is the parasitic condition by
 **Stacks 07B9** (2)(b). -/
+@[stacks 07BA "the cone: for E' = Lg_! g^* E and E' ⟶ E the counit, every distinguished triangle \
+E' ⟶ E ⟶ P ⟶ E'[1] has P in D_(Parasitic ∩ LQCoh^fbc)(𝒪_𝒳), and all three terms in \
+D_LQCoh^fbc(𝒪_𝒳); conditional on the derived module-level Lg_! of 07AS (4) and on 07B9 (2)(a), \
+(2)(c), carried as the hypotheses Lsh, adj, hunit and hK'"]
 theorem derivedParasitic_obj₃_of_distTriang_parasiticFreePartHom (hunit : IsIso adj.unit)
     (K : DerivedCategory (fppfModules B S hS 𝒳))
     (hK : derivedLocallyQuasicoherentFlatBaseChange B E h S hS 𝒳 K)
@@ -239,6 +245,10 @@ This is the existential reading of the two statements above, obtained by complet
 canonical morphism `ε_K` to a distinguished triangle; `K'` and `ε_K` themselves are the
 `AlgebraicGeometry.Stack.FlatFppf.parasiticFreePart` and
 `AlgebraicGeometry.Stack.FlatFppf.parasiticFreePartHom` of the canonical triangle. -/
+@[stacks 07BA "the existence of the triangle: every E in D_LQCoh^fbc(𝒪_𝒳) is an extension of an \
+object of D_(Parasitic ∩ LQCoh^fbc)(𝒪_𝒳) by an object of D_LQCoh^fbc(𝒪_𝒳) left orthogonal to \
+it, the extension being the canonical one on Lg_! g^* E ⟶ E; conditional on the derived \
+module-level Lg_! of 07AS (4) and on 07B9 (2)(a), (2)(c)"]
 theorem extensionProduct_parasiticFreePart (hunit : IsIso adj.unit)
     (K : DerivedCategory (fppfModules B S hS 𝒳))
     (hK : derivedLocallyQuasicoherentFlatBaseChange B E h S hS 𝒳 K)

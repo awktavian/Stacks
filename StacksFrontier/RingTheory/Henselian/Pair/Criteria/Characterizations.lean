@@ -15,9 +15,7 @@ inducing a bijection on idempotents of every finite `A`-algebra, to the same for
 
 ## Main results
 
-* `henselianPair_tfae_exists`: the five characterizations, in the order of the source.
-* `eq_of_isRoot_of_sub_one_mem`: the root in Gabber's criterion is unique.
-* `henselianPair_tfae`: the same, with uniqueness of the root built into Gabber's criterion.
+* `henselianPair_tfae`: the five characterizations, in the order of the source.
 * `henselianPair_of_henselianRing`: a henselian ring in the sense of `HenselianRing A I` forms a
   henselian pair with `I`.
 
@@ -25,9 +23,8 @@ inducing a bijection on idempotents of every finite `A`-algebra, to the same for
 
 Reduction modulo `I` maps polynomial coefficients along `Ideal.Quotient.mk I`, and the extension of
 `I` to an algebra `B` is `I.map (algebraMap A B)`. The coefficients of Gabber's polynomial are
-indexed by `Fin (n + 1)`. `henselianPair_tfae` states Gabber's criterion with a unique root,
-combining the source's item (5) with its uniqueness assertion; `henselianPair_tfae_exists` states it
-with existence only, as the source does, and `eq_of_isRoot_of_sub_one_mem` is the uniqueness.
+indexed by `Fin (n + 1)`, and the source's existence claim together with its subsequent uniqueness
+assertion are combined into a single `ExistsUnique`.
 
 ## References
 
@@ -515,11 +512,8 @@ private theorem monic_factor_lifting_of_etale_section_lifting
     exact heq
 
 /-- The five characterizations of a henselian pair: lifting maps from étale algebras,
-bijectivity on idempotents for finite or integral algebras, and Gabber's root criterion.
-
-Item (5) here asks for a *unique* root in `1 + I`, so it combines the source's item (5) with the
-"moreover" clause; `henselianPair_tfae_exists` states item (5) with existence only, as the source
-does, and `eq_of_isRoot_of_sub_one_mem` is the uniqueness clause. -/
+bijectivity on idempotents for finite or integral algebras, and Gabber's unique-root criterion. -/
+@[stacks 09XI]
 public theorem henselianPair_tfae (A : Type u) [CommRing A] (I : Ideal A) :
     List.TFAE
       [HenselianPair A I,
@@ -693,7 +687,38 @@ public theorem henselianPair_of_henselianRing (A : Type u) [CommRing A] (I : Ide
     rw [heq]
     exact isUnit_one
   obtain ⟨α, hroot, hα⟩ := HenselianRing.is_henselian f hf 1 hf1 hder
-  exact ⟨α, hα, hroot⟩
+  refine ⟨α, ⟨hα, hroot⟩, ?_⟩
+  intro β hβ
+  obtain ⟨k, hk⟩ := f.binomExpansion α (β - α)
+  rw [add_sub_cancel] at hk
+  rw [Polynomial.IsRoot] at hroot hβ
+  rw [hroot, hβ.2, zero_add] at hk
+  set y := β - α with hy
+  have hymem : y ∈ I := by
+    rw [hy, show β - α = (β - 1) - (α - 1) by ring]
+    exact I.sub_mem hβ.1 hα
+  have hfactor : y * (f.derivative.eval α + k * y) = 0 := by
+    linear_combination -hk
+  have hsα : IsUnit (f.derivative.eval α) := by
+    let : IsLocalHom (Ideal.Quotient.mk I) :=
+      isLocalHom_of_le_jacobson_bot I HenselianRing.jac
+    apply IsUnit.of_map (Ideal.Quotient.mk I)
+    have hαeq : Ideal.Quotient.mk I α = Ideal.Quotient.mk I 1 := by
+      rw [← sub_eq_zero, ← map_sub, Ideal.Quotient.eq_zero_iff_mem]
+      exact hα
+    rw [← Polynomial.eval_map_apply, hαeq, Polynomial.eval_map_apply]
+    exact hder
+  have hunit : IsUnit (f.derivative.eval α + k * y) := by
+    let : IsLocalHom (Ideal.Quotient.mk I) :=
+      isLocalHom_of_le_jacobson_bot I HenselianRing.jac
+    apply IsUnit.of_map (Ideal.Quotient.mk I)
+    have hyq : Ideal.Quotient.mk I y = 0 :=
+      Ideal.Quotient.eq_zero_iff_mem.mpr hymem
+    rw [map_add, map_mul, hyq, mul_zero, add_zero]
+    exact hsα.map (Ideal.Quotient.mk I)
+  have hy0 : y = 0 := (IsUnit.mul_left_eq_zero hunit).mp hfactor
+  rw [hy] at hy0
+  exact sub_eq_zero.mp hy0
 
 end
 

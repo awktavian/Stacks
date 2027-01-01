@@ -17,11 +17,10 @@ in `D(Aₙ)`, then `τₙ` is an isomorphism.
 
 ## Main results
 
-* `SeparatedDerivedExistenceSystem.isIso_coheratorLimitPullbackMap_of_isIso_etaleStage`: `τₙ` is
+* `DerivedExistenceSystem.isIso_coheratorLimitPullbackMap_of_isIso_etaleStage`: `τₙ` is
   invertible if its restriction to `Uₙ` is on `RΓ(Uₙ, -)`, for one affine `U` étale and
   surjective over `X`.
-* `SeparatedDerivedExistenceSystem.isIso_coheratorLimitPullbackMap_of_forall_isAffineSpace`: every
-  `τₙ`
+* `DerivedExistenceSystem.isIso_coheratorLimitPullbackMap_of_forall_isAffineSpace`: every `τₙ`
   is invertible if it is on `RΓ(Uₙ, -)` for every affine `U` étale over `X`.
 
 ## References
@@ -45,7 +44,7 @@ namespace AlgebraicGeometry.Space
 
 namespace SeparatedDerivedExistenceSystem
 
-variable (D : SeparatedDerivedExistenceSystem.{u})
+variable (D : DerivedExistenceSystem.{u})
 
 section Coherator
 
@@ -113,7 +112,7 @@ theorem isIso_coheratorLimitPullbackMap_of_forall_isAffineSpace
 
 end Coherator
 
-end SeparatedDerivedExistenceSystem
+end DerivedExistenceSystem
 
 end AlgebraicGeometry.Space
 

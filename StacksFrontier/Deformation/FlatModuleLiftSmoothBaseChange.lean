@@ -296,10 +296,10 @@ global dimension and `Ext²_P(M, −)` need not vanish on a finite `A`-flat `M`.
 hypothesis is what makes the remark go through, and it is a hypothesis on `M`, not on `P'`.
 
 **The 0DZ2 registration is not touched.** `@[stacks 0DZ2]` sits in
-`StacksFrontier.Deformation.FlatModuleLift` (the implication (1) ⇒ (2)) and
-`StacksFrontier.Deformation.FlatModuleLiftBaseChangeAbstract` (the corrected equivalence) and stays
-there. No attribute is added, moved or removed by this file, and the tag is *not*
-claimed for the smooth form: the tag's statement is the source's general one, which is false, and
+`StacksFrontier.Deformation.FlatModuleLift` and
+`StacksFrontier.Deformation.FlatModuleLiftLocalization` and stays there. No attribute is added,
+moved or removed by this file, and the tag is *not* claimed for the smooth form: the tag's statement
+is the source's general one, which is false, and
 `Deformation.FlatModuleLiftBaseChangeStatementSmooth` is a different, strictly weaker statement.
 
 ## References

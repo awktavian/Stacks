@@ -162,7 +162,7 @@ universe u
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-! ### Stacks 0AIU as a proposition -/
+/-! ### The inputs this library does not carry -/
 
 /-- **Stacks 0AIU**, corrected, in the shape in which Stacks 0AJH and Stacks 0AJI consume it: a
 sheaf

@@ -42,7 +42,7 @@ diagram is invertible on a colimit the target functor preserves.
   the map of free modules above.
 * `Stacks.Cohomology.SiteModules.isQuasicoherentOnSite_sectionTensor`: `M ⊗_A 𝒪` is quasi-coherent
   on the site for every module `M` over the global functions.
-* The global-sections statement `Γ(C, M ⊗_A 𝒪) = M` of Stacks 07UZ is not proved in this file; it is
+* The global-sections statement `Γ(C, M ⊗_A 𝒪) = M` of Stacks 07UZ is not proved here; it is
   `AlgebraicGeometry.Space.CohomologyVanishingSituation.globalSectionsTensorLinearEquiv`, with the
   unit form `AlgebraicGeometry.Space.CohomologyVanishingSituation.isIso_unit_tensorSheaf`.
 

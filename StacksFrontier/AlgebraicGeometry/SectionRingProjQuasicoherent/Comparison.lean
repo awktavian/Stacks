@@ -30,8 +30,8 @@ and transported to `f^*` along Mathlib's
 
 * `Stacks.SectionRingProjQuasicoherent.restrictComparison`: the transposition through
   restriction along the open immersion `f`.
-* `Stacks.SectionRingProjQuasicoherent.pullbackComparison`: the transpose `f^* M̃ ⟶ ℱ` of a
-  natural family `M̃ ⟶ f_* ℱ`, as a natural transformation in `ℱ`.
+* `Stacks.SectionRingProjQuasicoherent.pullbackComparison`: **clause (b) of Stacks Tag 01QJ**,
+  the comparison `f^* M̃ ⟶ ℱ` as a natural transformation in `ℱ`.
 
 ## Implementation notes
 
@@ -84,13 +84,14 @@ def restrictComparison
 
 end Restrict
 
-/-- **The transpose `f^* M̃ ⟶ ℱ` of a natural family `M̃ ⟶ f_* ℱ`.**
+/-- **Clause (b) of Stacks Tag 01QJ: the comparison `f^* M̃ ⟶ ℱ` is functorial in `ℱ`.**
 
-For a family `c` of morphisms `M̃ ⟶ f_* ℱ` on `Proj Γ_*(X, L)`, natural in `ℱ`, where
-`M = Γ_*(X, L, ℱ)`, transposing along the adjunction `f^* ⊣ f_*` gives a morphism `f^* M̃ ⟶ ℱ`
-for each `ℱ`, and transposition is natural, so the transposed family is again natural in `ℱ`.
-At the family `Stacks.SectionRingProjQuasicoherent.tildeToPushforward` this is the comparison of
-Stacks Tag 01QJ (`Stacks.SectionRingProjQuasicoherent.pullbackComparison_tildeToPushforward`). -/
+Stacks Tag 0B5I supplies, for each `ℱ`, a morphism `M̃ ⟶ f_* ℱ` on `Proj Γ_*(X, L)` functorial
+in `ℱ`, where `M = Γ_*(X, L, ℱ)`; that family is the hypothesis `c`. Transposing it along the
+adjunction `f^* ⊣ f_*` gives a morphism `f^* M̃ ⟶ ℱ` for each `ℱ`, and transposition is natural,
+so the transposed family is again functorial in `ℱ`. -/
+@[stacks 01QJ "clause (b): the comparison `f^*M̃ ⟶ ℱ` is functorial in `ℱ`, carrying Tag 0B5I's
+morphism `M̃ ⟶ f_*ℱ` for the twisted-section module as the hypothesis `c`"]
 def pullbackComparison
     (c : tildeFunctor L ⟶ Scheme.Modules.pushforward (projHomOfIsAmple L hL)) :
     pullbackTildeFunctor L hL ⟶ 𝟭 X.Modules :=

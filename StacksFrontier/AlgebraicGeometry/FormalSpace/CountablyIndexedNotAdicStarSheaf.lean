@@ -45,9 +45,7 @@ the transport of the conditions of **Stacks 0AID** along such an isomorphism, fr
 * `AlgebraicGeometry.FormalSpace.not_isAdicStar_countableCompletion`: if that inverse limit
   has no finitely generated weak ideal of definition then the completion is not adic\*.
 * `AlgebraicGeometry.FormalSpace.isCountablyIndexed_not_isAdicStar_gabberCompletionSheaf`:
-  the two halves of clause (2) of Stacks 0APW for the colimit of Gabber's example along its
-  cofinal sequence. Clause (2) for the formal completion `X_{/T}` itself is
-  `AlgebraicGeometry.FormalSpace.isCountablyIndexed_not_isAdicStar_zeroLocusCompletion_gabber`.
+  **clause (2) of Stacks 0APW at sheaf level**, the two halves for Gabber's example.
 
 ## Implementation notes
 
@@ -166,10 +164,9 @@ sheaf level. Countable indexedness is the cofinality of the sequence `J_n`, thro
 0AN1. For the failure of adic\*-ness, every topological ring presenting the completion is
 isomorphic to `lim A ⧸ J_n` by the uniqueness of the associated ring of Stacks 0AIC, so a
 finitely generated ideal of definition of any of them would give one of `lim A ⧸ J_n`, and
-hence a finitely generated weak ideal of definition, which that ring has none of.
-
-Stacks 0APW (2) for the formal completion `X_{/T}` is
-`AlgebraicGeometry.FormalSpace.isCountablyIndexed_not_isAdicStar_zeroLocusCompletion_gabber`. -/
+hence a finitely generated weak ideal of definition, which that ring has none of. -/
+@[stacks 0APW "clause (2) at sheaf level: Gabber's completion is countably indexed and is not \
+adic star"]
 theorem isCountablyIndexed_not_isAdicStar_gabberCompletionSheaf (B : BigFppfSite.{u})
     (S : Scheme.{u}) (hS : B.Contains S) (f : Spec (.of GabberRing.{u}) ⟶ S)
     (hA : B.Contains (Spec (.of GabberRing.{u}))) :

@@ -34,7 +34,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.SheafCondition.UniqueGluing
 
 /-!
-# Stacks 006Y — The direct-sum-over-points presheaf
+# Stacks 006Y — The direct-sum-over-points presheaf is not a sheaf in general
 
 Let `X` be a topological space and `M : X → Type u` a family of abelian
 groups indexed by the points of `X`. The presheaf
@@ -45,15 +45,10 @@ singleton cover the sheaf condition would force `F(X) = ∏ ℤ`, but by
 definition `F(X) = ⨁ ℤ`, and the constant family `(1, 1, …)` has infinite
 support so it does not arise from any element of the direct sum.
 
-The Stacks example also asserts, leaving the proof as an exercise, that `F`
-*is* a sheaf when every open of `X` is quasi-compact. This is part of the
-assertion of tag 006Y and is proved here as
-`directSumOverPointsPresheaf_isSheaf_of_isCompact`: a compatible family on a
-cover of `U` glues pointwise, and the gluing has finite support because `U`
-is covered by finitely many members of the cover.
-
-The complete statement of tag 006Y, both clauses, is
-`directSumOverPointsPresheaf_not_isSheaf_in_general_and_isSheaf_of_isCompact`.
+(The Stacks example concludes with the remark that `F` *is* a sheaf when
+every open of `X` is quasi-compact; that converse is explicitly left as an
+exercise to the reader in the Stacks text, and is not part of the assertion
+of tag 006Y.)
 -/
 
 @[expose] public section
@@ -147,7 +142,7 @@ theorem directSumOverPointsPresheaf_not_isSheaf_of_infinite_discrete {X : TopCat
   obtain ⟨x, hx⟩ := DFinsupp.exists_apply_eq_zero s'
   exact hm x.val ((hval x.val).symm.trans hx)
 
-/-- Clause (a) of Stacks Tag 006Y. Let `X` be a topological space and `M : X → Type u`
+/-- **Stacks Tag 006Y.** Let `X` be a topological space and `M : X → Type u`
 be a family of abelian groups indexed by the points of `X`. The presheaf
 `U ↦ ⨁_{x ∈ U} M x` is **not** a sheaf in general: there exists a
 topological space `X` and a family `M` for which the presheaf fails to be
@@ -158,10 +153,8 @@ family `M_x = ULift ℤ`. The singleton sets `{n}` form an open cover of `X`,
 and the family of sections `s_n = (n ↦ 1)` is compatible (pairwise
 intersections are empty). However, any gluing would have to take value
 `1 ≠ 0` at every point of `X`, contradicting the finite-support property
-of the direct sum.
-
-This is clause (a) of tag 006Y; the complete statement is
-`directSumOverPointsPresheaf_not_isSheaf_in_general_and_isSheaf_of_isCompact`. -/
+of the direct sum. -/
+@[stacks 006Y]
 theorem directSumOverPointsPresheaf_not_isSheaf_in_general :
     ∃ (X : TopCat.{u}) (M : X → Type u) (_ : ∀ x, AddCommGroup (M x)),
       ¬ (directSumOverPointsPresheaf (X := X) M).IsSheaf := by

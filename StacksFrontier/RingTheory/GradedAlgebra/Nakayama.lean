@@ -32,18 +32,11 @@ decomposing an arbitrary finite generating set into its homogeneous components.
 * `Module.Finite.exists_finset_homogeneous_span_eq_top`: the same for a finite graded module.
 * `Submodule.IsHomogeneous.le_of_le_smul_of_le_irrelevant`: the graded Nakayama lemma in the form
   above.
-* `LinearMap.isHomogeneous_range`, `Submodule.isHomogeneous_span`: the range of a
-  degree-preserving map and the span of homogeneous elements are homogeneous submodules.
-* `Module.subsingleton_of_irrelevant_smul_top_eq_top`,
-  `Submodule.IsHomogeneous.eq_top_of_sup_irrelevant_smul_eq_top`: the
-  assertions (1) and (2) of the source, each in the source's form; assertions (3) and (4), which
-  involve quotient modules, are in `StacksFrontier.RingTheory.GradedAlgebra.NakayamaQuotient`.
 
 ## Implementation notes
 
-The four assertions of the source are stated separately, (1) and (2) below and (3) and (4) in
-`StacksFrontier.RingTheory.GradedAlgebra.NakayamaQuotient`, and each is proved by specializing the
-general statement:
+The four assertions of the source are specializations of this one statement, in the order in which
+the source deduces them from one another:
 
 * (1) `𝒜₊M = M` and `M` finite imply `M = 0`: take `N = ⊥`, `N' = ⊤` and `I = 𝒜₊`, so that `N'.FG`
   is `Module.Finite A M` and the hypothesis reads `⊤ ≤ ⊥ ⊔ 𝒜₊ • ⊤`.
@@ -57,9 +50,9 @@ general statement:
 Finiteness is asked of `N'` alone and the conclusion is the inclusion `N' ≤ N` rather than an
 equality of `M` with `N`; the ideal is an arbitrary `I ≤ 𝒜₊` rather than `𝒜₊` itself. This is the
 shape of the ungraded sibling `Submodule.le_of_le_smul_of_le_jacobson_bot`, which hypothesizes
-`I ≤ Ideal.jacobson ⊥` rather than fixing the Jacobson radical. The source's parts (1), (3) and
-(4), where the finite module is the ambient one, are its case `N' = ⊤`, and an arbitrary `I` is
-what the application to a homogeneous ideal `I ⊆ 𝒜₊` and the modules `M/IᵏM` needs.
+`I ≤ Ideal.jacobson ⊥` rather than fixing the Jacobson radical. It contains the source's parts
+(1), (3) and (4) — where the finite module is the ambient one — at `N' = ⊤`, and an arbitrary `I`
+is what the application to a homogeneous ideal `I ⊆ 𝒜₊` and the modules `M/IᵏM` needs.
 
 Extracting a homogeneous generating set uses neither the grading of `A` nor the order on the
 degrees, only the decomposition of `M`, and is stated at that generality: a finite set of
@@ -244,12 +237,8 @@ end Homogeneous
 
 /-- **Stacks 0EKB** (graded Nakayama). Let `A = ⨁ᵢ 𝒜ᵢ` be a graded ring and `M = ⨁_d ℳ_d` a
 graded `A`-module. Let `N, N' ⊆ M` be graded submodules with `N'` finitely generated, and let
-`I ⊆ 𝒜₊ = ⨁_{i > 0} 𝒜ᵢ` be an ideal. If `N' ⊆ N + I N'`, then `N' ⊆ N`. The four assertions of
-the source are its specializations `Module.subsingleton_of_irrelevant_smul_top_eq_top`,
-`Submodule.IsHomogeneous.eq_top_of_sup_irrelevant_smul_eq_top`,
-`LinearMap.surjective_of_surjective_mapQ_irrelevant_smul_top` and
-`Submodule.span_range_eq_top_of_span_range_mkQ_irrelevant_eq_top`. -/
-@[stacks 0EKB "the generalization from which (1)-(4) follow"]
+`I ⊆ 𝒜₊ = ⨁_{i > 0} 𝒜ᵢ` be an ideal. If `N' ⊆ N + I N'`, then `N' ⊆ N`. -/
+@[stacks 0EKB]
 public theorem Submodule.IsHomogeneous.le_of_le_smul_of_le_irrelevant
     {ιA ιM σA σM A M : Type*} [CommSemiring A] [AddCommMonoid M] [Module A M]
     [DecidableEq ιA] [AddCommMonoid ιA] [PartialOrder ιA] [CanonicallyOrderedAdd ιA]

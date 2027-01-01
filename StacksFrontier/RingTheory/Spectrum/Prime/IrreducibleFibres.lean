@@ -17,11 +17,6 @@ public import Mathlib.NumberTheory.Height.Projectivization
 public import Mathlib.NumberTheory.LucasLehmer
 public import Mathlib.NumberTheory.SelbergSieve
 public import Mathlib.RingTheory.Radical.NatInt
-public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
-public import Mathlib.LinearAlgebra.TensorProduct.RightExactness
-public import Mathlib.RingTheory.Jacobson.Ring
-public import Mathlib.RingTheory.Spectrum.Prime.Homeomorph
-public import Mathlib.RingTheory.TensorProduct.Free
 public import Mathlib.Tactic.Echelon.Zsqrtd
 public import Mathlib.Tactic.NormNum.Irrational
 public import Mathlib.Tactic.NormNum.IsCoprime
@@ -158,28 +153,23 @@ theorem irreducibleSpace_primeSpectrum_of_flat_finitePresentation
 end
 
 /-!
-# Tensor products over a separably closed field (Tag 00I7)
+# Tensor with the base field preserves the unique minimal prime (Tag 00I7)
 
 Stacks lemma 00I7 says: if `k` is a separably closed field and `R`, `S` are
-`k`-algebras each with a unique minimal prime, then so does `R ⊗_k S`.
-The statement of 00I7 is `existsUnique_mem_minimalPrimes_tensorProduct_of_isSepClosed`;
-`irreducibleSpace_primeSpectrum_tensorProduct_of_isSepClosed` is the same statement phrased as
-irreducibility of spectra. Both carry the tag.
+`k`-algebras each with a unique minimal prime, then so does `R ⊗_k S`. The
+general proof is deep — it reduces to the algebraically closed case via the
+algebraic closure, then to the case of two domains, and finally uses the
+Nullstellensatz together with irreducibility of the fibres of a flat finite-type
+map.
 
-The proof follows Stacks. Let `K` be an algebraic closure of `k`; since `k` is
-separably closed, `K / k` is purely inseparable, so `Spec (T ⊗_k K) → Spec T` is a
-homeomorphism for every `k`-algebra `T`
-(`PrimeSpectrum.isHomeomorph_comap_of_isPurelyInseparable`).
-Together with `K ⊗_k (R ⊗_k S) ≅ (K ⊗_k R) ⊗_K (K ⊗_k S)` this reduces the lemma to
-the algebraically closed case. There one passes to the reductions, which are domains,
-and shows that the tensor product of two domains over an algebraically closed field
-is a domain: after reducing to a finite type left factor, the Hilbert Nullstellensatz
-gives enough `K`-points, and the Jacobson property shows that a product of
-coefficients vanishing at every point is zero.
+This file formalizes the trivial special case in which one of the two factors
+is `k` itself. The `k`-algebra isomorphism `Algebra.TensorProduct.rid` then
+identifies `R ⊗_k k` with `R`, and we transport the unique minimal prime along
+this ring isomorphism. The same argument handles `k ⊗_k S` via
+`Algebra.TensorProduct.lid`.
 
-We also record the trivial cases in which one of the two factors is `k` itself,
-together with `unique_minimalPrime_of_ringEquiv`: any ring isomorphism transports
-the property of having a unique minimal prime.
+The key reusable ingredient is `unique_minimalPrime_of_ringEquiv`: any ring
+isomorphism transports the property of having a unique minimal prime.
 -/
 
 @[expose] public section
@@ -218,9 +208,22 @@ theorem tensorProduct_lid_unique_minimalPrime (k : Type*) [Field k] (S : Type*) 
     [Algebra k S] (hS : ∃! p, p ∈ minimalPrimes S) : ∃! p, p ∈ minimalPrimes (k ⊗[k] S) :=
   unique_minimalPrime_of_ringEquiv (Algebra.TensorProduct.lid k S).toRingEquiv hS
 
-/-- The right-factor trivial case of Stacks 00I7, under the name used by earlier
-references: `R ⊗_k k` has a unique minimal prime whenever `R` does. The general
-statement is `existsUnique_mem_minimalPrimes_tensorProduct_of_isSepClosed`. -/
+/-- **Stacks Tag 00I7 (right-factor-is-the-base-field special case).**
+Let `k` be a field and let `R` be a `k`-algebra with a unique minimal prime.
+Then `R ⊗_k k` has a unique minimal prime.
+
+The full Stacks lemma asserts the same conclusion for `R ⊗_k S` for any pair
+of `k`-algebras `R`, `S` each with a unique minimal prime; that proof requires
+the algebraic closure of `k`, generic-fibre irreducibility for the flat
+finite-type map `R → R ⊗_k S` (Hilbert Nullstellensatz, Jacobson), and a limit
+argument over finitely generated subalgebras.
+
+Only the degenerate `S = k` case is formalized here, and it does not use
+separable closedness of `k`: it is `Algebra.TensorProduct.rid` transported along
+`unique_minimalPrime_of_ringEquiv`. Accordingly no `[IsSepClosed k]` hypothesis
+is assumed, and the `@[stacks 00I7]` attribute is qualified -- **tag 00I7 is
+still open** in the generality Stacks states. -/
+@[stacks 00I7 "Only the degenerate S = k case; the general R ⊗_k S statement is not formalized."]
 alias tensorProduct_unique_minimalPrime_of_isSepClosed_right_base :=
   tensorProduct_rid_unique_minimalPrime
 

@@ -39,9 +39,7 @@ There are no new definitions.
 ## Main results
 
 * `pseudoCoherent_mittagLeffler_and_adicCompletion_iso_limit_derivedReduction`:
-  the Mittag--Leffler property and an abstract completion isomorphism for a pseudo-coherent
-  object. The canonical form of Stacks 0EGV is in
-  `StacksFrontier.RingTheory.Module.AdicSystem.DerivedReductionCompletion`.
+  the Kollár--Kovács Mittag--Leffler and completion theorem for a pseudo-coherent object.
 
 ## Implementation notes
 

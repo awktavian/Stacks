@@ -630,32 +630,30 @@ private theorem firstOrderRing_dpow_one_inr (m : M) :
     (firstOrderRing R M).dividedPowers.dpow 1 (TrivSqZeroExt.inr m) = TrivSqZeroExt.inr m :=
   (firstOrderRing R M).dividedPowers.dpow_one (inr_mem_firstOrderRing R M m)
 
-/-- **The `M`-component of a divided power monomial of a square-zero family**, summed over any
-finset of coordinates containing every `j` with `K = e_j`: it is `m_j` at `K = e_j` and `0`
-otherwise.  No finiteness of the coordinates is needed. -/
-private theorem firstOrderRing_taylorMonomial_snd_finset {ι : Type u} [DecidableEq ι]
-    (m : ι → M) (K : ι →₀ ℕ) (T : Finset ι) (hT : ∀ j, K = Finsupp.single j 1 → j ∈ T) :
+/-- **The divided power monomials of a square-zero family**: in `R ⊕ M`, the monomial
+`(0, m)^{[K]}` is `1` at `K = 0`, `(0, m_i)` at `K = e_i` and `0` otherwise; its `M`-component
+is therefore the sum below. -/
+private theorem firstOrderRing_taylorMonomial_snd (m : ι → M) (K : ι →₀ ℕ) :
     TrivSqZeroExt.snd (R := R) (M := M)
         (taylorMonomial (firstOrderRing R M) (fun i => TrivSqZeroExt.inr (m i)) K) =
-      ∑ i ∈ T, if K = Finsupp.single i 1 then m i else 0 := by
+      ∑ i, if K = Finsupp.single i 1 then m i else 0 := by
   classical
   by_cases h0 : K = 0
   · subst h0
     rw [taylorMonomial_zero]
     refine (TrivSqZeroExt.snd_one).trans (Finset.sum_eq_zero fun i _ => ?_).symm
-    exact ite_eq_right_of_eq_false _ _ (eq_false (Finsupp.single_ne_zero.mpr one_ne_zero).symm)
+    exact ite_eq_right (Finsupp.single_ne_zero.mpr one_ne_zero).symm
   by_cases hs : ∃ j, K = Finsupp.single j 1
   · obtain ⟨j, rfl⟩ := hs
-    rw [Finset.sum_eq_single_of_mem j (hT j rfl) (fun i _ hij => ite_eq_right_of_eq_false _ _
-        (eq_false fun h => hij (Finsupp.single_left_injective one_ne_zero h).symm)),
-      ite_eq_left_of_eq_true _ _ (eq_true rfl)]
+    rw [Finset.sum_eq_single j (fun i _ hij => ite_eq_right fun h => hij
+        (Finsupp.single_left_injective one_ne_zero h).symm) (by simp), ite_eq_left rfl]
     change TrivSqZeroExt.snd (R := R) (M := M) (∏ k ∈ (Finsupp.single j 1).support,
       (firstOrderRing R M).dividedPowers.dpow (Finsupp.single j 1 k) (TrivSqZeroExt.inr (m k))) =
         m j
     rw [Finsupp.support_single _ one_ne_zero, Finset.prod_singleton, Finsupp.single_eq_same,
       firstOrderRing_dpow_one_inr, TrivSqZeroExt.snd_inr]
   push Not at hs
-  rw [Finset.sum_eq_zero fun i _ => ite_eq_right_of_eq_false _ _ (eq_false (hs i))]
+  rw [Finset.sum_eq_zero fun i _ => ite_eq_right (hs i)]
   suffices h : taylorMonomial (firstOrderRing R M) (fun i => TrivSqZeroExt.inr (m i)) K = 0 by
     rw [h]
     rfl
@@ -686,87 +684,7 @@ private theorem firstOrderRing_taylorMonomial_snd_finset {ι : Type u} [Decidabl
     firstOrderRing_dpow_one_inr, firstOrderRing_dpow_one_inr, ← mul_assoc,
     TrivSqZeroExt.inr_mul_inr, zero_mul]
 
-/-- **The divided power monomials of a square-zero family**: in `R ⊕ M`, the monomial
-`(0, m)^{[K]}` is `1` at `K = 0`, `(0, m_i)` at `K = e_i` and `0` otherwise; its `M`-component
-is therefore the sum below. -/
-private theorem firstOrderRing_taylorMonomial_snd (m : ι → M) (K : ι →₀ ℕ) :
-    TrivSqZeroExt.snd (R := R) (M := M)
-        (taylorMonomial (firstOrderRing R M) (fun i => TrivSqZeroExt.inr (m i)) K) =
-      ∑ i, if K = Finsupp.single i 1 then m i else 0 :=
-  firstOrderRing_taylorMonomial_snd_finset R M m K Finset.univ fun j _ => Finset.mem_univ j
-
 end FirstOrder
-
-section DerivationFinset
-
-variable {A : DividedPowerRing.{u}} {ι : Type u} {J : Ideal (MvPolynomial ι A)}
-  {hJ : A.ideal.map (algebraMap A (MvPolynomial ι A)) ≤ J}
-  (E : DividedPowerEnvelope A (algebraMap A (MvPolynomial ι A)) J hJ)
-
-/-- **A divided power derivation of the envelope is determined by its values on the
-coordinates, for any family of variables**: for a divided power morphism `φ : E → R` and a divided
-power derivation `∂ : R → M` over `A`, every `a ∈ E` has a finite set `T` of coordinates outside
-which `δ_i(a) = 0`, and `∂(φ a) = ∑_{i ∈ T} φ(δ_i a) · ∂(φ y_i)`.
-
-This is `Crystalline.envelopeTaylor_derivation` with the sum over all coordinates, which needs
-finitely many of them, replaced by the sum over the coordinates occurring in the Taylor support
-of `a`. -/
-theorem envelopeTaylor_derivation_finset (R : DividedPowerRing.{u})
-    (φ : DPMorphism E.object.dividedPowers R.dividedPowers) (M : Type u) [AddCommGroup M]
-    [Module R M] (dd : DividedPowerDerivation (A : Type u) R (φ.comp E.structureMap).toRingHom M)
-    (a : E.object) :
-    ∃ T : Finset ι, (∀ i ∉ T, envelopeDelta E i a = 0) ∧
-      dd (φ a) = ∑ i ∈ T, φ (envelopeDelta E i a) • dd (φ (envelopeCoord E i)) := by
-  classical
-  set T : Finset ι := (envelopeTaylorSupport E a).biUnion fun K => K.support with hT
-  have hsingle : ∀ i, Finsupp.single i 1 ∈ envelopeTaylorSupport E a → i ∈ T := fun i hi =>
-    Finset.mem_biUnion.mpr ⟨_, hi, by simp⟩
-  refine ⟨T, fun i hi => presentationTaylorCoeff_eq_zero_of_notMem E fun h => hi (hsingle i h),
-    ?_⟩
-  let : Module Rᵐᵒᵖ M := Module.compHom M (RingEquiv.toOpposite R).symm.toRingHom
-  have : IsCentralScalar R M := ⟨fun _ _ => rfl⟩
-  let P₁ : DPMorphism R.dividedPowers (firstOrderRing R M).dividedPowers :=
-    DPMorphism.mk' (firstOrderP₁_isDPMorphism (A : Type u) R (φ.comp E.structureMap).toRingHom M dd)
-  let P₀ : DPMorphism R.dividedPowers (firstOrderRing R M).dividedPowers :=
-    DPMorphism.mk' (firstOrderP₀_isDPMorphism R M)
-  have hP : ∀ x, P₁ x - P₀ x = TrivSqZeroExt.inr (dd x) :=
-    firstOrderP₁_sub_P₀ (A : Type u) R (φ.comp E.structureMap).toRingHom M dd
-  have hFG : (P₁.comp φ).comp E.structureMap = (P₀.comp φ).comp E.structureMap := by
-    refine DFunLike.ext _ _ fun r => ?_
-    have h1 := hP (φ (E.structureMap r))
-    rw [show dd (φ (E.structureMap r)) = 0 from dd.map_ringHom r, TrivSqZeroExt.inr_zero] at h1
-    exact sub_eq_zero.mp h1
-  have hxi : ∀ i, (P₁.comp φ) (envelopeCoord E i) - (P₀.comp φ) (envelopeCoord E i) =
-      TrivSqZeroExt.inr (dd (φ (envelopeCoord E i))) := fun i => hP _
-  have h := envelopeTaylor_formula E (firstOrderRing R M) (P₁.comp φ) (P₀.comp φ) hFG
-    (fun i => by rw [hxi]; exact inr_mem_firstOrderRing R M _) a
-  rw [show (fun i => (P₁.comp φ) (envelopeCoord E i) - (P₀.comp φ) (envelopeCoord E i)) =
-    fun i => TrivSqZeroExt.inr (dd (φ (envelopeCoord E i))) from funext hxi] at h
-  have h' := congrArg TrivSqZeroExt.snd h
-  change (firstOrderP₁ (A : Type u) R (φ.comp E.structureMap).toRingHom M dd (φ a)).snd = _
-    at h'
-  rw [firstOrderP₁_snd, TrivSqZeroExt.snd_sum] at h'
-  rw [h']
-  have hterm : ∀ K ∈ envelopeTaylorSupport E a, ((P₀.comp φ) (presentationTaylorCoeff E K a) *
-      taylorMonomial (firstOrderRing R M)
-        (fun i => TrivSqZeroExt.inr (dd (φ (envelopeCoord E i)))) K).snd =
-      ∑ i ∈ T, if K = Finsupp.single i 1 then
-        φ (presentationTaylorCoeff E K a) • dd (φ (envelopeCoord E i)) else 0 := by
-    intro K hK
-    change (algebraMap R (firstOrderExtension R M) (φ (presentationTaylorCoeff E K a)) * _).snd = _
-    rw [TrivSqZeroExt.algebraMap_eq_inl, TrivSqZeroExt.inl_mul_eq_smul, TrivSqZeroExt.snd_smul,
-      firstOrderRing_taylorMonomial_snd_finset R M _ K T (fun j hj => hsingle j (hj ▸ hK)),
-      Finset.smul_sum]
-    exact Finset.sum_congr rfl fun i _ => by rw [smul_ite, smul_zero]
-  rw [Finset.sum_congr rfl hterm, Finset.sum_comm]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [Finset.sum_ite_eq']
-  split_ifs with hi
-  · rfl
-  · rw [show envelopeDelta E i a = 0 from presentationTaylorCoeff_eq_zero_of_notMem E hi,
-      show φ 0 = 0 from map_zero φ.toRingHom, zero_smul]
-
-end DerivationFinset
 
 section Derivation
 

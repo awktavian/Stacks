@@ -33,27 +33,20 @@ dimension at least `d + r`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.IsLocalCompleteIntersectionMorphismOfRelativeDimension`: a morphism is a
-  local complete intersection morphism of relative dimension `r` when near every point it factors
-  through a relative affine space `𝐀^J_Y` by a Koszul-regular immersion whose conormal sheaf has
-  rank `#J - r`.
-* `AlgebraicGeometry.IsLocalCompleteIntersectionOfRelativeDimension`: an earlier variant that
-  imposes the rank condition on every factorization over every open, including the empty one,
-  and is therefore unsatisfiable for `r ≥ 1`; it implies the former.
+* `AlgebraicGeometry.IsLocalCompleteIntersectionOfRelativeDimension`: a morphism is a local
+  complete intersection morphism of relative dimension `r` when it locally factors through a
+  relative affine space by a Koszul-regular immersion, and every such factorization through
+  `𝐀^J_Y` has conormal sheaf of rank `#J - r`.
 
 ## Main results
 
-* `AlgebraicGeometry.topologicalKrullDim_component_pullback_lower_bounds`: **Stacks tag 0AZN**,
-  both bounds in one statement, each under the hypotheses the source gives it.
+* `AlgebraicGeometry.topologicalKrullDim_component_pullback_bounds`: **Stacks tag 0AZN**, both
+  bounds in one statement, each under the hypotheses the source gives it.
 * `AlgebraicGeometry.topologicalKrullDim_le_component_pullback_add_of_isRegularImmersion`:
   **Stacks tag 0AZN, part (1)**, the codimension bound for a regular immersion.
-* `IsLocalCompleteIntersectionMorphismOfRelativeDimension.exists_add_le_topologicalKrullDim`:
+* `AlgebraicGeometry.exists_add_relativeDimension_le_topologicalKrullDim_component_pullback`:
   **Stacks tag 0AZN, part (2)**, the relative-dimension bound for a local complete intersection
-  morphism of relative dimension `r`.
-* `AlgebraicGeometry.topologicalKrullDim_component_pullback_bounds` and
-  `AlgebraicGeometry.exists_add_relativeDimension_le_topologicalKrullDim_component_pullback`: the
-  same bounds with part (2) for `AlgebraicGeometry.IsLocalCompleteIntersectionOfRelativeDimension`,
-  vacuous for `r ≥ 1`.
+  morphism.
 * `AlgebraicGeometry.topologicalKrullDim_le_topologicalKrullDim_component_add`: the bound for an
   immersion whose stalk kernels need at most `c` generators, which is the local heart of both.
 * `AlgebraicGeometry.spanFinrank_ker_stalkMap_le_of_conormal_rank`: an immersion whose conormal
@@ -720,19 +713,12 @@ private lemma exists_topologicalKrullDim_eq_natCast_of_irreducible (k : Type u) 
 
 /-! ### Local complete intersection morphisms of a given relative dimension -/
 
-/-- Every point of `X` has an open neighbourhood `U` over which `f` factors as a Koszul-regular
-immersion `i : U ⟶ 𝐀^J_Y` followed by the projection, and in every such factorization, over any
-open `U` whatsoever, the conormal sheaf of `i` is finite locally free of some rank `c` with
-`#J = r + c`.
+/-- A morphism `f : X ⟶ Y` is a **local complete intersection morphism of relative dimension
+`r`** if every point of `X` has an open neighbourhood `U` over which `f` factors as a
+Koszul-regular immersion `i : U ⟶ 𝐀^J_Y` followed by the projection, and if in every such
+factorization the conormal sheaf of `i` is finite locally free of rank `#J - r`.
 
-This is **not** the source's notion of a local complete intersection morphism of relative
-dimension `r`, and it is unsatisfiable for every `r ≥ 1`: its second clause also quantifies over
-the empty open `U = ⊥`, where the unique morphism `∅ ⟶ 𝐀^∅_Y` is a Koszul-regular immersion
-(the support of its quotient is empty) and the factorization holds trivially, so it demands
-`0 = r + c` for some `c : ℕ`; this is
-`AlgebraicGeometry.not_isLocalCompleteIntersectionOfRelativeDimension_of_pos`. The source's
-notion is `AlgebraicGeometry.IsLocalCompleteIntersectionMorphismOfRelativeDimension`, which this
-condition implies (`IsLocalCompleteIntersectionOfRelativeDimension.of_relativeDimension`). -/
+The relative dimension is an integer, negative for a regular immersion. -/
 def IsLocalCompleteIntersectionOfRelativeDimension {X Y : Scheme.{u}} (f : X ⟶ Y) (r : ℤ) :
     Prop :=
   (∀ x : X, ∃ (J : Type u) (_ : Fintype J) (U : X.Opens) (_ : x ∈ U)
@@ -748,41 +734,6 @@ def IsLocalCompleteIntersectionOfRelativeDimension {X Y : Scheme.{u}} (f : X ⟶
           ∃ c : ℕ, SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
             (Stacks.Conormal.conormalSheaf i) c ∧ ((Fintype.card J : ℤ) = r + c))
 
-/-- A morphism `f : X ⟶ Y` is a **local complete intersection morphism of relative dimension
-`r`** if every point `x` of `X` has an open neighbourhood `U` over which `f` factors as a
-Koszul-regular immersion `i : U ⟶ 𝐀^J_Y` into a finite-dimensional affine space over `Y`
-followed by the projection, where the conormal sheaf of `i` is finite locally free of a rank `c`
-with `#J - c = r`.
-
-This is the factorization of a local complete intersection morphism (Stacks 069F, with the
-smooth `P` taken to be `𝐀^n_Y`, as in the discussion following that definition) together with
-the bookkeeping `n - c = r` of the relative dimension: `n = #J` is the relative dimension of the
-smooth part and `c`, the rank of the conormal sheaf, is the codimension of the Koszul-regular
-part. The relative dimension is an integer, negative for a regular immersion. The projection
-`𝐀^n_Y ⟶ Y` has relative dimension `n`, by
-`AlgebraicGeometry.isLocalCompleteIntersectionMorphismOfRelativeDimension_affineSpace`. -/
-def IsLocalCompleteIntersectionMorphismOfRelativeDimension {X Y : Scheme.{u}} (f : X ⟶ Y)
-    (r : ℤ) : Prop :=
-  ∀ x : X, ∃ (J : Type u) (_ : Fintype J) (U : X.Opens) (_ : x ∈ U)
-    (i : U.toScheme ⟶ AffineSpace J Y) (hi : IsImmersion i),
-    letI : IsImmersion i := hi
-    Stacks.AlgebraicGeometry.RegularIdealSheaf.IsKoszulRegularImmersion i ∧
-      U.ι ≫ f = i ≫ ((AffineSpace J Y) ↘ Y) ∧
-      ∃ c : ℕ, SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
-        (Stacks.Conormal.conormalSheaf i) c ∧ (Fintype.card J : ℤ) = r + c
-
-/-- The condition `AlgebraicGeometry.IsLocalCompleteIntersectionOfRelativeDimension` implies
-`AlgebraicGeometry.IsLocalCompleteIntersectionMorphismOfRelativeDimension`: the rank condition
-it imposes on every factorization holds in particular on the chosen one. -/
-theorem IsLocalCompleteIntersectionOfRelativeDimension.of_relativeDimension
-    {X Y : Scheme.{u}} {f : X ⟶ Y} {r : ℤ}
-    (h : IsLocalCompleteIntersectionOfRelativeDimension f r) :
-    IsLocalCompleteIntersectionMorphismOfRelativeDimension f r := by
-  intro x
-  obtain ⟨J, hJ, U, hxU, i, hi, hkos, hfac⟩ := h.1 x
-  let : Fintype J := hJ
-  exact ⟨J, hJ, U, hxU, i, hi, hkos, hfac, h.2 J U i hi hkos hfac⟩
-
 /-- **Stacks Project, Tag 0AZN, part (2).** Let `f : X ⟶ Y` be a morphism of varieties over a
 field which is a local complete intersection morphism of relative dimension `r`, and let
 `Z ⊆ Y` be a closed subvariety, of dimension `d`. Then every irreducible component `W` of the
@@ -791,8 +742,8 @@ are natural numbers.
 
 This is the second of the two bounds of Tag 0AZN, under the hypotheses the source gives that
 bound. The tag is registered on the statement of both bounds,
-`AlgebraicGeometry.topologicalKrullDim_component_pullback_lower_bounds`. -/
-theorem IsLocalCompleteIntersectionMorphismOfRelativeDimension.exists_add_le_topologicalKrullDim
+`AlgebraicGeometry.topologicalKrullDim_component_pullback_bounds`. -/
+theorem exists_add_relativeDimension_le_topologicalKrullDim_component_pullback
     (k : Type u) [Field k] {X Y : Scheme.{u}} (sX : X ⟶ Spec (.of k)) (sY : Y ⟶ Spec (.of k))
     [IsVariety k sX] [IsVariety k sY] (f : X ⟶ Y) (r : ℤ)
     (hlci : IsLocalCompleteIntersectionMorphismOfRelativeDimension f r)
@@ -815,10 +766,10 @@ theorem IsLocalCompleteIntersectionMorphismOfRelativeDimension.exists_add_le_top
   have : IsNoetherian X := isNoetherian_of_compact_ofFiniteType sX
   obtain ⟨x, -, hxW, -⟩ :=
     exists_closed_point_mem_unique_irreducibleComponent k T sT W hW
-  obtain ⟨J, hJ, U, hxU, i, hi, hkos, hfac, c, hc, hcard⟩ :=
-    hlci ((pullback.fst f I.subschemeι).base x)
+  obtain ⟨J, hJ, U, hxU, i, hi, hkos, hfac⟩ := hlci.1 ((pullback.fst f I.subschemeι).base x)
   let : Fintype J := hJ
   have : IsImmersion i := hi
+  obtain ⟨c, hc, hcard⟩ := hlci.2 J U i hi hkos hfac
   have : SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
     (Stacks.Conormal.conormalSheaf i) c := hc
   let o : (pullback U.ι (pullback.fst f I.subschemeι) : Scheme.{u}) ⟶ T :=
@@ -906,10 +857,9 @@ of the scheme-theoretic inverse image `f⁻¹(Z) = X ×_Y Z`. (1) when `f` is a 
 whose conormal sheaf is finite locally free of rank `c` — the source's codimension — \
 `dim Z ≤ dim W + c`; (2) when `f` is a local complete intersection morphism of relative \
 dimension `r`, in the sense of \
-`AlgebraicGeometry.IsLocalCompleteIntersectionMorphismOfRelativeDimension`, `d + r ≤ m` for \
-`d = dim Z` and `m = dim W`. The regular-immersion data of (1) and the local complete \
-intersection data of (2) are the source's own, and each binds inside its own clause, as in the \
-source. Dimensions are \
+`AlgebraicGeometry.IsLocalCompleteIntersectionOfRelativeDimension`, `d + r ≤ m` for `d = dim Z` \
+and `m = dim W`. The regular-immersion data of (1) and the local complete intersection data of \
+(2) are the source's own, and each binds inside its own clause, as in the source. Dimensions are \
 `topologicalKrullDim`, valued in `WithBot ℕ∞`, which has no subtraction, so the source's \
 `dim W ≥ d - c` is spelled as the relation `dim Z ≤ dim W + c`; in (2) the relative dimension is \
 an integer and may be negative, so the two dimensions are produced as the natural numbers they \

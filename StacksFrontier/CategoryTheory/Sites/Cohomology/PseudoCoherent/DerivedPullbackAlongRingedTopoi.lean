@@ -32,7 +32,7 @@ Write `p` for the property "`W` carries such an approximation of `K|_W`".
   computed degreewise since a strictly perfect complex is bounded above with flat terms, strict
   perfectness is preserved by Stacks 08H3, and the target is identified with
   `(Lf^* E)|_{u(W)}` by the derived localization square
-  (`AlgebraicGeometry.RingedSite.Hom.nonempty_derivedPullbackLocalizedIso_of_noFiniteLimits`).
+  (`AlgebraicGeometry.RingedSite.Hom.nonempty_derivedPullbackLocalizedIso`).
 * Carrying such a derived approximation along an arrow `V ⟶ u(W)` of `C` costs nothing:
   restriction to a smaller slice is exact, so it preserves strict perfectness and both
   cohomological conditions. This is what makes the covering produced in the first step usable,
@@ -42,19 +42,9 @@ Write `p` for the property "`W` carries such an approximation of `K|_W`".
   `AlgebraicGeometry.RingedSite.exists_coveringSieve_approximation_of_derived`, and Stacks 08FU
   (3) assembles.
 
-None of this uses finite limits on either site or left exactness of `u`: Stacks 08H2 needs only
-that `u_s` preserves the final object, and the derived localization square
-`AlgebraicGeometry.RingedSite.Hom.nonempty_derivedPullbackLocalizedIso_of_noFiniteLimits` holds
-for every morphism of ringed sites.
-
 ## Main results
 
-* `AlgebraicGeometry.RingedSite.Hom.isPseudoCoherentFrom_derivedPullback`: the derived pullback
-  of an `m`-pseudo-coherent object is `m`-pseudo-coherent, for sites in `Type` with finite limits
-  and a left exact `u`. This is a special case of Stacks 08H4; the tag itself, for an arbitrary
-  morphism of ringed sites at `RingedSite.{u, u, u}` with no finite limits, is
-  `AlgebraicGeometry.RingedSite.Hom.isPseudoCoherentFrom_derivedPullback_general`, in the
-  module `DerivedPullbackAlongRingedTopoiGeneral` beside this one.
+* `AlgebraicGeometry.RingedSite.Hom.isPseudoCoherentFrom_derivedPullback`: **Stacks 08H4.**
 
 ## References
 
@@ -334,6 +324,7 @@ approximation is a derived strictly perfect approximation of `(Lf^* E)|_{u(W)}`
 (`hasDerivedApproximation_image`), and it descends along any arrow into `u(W)` by exactness of
 restriction (`hasDerivedApproximation_of_hom`), which is what the arrows of that covering
 supply. -/
+@[stacks 08H4]
 theorem Hom.isPseudoCoherentFrom_derivedPullback
     (E : DerivedCategory
       (SheafOfModules.{0} (Stacks.SheafOfModules.Tensor.ringSheaf (ringedTopos Y).O)))

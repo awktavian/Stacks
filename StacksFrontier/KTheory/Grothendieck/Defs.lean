@@ -300,8 +300,7 @@ of Stacks 00JJ. -/
   sga "1 IV 4.3" "case (b): (ii) ⇒ (i)",
   sga "3 VIA 2.1.3" "special case",
   sga "3 VIIB 0.3.7" "special case",
-  sga "6 I 2.15.1" "special case",
-  stacks 00JJ "every finite projective module over a local ring is finite free"]
+  sga "6 I 2.15.1" "special case"]
 theorem finite_projective_is_finite_free
     (R : Type u) [CommRing R] [IsLocalRing R]
     (M : Type v) [AddCommGroup M] [Module R M]
@@ -505,7 +504,7 @@ lemma K0.rank_invG {R : Type u} [CommRing R] [IsLocalRing R] (z : ℤ) :
 /-- Over a local ring, the rank map `K_0(R) → ℤ` is an isomorphism. Combined
 with `finite_projective_is_finite_free`, this gives the full statement of
 Stacks 00JJ. -/
-@[stacks 00JJ "the rank map `[M] ↦ rank_R(M)` is a well-defined isomorphism `K_0(R) ≃+ ℤ`"]
+@[stacks 00JJ]
 theorem K0.rank_isIso
     (R : Type u) [CommRing R] [IsLocalRing R] :
     ∃ e : K0 R ≃+ ℤ, ⇑e = K0.rank R :=

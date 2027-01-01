@@ -117,8 +117,7 @@ element of `K`, so both `v c_d ≤ 1` and `v c_d⁻¹ ≤ 1`, forcing `v c_d = 1
 In Mathlib a `ValuationSubring L` is by construction a subring of `L` that is a valuation
 ring with fraction field `L`, so writing `B : ValuationSubring L` already encodes both
 properties, and the type of `A = B.comap (algebraMap K L)` already delivers the first
-conclusion (in this case `Frac B = L`; the general Stacks tag 052L, for any valuation
-ring `B ⊆ L`, is `Subring.valuationRing_comap`). "Not a field" is `≠ ⊤`, equivalently a nonzero
+conclusion (this is Stacks tag 052L). "Not a field" is `≠ ⊤`, equivalently a nonzero
 maximal ideal, equivalently a nontrivial valuation. What remains, and what genuinely
 consumes the algebraicity hypothesis, is that `A ≠ ⊤`: over a transcendental extension
 the restricted valuation can be trivial.

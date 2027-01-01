@@ -112,7 +112,7 @@ public noncomputable def preimageIso_of_le
       let z : V.toFunctor.obj X := ⟨x.val, h X x.property⟩
       refine ⟨⟨z, ?_⟩, ?_⟩
       · change V.ι.app X z ∈ U.obj X
-        simp [z]
+        simpa [z] using x.2
       · rfl
   have (X : Cᵒᵖ) : IsIso (f.app X) := (isIso_iff_bijective _).2 (hbij X)
   have : IsIso f := NatIso.isIso_of_isIso_app f
@@ -141,7 +141,7 @@ private theorem exists_sigma_section
     simpa using congrArg e.inv hxy
   apply hinj
   rw [h]
-  change (((Sigma.ι A i).app (op T) ≫ e.hom) t) = _
+  show (((Sigma.ι A i).app (op T) ≫ e.hom) t) = _
   simp [e]
 
 private theorem locallySurjective_sigmaFamily
@@ -166,17 +166,17 @@ private theorem locallySurjective_sigmaFamily
   rcases hg with ⟨a, ha⟩
   obtain ⟨j, b, hb⟩ := exists_sigma_section B S hS (fun j => A ⟨i, j⟩) T' a
   refine ⟨(Sigma.ι A ⟨i, j⟩).app (op T') b, ?_⟩
-  change ((Sigma.ι A ⟨i, j⟩ ≫ Limits.Sigma.map' Sigma.fst f).app (op T')) b = _
+  show ((Sigma.ι A ⟨i, j⟩ ≫ Limits.Sigma.map' Sigma.fst f).app (op T')) b = _
   rw [Limits.Sigma.ι_comp_map']
-  change ((Sigma.ι D i).app (op T') ((f ⟨i, j⟩).app (op T') b)) = _
+  show ((Sigma.ι D i).app (op T') ((f ⟨i, j⟩).app (op T') b)) = _
   calc
     ((Sigma.ι D i).app (op T')) ((f ⟨i, j⟩).app (op T') b) =
         (Sigma.ι D i).app (op T')
           ((G i).app (op T') ((Sigma.ι (fun j => A ⟨i, j⟩) j).app (op T') b)) := by
             congr 1
-            change (f ⟨i, j⟩).app (op T') b =
+            show (f ⟨i, j⟩).app (op T') b =
               ((Sigma.ι (fun j => A ⟨i, j⟩) j ≫ G i).app (op T')) b
-            rw [Sigma.ι_comp_desc]
+            rw [Sigma.ι_desc]
     _ = (Sigma.ι D i).app (op T') ((G i).app (op T') a) := by rw [hb]
     _ = (Sigma.ι D i).app (op T') ((D i).map g.op t) := by rw [ha]
     _ = (∐ D).map g.op ((Sigma.ι D i).app (op T) t) :=
@@ -240,7 +240,7 @@ private noncomputable def directMap (E : Covering (OpenSubspaces B S hS F)) :
 private theorem ι_comp_directMap (E : Covering (OpenSubspaces B S hS F)) (i : E.2.I₀) :
     Sigma.ι (fun k => (E.2.X k).val.toFunctor) i ≫ directMap B S hS F E =
       Subfunctor.homOfLe (E.2.f i).le :=
-  Sigma.ι_comp_desc _ _
+  Sigma.ι_desc _ _
 
 private theorem isCovering_iff_directMap (E : Covering (OpenSubspaces B S hS F)) :
     IsCovering B S hS F E ↔
@@ -257,13 +257,14 @@ private theorem isCovering_iff_directMap (E : Covering (OpenSubspaces B S hS F))
     apply Limits.Sigma.hom_ext
     intro i
     dsimp [α, directMap]
-    rw [← Category.assoc, Limits.Sigma.ι_map, Category.assoc, Sigma.ι_comp_desc,
-      preimageIso_homOfLe, Sigma.ι_comp_desc]
+    rw [← Category.assoc, Limits.Sigma.ι_map, Category.assoc, Sigma.ι_desc,
+      preimageIso_homOfLe, Sigma.ι_desc]
   constructor
   · intro h
     have hlocal := h.2
     have : Presheaf.IsLocallySurjective J α := by
       dsimp [α]
+      set_option synthInstance.maxHeartbeats 400000 in
       infer_instance
     rw [← hα] at hlocal
     exact Presheaf.isLocallySurjective_of_isLocallySurjective J α (directMap B S hS F E)
@@ -272,6 +273,7 @@ private theorem isCovering_iff_directMap (E : Covering (OpenSubspaces B S hS F))
       isOpenSubspace_preimage_of_le B S hS (E.2.f i).le (E.2.X i).property
     have : Presheaf.IsLocallySurjective J α := by
       dsimp [α]
+      set_option synthInstance.maxHeartbeats 400000 in
       infer_instance
     have hlocal : Presheaf.IsLocallySurjective J
         (Sigma.desc fun i => (A i).ι) := by
@@ -316,7 +318,7 @@ public theorem isSite : IsSite (IsCovering B S hS F) := by
       change ((Sigma.ι (fun _ : PUnit => (⊤ : Subfunctor U.val.toFunctor).toFunctor)
         PUnit.unit ≫ Sigma.desc (fun _ : PUnit => (⊤ : Subfunctor U.val.toFunctor).ι)).app T)
         ⟨x, trivial⟩ = x
-      rw [Sigma.ι_comp_desc]
+      rw [Sigma.ι_desc]
       rfl
   · intro E hE F' hF htargets
     let e (i : E.2.I₀) : (F' i).1 ⟶ E.2.X i := by
@@ -374,7 +376,7 @@ public theorem isSite : IsSite (IsCovering B S hS F) := by
         (Sigma.ι (fun j => ((F' i).2.X j).val.toFunctor) j ≫
           Sigma.desc (fun j => Subfunctor.homOfLe ((F' i).2.f j).le)) ≫
             (eNat i).hom
-      rw [Sigma.ι_comp_desc, Sigma.ι_comp_desc, heNat]
+      rw [Sigma.ι_desc, Sigma.ι_desc, heNat]
       ext
       rfl
     have hfirst := locallySurjective_sigmaFamily (B := B) (S := S) (hS := hS)
@@ -407,7 +409,7 @@ public theorem isSite : IsSite (IsCovering B S hS F) := by
             Sigma.desc (fun a => f a ≫
               Sigma.ι (fun i => (E.2.X i).val.toFunctor) a.1)) ≫
               Sigma.desc (fun i => Subfunctor.homOfLe (E.2.f i).le) = _
-        rw [h₁, Category.assoc, Sigma.ι_comp_desc]
+        rw [h₁, Category.assoc, Sigma.ι_desc]
       rw [hleft, hright]
       ext
       rfl
@@ -578,14 +580,15 @@ public theorem isSite : IsSite (IsCovering B S hS F) := by
     have hxy : xmap ≫ fAlg j = ymap ≫ gAlg := by
       apply ObjectProperty.hom_ext
       apply yonedaEquiv.injective
-      change yonedaEquiv (xmap.hom ≫ (fAlg j).hom) =
+      show yonedaEquiv (xmap.hom ≫ (fAlg j).hom) =
         yonedaEquiv (ymap.hom ≫ gAlg.hom)
       rw [yonedaEquiv_comp, yonedaEquiv_comp]
-      simp only [Subfunctor.toFunctor_obj, Subfunctor.homOfLe_app, TypeCat.ofHom_apply,
-        Subfunctor.toFunctor_map, TypeCat.hom_ofHom, TypeCat.Fun.coe_mk, Subtype.mk.injEq,
-        ObjectProperty.homMk_hom, Equiv.apply_symm_apply, fFun, gFun, fAlg, xmap, gAlg,
-        ymap] at hcompat ⊢
-      exact Subtype.ext hcompat
+      first
+      | simpa [xmap, ymap, fAlg, gAlg, fFun, gFun,
+          ← NatTrans.naturality_apply] using hcompat
+      | (apply Subtype.ext
+         simpa [xmap, ymap, fAlg, gAlg, fFun, gFun,
+           ← NatTrans.naturality_apply] using hcompat)
     let zmap := (sq j).lift xmap ymap hxy
     let z : (P j).obj.obj (op T') := yonedaEquiv zmap.hom
     have hzmap : zmap.hom ≫ (p2 j).hom = ymap.hom :=
@@ -596,7 +599,7 @@ public theorem isSite : IsSite (IsCovering B S hS F) := by
       simp [ymap]
     let zR := (Subfunctor.toRange (q j)).app (op T') z
     have hrange : (R j).ι.app (op T') zR = (q j).app (op T') z := by
-      change ((Subfunctor.toRange (q j)).app (op T') z).val = (q j).app (op T') z
+      show ((Subfunctor.toRange (q j)).app (op T') z).val = (q j).app (op T') z
       exact Subfunctor.toRange_app_val (p := q j) z
     have hmap : (Subfunctor.homOfLe (hRleV j)).app (op T') zR =
         (V.val.toFunctor).map i.op s := by

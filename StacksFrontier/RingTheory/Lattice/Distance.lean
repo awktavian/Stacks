@@ -29,15 +29,11 @@ exactly when it is finitely generated; below `M`, a submodule `M' ⊆ M` is a la
 The signed distance between two submodules is
 `d(M, M') = length_R(M/(M ∩ M')) - length_R(M'/(M ∩ M')) ∈ ℤ`.
 When `R` has Krull dimension one it is additive on lattices, `d(M, M'') = d(M, M') + d(M', M'')`,
-and can be computed through any common sublattice `N` as `length_R(M/N) - length_R(M'/N)`, and
-through any lattice `N'` containing both as `length_R(N'/M') - length_R(N'/M)`, `M + M'` among
-them. It is
+and can be computed through any common sublattice `N` as `length_R(M/N) - length_R(M'/N)`. It is
 antisymmetric, and `d(M, M') = length_R(M/M')` when `M' ⊆ M`.
 
 ## Main definitions
 
-* `Submodule.IsBaseChangeLattice`: the source's notion of lattice, a finite `R`-submodule `M ⊆ V`
-  with `K ⊗_R M → V` an isomorphism.
 * `Submodule.lengthDist`: the distance `d(M, M') : ℤ` between two submodules of a module, measured
   by the lengths of `M/(M ∩ M')` and `M'/(M ∩ M')`.
 
@@ -50,17 +46,11 @@ antisymmetric, and `d(M, M') = length_R(M/M')` when `M' ⊆ M`.
 * `Module.length_quotient_map_of_injective`: length is additive along an injective linear map.
 * `Module.length_quotSMulTop_mul`: `length_R(M ⧸ abM) = length_R(M ⧸ aM) + length_R(M ⧸ bM)` for
   `b` acting injectively on `M`.
-* `Module.length_quotient_span_mul_eq_add_and_ne_top`: for nonzerodivisors `a`, `b` of a Noetherian
-  ring of dimension at most one, `length_R(R/(ab)) = length_R(R/(a)) + length_R(R/(b))`, and these
-  lengths are finite.
 * `Module.length_quotient_submoduleOf_eq_add`: additivity of length along a chain of submodules.
 * `Submodule.isFullLattice_tfae_of_le_and_iff_of_ge_and_inf_sup`: the two recognition criteria
   and closure of the lattices under `⊓` and `⊔`.
 * `Submodule.lengthDist_of_le`: `d(M, M') = length_R(M/M')` for `M' ≤ M`.
 * `Submodule.lengthDist_eq_sub`: the distance measured through a common sublattice.
-* `Submodule.lengthDist_eq_sub_of_le` and `Submodule.lengthDist_eq_sub_sup`: the distance
-  measured through a lattice above both, and through their sum.
-* `Submodule.lengthDist_eq_sub_of_le_inf_of_sup_le`: the four expressions for the distance agree.
 * `Submodule.lengthDist_additive` and `Submodule.lengthDist_antisymm`: the distance is additive
   and antisymmetric.
 
@@ -79,6 +69,10 @@ antisymmetric, and `d(M, M') = length_R(M/M')` when `M' ⊆ M`.
 
 /-- If the canonical base-change map `K ⊗[R] M → V` induced by the inclusion `M ↪ V` is an
 isomorphism, then the `K`-span of `M` inside `V` is all of `V`. -/
+@[stacks 02ME "The definition itself is Mathlib's `Submodule.IsLattice K M`, finite generation
+over `R` together with `span_K M = ⊤`; this is the implication from the source's phrasing
+`V = K ⊗_R M`, the remark following the definition. Locality of `R`, dimension one and finite
+dimensionality of `V` are used by neither."]
 lemma span_eq_top_of_isBaseChange (R : Type*) [CommRing R] (K : Type*) [CommRing K] [Algebra R K]
     (V : Type*) [AddCommGroup V] [Module K V] [Module R V] [IsScalarTower R K V]
     (M : Submodule R V) (h : IsBaseChange K M.subtype) :
@@ -256,6 +250,11 @@ lemma LinearMap.range_lsmul (r : R) :
 
 /-- Let `R` be a commutative ring, `M` an `R`-module and `a`, `b ∈ R` with `b` acting injectively
 on `M`. Then `length_R(M ⧸ abM) = length_R(M ⧸ aM) + length_R(M ⧸ bM)`, an identity in `ℕ∞`. -/
+@[stacks 02MC "Stated for an arbitrary module `M` in place of `R`, of which the source's identity
+`length_R(R ⧸ (ab)) = length_R(R ⧸ (a)) + length_R(R ⧸ (b))` is the case `M = R`, and with `b` a
+nonzerodivisor weakened to `b` acting injectively on `M`. The equation uses no hypothesis on `R`;
+the source's finiteness assertion is `isFiniteLength_quotient_span_singleton`. See the module
+docstring."]
 theorem Module.length_quotSMulTop_mul {R M : Type*} [CommRing R] [AddCommGroup M]
     [Module R M] {a b : R} (hb : IsSMulRegular M b) :
     Module.length R (QuotSMulTop (a * b) M) =
@@ -266,39 +265,6 @@ theorem Module.length_quotSMulTop_mul {R M : Type*} [CommRing R] [AddCommGroup M
   rw [(Submodule.quotEquivOfEq _ _ h).length_eq,
     Module.length_quotient_map_of_injective (f := LinearMap.lsmul R M b) hb (a • ⊤),
     LinearMap.range_lsmul]
-
-/-- For a principal ideal, `R ⧸ xR` is `R ⧸ (x)`: the submodule `x • ⊤` of `R` is
-`Ideal.span {x}`. -/
-lemma Module.length_quotSMulTop_self_eq (x : R) :
-    Module.length R (QuotSMulTop x R) = Module.length R (R ⧸ Ideal.span {x}) := by
-  have h : (x • ⊤ : Submodule R R) = Ideal.span {x} := by
-    rw [← Submodule.ideal_span_singleton_smul, smul_eq_mul, Ideal.mul_top]
-  exact (Submodule.quotEquivOfEq _ _ h).length_eq
-
-/-- Let `R` be a Noetherian ring of Krull dimension at most one and `a`, `b ∈ R` nonzerodivisors.
-Then `length_R(R/(ab)) = length_R(R/(a)) + length_R(R/(b))`, and these three lengths are
-finite. -/
-@[stacks 02MC "Semi-locality is dropped, being used by neither assertion, and dimension `1` is
-weakened to dimension at most `1` (`Ring.KrullDimLE 1 R`). The additivity is the case `M = R` of
-`Module.length_quotSMulTop_mul`, which holds for any module and `b` acting injectively, with no
-hypothesis on `R`; the finiteness is Mathlib's `isFiniteLength_quotient_span_singleton` (Stacks
-00PF for `M = R`)."]
-theorem Module.length_quotient_span_mul_eq_add_and_ne_top [IsNoetherianRing R]
-    [Ring.KrullDimLE 1 R] {a b : R} (ha : a ∈ nonZeroDivisors R)
-    (hb : b ∈ nonZeroDivisors R) :
-    Module.length R (R ⧸ Ideal.span {a * b}) =
-        Module.length R (R ⧸ Ideal.span {a}) + Module.length R (R ⧸ Ideal.span {b}) ∧
-      Module.length R (R ⧸ Ideal.span {a * b}) ≠ ⊤ ∧
-      Module.length R (R ⧸ Ideal.span {a}) ≠ ⊤ ∧ Module.length R (R ⧸ Ideal.span {b}) ≠ ⊤ := by
-  have hb' : IsSMulRegular R b := fun x y hxy => by
-    have : b * (x - y) = 0 := by rw [mul_sub]; exact sub_eq_zero.mpr hxy
-    exact sub_eq_zero.mp ((mem_nonZeroDivisors_iff.mp hb).1 (x - y) this)
-  have hfin (x : R) (hx : x ∈ nonZeroDivisors R) : Module.length R (R ⧸ Ideal.span {x}) ≠ ⊤ :=
-    Module.length_ne_top_iff.mpr (isFiniteLength_quotient_span_singleton R hx)
-  refine ⟨?_, hfin _ (mul_mem ha hb), hfin a ha, hfin b hb⟩
-  rw [← Module.length_quotSMulTop_self_eq, ← Module.length_quotSMulTop_self_eq,
-    ← Module.length_quotSMulTop_self_eq]
-  exact Module.length_quotSMulTop_mul hb'
 
 end Factorisation
 
@@ -560,12 +526,11 @@ private theorem toNat_length_quotient_submoduleOf_eq_add (hR : ¬ IsField R) {N 
 
 /-- For lattices `M`, `M'` and a lattice `N` below both,
 `d(M, M') = length_R(M/N) - length_R(M'/N)`. -/
-@[stacks 02MF "(5), its first equality `length_R(M/M ∩ M') - length_R(M'/M ∩ M') =
-length_R(M/N) - length_R(M'/N)`, with `d(M, M')` the left side. The whole chain of (5), through
-`M + M'` and through a lattice `N' ⊇ M + M'` as well, is
-`Submodule.lengthDist_eq_sub_of_le_inf_of_sup_le`. Locality is dropped and dimension one is
-spelled as the pair `Ring.KrullDimLE 1 R` and `¬ IsField R`, which over a Noetherian domain is
-`ringKrullDim R = 1`."]
+@[stacks 02MF "(5), in the form `length_R(M/M ∩ M') - length_R(M'/M ∩ M') =
+length_R(M/N) - length_R(M'/N)`; of the source's three expressions for `d(M, M')` this is the one
+formalised, the two through `M + M'` and through a lattice `N' ⊇ M + M'` being open. Locality is
+dropped and dimension one is spelled as the pair `Ring.KrullDimLE 1 R` and `¬ IsField R`, which
+over a Noetherian domain is `ringKrullDim R = 1`."]
 theorem Submodule.lengthDist_eq_sub (hR : ¬ IsField R) {M M' N : Submodule R V}
     [Submodule.IsFullLattice K M] [Submodule.IsFullLattice K M'] [Submodule.IsFullLattice K N]
     (hNM : N ≤ M) (hNM' : N ≤ M') :

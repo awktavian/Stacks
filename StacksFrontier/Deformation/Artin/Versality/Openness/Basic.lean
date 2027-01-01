@@ -142,14 +142,8 @@ open AlgebraicGeometry CategoryTheory
 
 universe u vX vY wX wY
 
-/-- Versality of objects at finite-type points persists on an open neighbourhood, for a category
-`X` with a functor `q` to the category of all schemes over `S`.
-
-This is the body of Stacks 07XQ (1), but its argument `q` is a category fibred in groupoids over
-all schemes over `S`, not over a big fppf site `(Sch/S)_{fppf}`: for `q = p ⋙ Over.post
-B.inclusion` with `p` fibred in groupoids over the big fppf site `B`, the fibredness hypothesis
-fails as soon as `p` has an object (`not_isFiberedInGroupoids_comp_post`). The definition of
-record of Stacks 07XQ (1) is `Deformation.Artin.IsOpenVersalityOverSite`. -/
+/-- Versality of objects at finite-type points persists on an open neighbourhood. -/
+@[stacks 07XQ "part (1)"]
 public abbrev IsOpenVersality {S : Scheme.{u}} {X : Type vX} [Category.{wX} X]
     (q : X ⥤ Over S) (_hq : q.IsFiberedInGroupoids) : Prop :=
   ∀ (U : Over S), LocallyOfFiniteType U.hom →
@@ -162,11 +156,8 @@ public abbrev IsOpenVersality {S : Scheme.{u}} {X : Type vX} [Category.{wX} X]
           IsVersalAt U q u x hx
 
 /-- A morphism has openness of versality if its 2-fibre product with every
-scheme over a target object has openness of versality.
-
-This is the body of Stacks 07XQ (2) for categories fibred in groupoids over all schemes over `S`,
-which no nonempty category over a big fppf site is (see `Deformation.Artin.IsOpenVersality`). The
-definition of record of Stacks 07XQ (2) is `Deformation.Artin.IsOpenVersalityMorphismOverSite`. -/
+scheme over a target object has openness of versality. -/
+@[stacks 07XQ "part (2)"]
 public noncomputable abbrev IsOpenVersalityMorphism {S : Scheme.{u}}
     {X : Type vX} [Category.{wX} X] {Y : Type vY} [Category.{wY} Y]
     (pX : X ⥤ Over S) (pY : Y ⥤ Over S) (F : X ⥤ Y)

@@ -43,10 +43,6 @@ to it: the family has no product in `CRIS(𝐅_p/ℤ_(p))`.
   no product in `CRIS(𝐅_p/ℤ_(p))`**, the hypothesis of
   `Crystalline.DividedPowerThickening.not_hasProduct_of_forall_exists_pow_natCast_ne_zero` being
   met by it.
-* `Crystalline.not_hasProductsOfShape_of_infinite` — **`CRIS(𝐅_p/ℤ_(p))` has no products of
-  any infinite shape**, the "but not infinite ones" of [Stacks, Tag 07HN, part (1)].
-* `Crystalline.not_hasProducts_integersAtPrimeSituation` — `CRIS(𝐅_p/ℤ_(p))` does not have all
-  small products.
 
 ## Implementation notes
 
@@ -284,7 +280,7 @@ theorem exists_pow_natCast_ne_zero_unboundedLevelFamily (N : ℕ) :
 inhabits the hypothesis of
 `Crystalline.DividedPowerThickening.not_hasProduct_of_forall_exists_pow_natCast_ne_zero`: the
 nilpotence orders of `p` along the family are unbounded, and that is a genuine obstruction to
-the existence of the product. -/
+the existence of the product, which is the infinite-products caveat of [Stacks, Tag 07HN]. -/
 theorem not_hasProduct_unboundedLevelFamily : ¬ HasProduct (unboundedLevelFamily p) :=
   DividedPowerThickening.not_hasProduct_of_forall_exists_pow_natCast_ne_zero _
     (exists_pow_natCast_ne_zero_unboundedLevelFamily p)

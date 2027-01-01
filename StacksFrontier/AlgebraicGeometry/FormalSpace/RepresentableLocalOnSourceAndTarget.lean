@@ -172,6 +172,8 @@ abbrev IsRepresentableAfterTargetCover {X Y : FppfSheaf B S hS} (f : X ⟶ Y) : 
 
 /-- **Stacks 0AN4, condition (1) implies condition (2).** The square formed by the identities
 of `X` and of `Y` witnesses condition (2). -/
+@[stacks 0AN4 "condition (1) implies condition (2), reading surjectivity of the source column \
+as surjectivity of the morphism of sheaves"]
 theorem isRepresentableOnSomeSquare_of_isRepresentable {X Y : FppfSheaf B S hS} (f : X ⟶ Y)
     (hX : IsFormalAlgebraicSpace B S hS X) (hY : IsFormalAlgebraicSpace B S hS Y)
     (hf : Space.IsRepresentableByAlgebraicSpacesULift.{u + 1} B S hS f.hom) :
@@ -204,6 +206,7 @@ theorem isRepresentableOnEverySquare_of_isRepresentable {X Y : FppfSheaf B S hS}
 
 /-- **Stacks 0AN4, condition (3) implies condition (1).** The square formed by the identities
 of `X` and of `Y` is a square as in condition (3) whose upper horizontal map is `f`. -/
+@[stacks 0AN4 "condition (3) implies condition (1)"]
 theorem isRepresentable_of_isRepresentableOnEverySquare {X Y : FppfSheaf B S hS} (f : X ⟶ Y)
     (hX : IsFormalAlgebraicSpace B S hS X) (hY : IsFormalAlgebraicSpace B S hS Y)
     (hf : IsRepresentableOnEverySquare B S hS f) :
@@ -217,10 +220,11 @@ atlases of the fibre products of its members with the source witness condition (
 second projection is a base change of `Vⱼ ⟶ Y`, and the square it forms with `f` and `Vⱼ ⟶ Y`
 commutes by the universal property of the fibre product.
 
-The argument `h0AJ3` is the assertion of Stacks 0AJ3 that `Vⱼ ×_Y X` is a formal algebraic
-space, a theorem of this library
-(`AlgebraicGeometry.FormalSpace.isFormalAlgebraicSpace_pullback_chart_of_isFormalAlgebraicSpace`);
-`AlgebraicGeometry.FormalSpace.isRepresentable_tfae` discharges it. -/
+The hypothesis `h0AJ3` is the assertion of Stacks 0AJ3 that `Vⱼ ×_Y X` is a formal algebraic
+space, which this library does not carry. -/
+@[stacks 0AN4 "condition (3) implies condition (4), with Stacks 0AJ3 — that the fibre product \
+of a chart of the target with the morphism is a formal algebraic space — carried as the \
+hypothesis h0AJ3, since this library does not have it"]
 theorem isRepresentableAfterTargetCover_of_everySquare {X Y : FppfSheaf B S hS} (f : X ⟶ Y)
     (hY : IsFormalAlgebraicSpace B S hS Y)
     (h0AJ3 : ∀ (V : FppfSheaf B S hS) (v : V ⟶ Y), IsAffineFormalAlgebraicSpace B S hS V →

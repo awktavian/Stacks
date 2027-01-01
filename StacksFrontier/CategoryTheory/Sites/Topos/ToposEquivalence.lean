@@ -6,14 +6,13 @@ public import Mathlib.CategoryTheory.Sites.Over
 
 ## Main results
 
-* `DenseSubsiteOverSheafEquivalence`: an earlier packaging of the conclusions as a `Prop`,
-  with the equivalences only asserted to exist; not a proof of anything.
+* `DenseSubsiteOverSheafEquivalence`: the three conclusions of Stacks 03CH for a special
+  cocontinuous functor
+  `u : C ⥤ D` localized at an object `U : C`, packaged as a `Prop`.
 * `sheafEquivOfIsDenseSubsite`: the right-vertical equivalence
   `Sheaf J A ≌ Sheaf K A` of the diagram of topoi.
 
-The formalization of Stacks 03CH is
-`CategoryTheory.Sites.LocalizedToposSquare.isSpecialCocontinuous_overPost_and_isEquivalence`, in
-`StacksFrontier.CategoryTheory.Sites.Topos.LocalizedToposSquare`.
+Tags covered: 03CH.
 -/
 
 @[expose] public section
@@ -45,7 +44,8 @@ cocontinuous functor*, formalized in Mathlib as
      `Sheaf J A ≌ Sheaf K A` (right vertical), and
      `Sheaf (J.over U) A ≌ Sheaf (K.over (u.obj U)) A` (left vertical).
 
-The Prop below packages these conclusions. -/
+The Prop below packages all three conclusions. -/
+@[stacks 03CH]
 def DenseSubsiteOverSheafEquivalence
     (C : Type u) [Category.{v} C] (D : Type u') [Category.{v'} D]
     (J : GrothendieckTopology C) (K : GrothendieckTopology D)

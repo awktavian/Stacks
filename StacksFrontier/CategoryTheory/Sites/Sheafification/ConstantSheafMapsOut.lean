@@ -1,7 +1,6 @@
 module
 
 public import Mathlib.CategoryTheory.Sites.GlobalSections
-public import StacksFrontier.CategoryTheory.Sites.GlobalSections
 public import StacksCore.Tactic.StacksAttribute
 
 /-!
@@ -9,20 +8,13 @@ public import StacksCore.Tactic.StacksAttribute
 
 Stacks tag 0H7J: the constant sheaf `⟨E⟩` with value `E` on a site `(C, J)` is the
 sheafification of the constant presheaf with value `E`, and it is characterized by the rule
-that morphisms `⟨E⟩ ⟶ F` into a sheaf `F` are the same as maps of sets `E → Γ(C, F)`, where
-`Γ(C, F) = Mor_{PSh(C)}(*, F)` are the global sections of Stacks 06UN.
-
-The construction is Mathlib's `CategoryTheory.constantSheaf`. The characterization is
-`CategoryTheory.constantSheafHomEquiv`, with `Γ(C, F)` taken to be
-`CategoryTheory.Presheaf.globalSections`, the morphisms of presheaves out of the final presheaf.
-It is assembled from the sheafification adjunction and the identification of morphisms out of a
-constant presheaf with maps into sections, `CategoryTheory.Presheaf.constHomEquiv`.
-
-## Main definitions
-
-* `CategoryTheory.Presheaf.constHomEquiv`: morphisms from the constant presheaf with value `E`
-  to `G` are the maps from `E` to the sections of `G`.
-* `CategoryTheory.constantSheafHomEquiv`: morphisms `⟨E⟩ ⟶ F` are the maps `E → Γ(C, F)`.
+that morphisms `⟨E⟩ ⟶ F` into a sheaf `F` are the same as maps of sets `E → Γ(C, F)`. The
+construction is Mathlib's `CategoryTheory.constantSheaf` and the characterization is its
+adjunction `CategoryTheory.constantSheafΓAdj`, whose hom-set bijection is exactly the stated
+rule, so nothing is reproved here. That Mathlib's `Γ` agrees with the `Mor(*, F)` description
+of global sections used by the source is `CategoryTheory.Sheaf.ΓNatIsoCoyoneda`, and the global
+sections functor exists for sheaves of types by
+`CategoryTheory.hasGlobalSectionsFunctor_of_hasLimitsOfShape`.
 
 ## References
 

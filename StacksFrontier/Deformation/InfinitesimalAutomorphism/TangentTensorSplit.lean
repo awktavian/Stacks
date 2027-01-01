@@ -46,15 +46,9 @@ to the square-zero extension `k ⊕ I` of the residue field. The two are isomorp
   split inclusion.
 * `Deformation.exists_pushforwardIso_kernelTrivialExtension`: the isomorphism `x_I ≅ x[I]`
   over `k ⊕ I`.
-* `Deformation.relativeInfinitesimalAutomorphismsMulEquivTangentTensor`: the canonical
-  identification `Inf(x'/x) = T_{id_{x₀}} Aut(x') ⊗_k I`, by the construction of Stacks 06JI
-  for the automorphism functor of `x'`.
-* `Deformation.tangentTensorAction`: **Stacks 06JY**, the canonical action of
-  `T_{id_{x₀}} Aut(x') ⊗_k I` on `Inf(x'/x)`.
-* `Deformation.tangentTensorAction_bijective`: **Stacks 06JY**, the canonical action is free and
-  transitive.
 * `Deformation.exists_freeTransitiveAction_tangentTensor_relativeInfinitesimalAutomorphisms`:
-  the existence of a free and transitive action, as a corollary.
+  **Stacks 06JY**, the free and transitive action of `T_{id_{x₀}} Aut(x') ⊗_k I` on
+  `Inf(x'/x)`.
 
 ## Implementation notes
 
@@ -776,42 +770,35 @@ universe u w u₁ v₁
 variable {Λ : Type u} {k : Type w} [CommRing Λ] [Field k] [Algebra Λ k]
   {F : Type u₁} [Category.{v₁} F] {p : F ⥤ ArtinianLocalAlgCat.{u, w, w} Λ k}
 
-/-- **The canonical identification `Inf(x'/x) = T_{id_{x₀}} Aut(x') ⊗_k I`.** For a category
-cofibered in groupoids over `𝒞_Λ` satisfying (RS) and a morphism `φ : x' ⟶ x` lying over a
-surjection `A' → A` whose kernel `I` is annihilated by the maximal ideal of `A'`, this is the
-isomorphism from the group `Inf(x'/x)` onto the additive group of
-`T_{id_{x₀}} Aut(x') ⊗_k I`, read multiplicatively.
-
-It is the construction of the proof of Stacks 06JI, carried out for the automorphism functor
-of `x'`. Let `z` be an (RS) fibre square of `x'` with itself over `x`, lying over
-`A' ×_A A'`, and push it forward along the difference coordinate
-`A' ×_A A' → k ⊕ I`, `(a₁, a₂) ↦ (ā₁, a₂ - a₁)`, to an object `x_I`. An infinitesimal
-automorphism `α` of `x'` over `x` is the second coordinate of a unique automorphism `(1, α)` of
-`z` trivial on the first factor; its pushforward to `x_I` is an infinitesimal automorphism of
-`x_I` relative to the special fibre, which is the infinitesimal difference of the two lifts
-`1` and `α` of the identity of `x`. Through the isomorphism `x_I ≅ x'[I]` with the chosen
-pushforward of `x'` to `k ⊕ I` it is an element of `Inf(x'[I]/x₀)`, and the identification of
-Tag 06IA for the automorphism functor
-(`Deformation.infinitesimalAutomorphismKernelMulEquivTensor`) reads it as an element of
-`T_{id_{x₀}} Aut(x') ⊗_k I`, where `T_{id_{x₀}} Aut(x')` carries the vector-space structure of
-Tag 06JV.
-
-The fibre square, the pushforwards to `k ⊕ I` and to the residue field are chosen; each is
-unique up to unique isomorphism. -/
-public noncomputable def relativeInfinitesimalAutomorphismsMulEquivTangentTensor
-    (hrs : SatisfiesRS p) {X' X : F} (φ : X' ⟶ X)
-    (hg : Function.Surjective (p.map φ).hom)
-    (hann : ∀ a : p.obj X', a ∈ maximalIdeal (p.obj X') →
-      ∀ i : RingHom.ker (p.map φ).hom.toRingHom, a * (i : p.obj X') = 0)
-    (P : ChosenPushforwardsAt p X') :
-    letI : Module k (RingHom.ker (p.map φ).hom.toRingHom) := kernelModule (p.map φ) hann
+/-- For a category cofibered in groupoids over `𝒞_Λ` satisfying (RS) and a morphism
+`φ : x' ⟶ x` lying over a surjection `g : A' → A` whose kernel `I` is annihilated by the maximal
+ideal of `A'`, the group `Inf(x'/x)` of infinitesimal automorphisms of `x'` over `x` carries a
+free and transitive action by `T_{id_{x₀}} Aut(x') ⊗_k I`. -/
+@[stacks 06JY "the free and transitive action"]
+public theorem exists_freeTransitiveAction_tangentTensor_relativeInfinitesimalAutomorphisms
+    (hrs : SatisfiesRS p) {A' A : ArtinianLocalAlgCat.{u, w, w} Λ k}
+    {x' : p.Fiber A'} {x : p.Fiber A}
+    (g : A' ⟶ A) (φ : x'.1 ⟶ x.1) (hφ : p.IsHomLift g φ)
+    (hg : Function.Surjective g.hom)
+    (hann : ∀ a : A', a ∈ maximalIdeal A' →
+      ∀ i : RingHom.ker g.hom.toRingHom, a * (i : A') = 0)
+    {x₀ : p.Fiber (residueFieldObject.{u, w, w} Λ k)}
+    (ψ₀ : x.1 ⟶ x₀.1) (hψ₀ : p.IsHomLift (residueMorphism A) ψ₀)
+    (P : ChosenPushforwardsAt p x'.1) :
+    letI : Module k (RingHom.ker g.hom.toRingHom) := kernelModule g hann
     letI := naturalLocalizedTangentAddCommGroup P hrs
     letI := naturalLocalizedTangentModule P hrs
-    ↥(relativeInfinitesimalAutomorphisms (x' := ⟨X', rfl⟩) (x := ⟨X, rfl⟩) hrs.1 (p.map φ) φ
-        (IsHomLift.map p φ)) ≃*
-      Multiplicative (TensorProduct k (localizedAutomorphismFunctorTangent P)
-        (RingHom.ker (p.map φ).hom.toRingHom)) := by
-  let _ : Module k (RingHom.ker (p.map φ).hom.toRingHom) := kernelModule (p.map φ) hann
+    ∃ act : TensorProduct k (localizedAutomorphismFunctorTangent P)
+          (RingHom.ker g.hom.toRingHom) →
+        ↥(relativeInfinitesimalAutomorphisms hrs.1 g φ hφ) →
+        ↥(relativeInfinitesimalAutomorphisms hrs.1 g φ hφ),
+      (∀ s, act 0 s = s) ∧
+      (∀ t u s, act (t + u) s = act t (act u s)) ∧
+      (∀ s t, act t s = s → t = 0) ∧
+      (∀ s s', ∃ t, act t s = s') ∧
+      (∀ s, Function.Bijective fun t => act t s) := by
+  obtain ⟨X', rfl⟩ := x'
+  let _ : Module k (RingHom.ker g.hom.toRingHom) := kernelModule g hann
   let _ := naturalLocalizedTangentAddCommGroup P hrs
   let _ := naturalLocalizedTangentModule P hrs
   -- the (RS) fibre square `z` of `x'` with itself over `x`
@@ -897,29 +884,30 @@ public noncomputable def relativeInfinitesimalAutomorphismsMulEquivTangentTensor
   let red : squareZeroUnder.{u, w, w, u₁, v₁} p X' M ⟶
       specialFibreUnder.{u, w, w, u₁, v₁} (p := p) (x := X') :=
     squareZeroUnderRed.{u, w, w, u₁, v₁} p X' M
-  let ρ := kernelTrivialExtensionUnderIso.{u, w, u₁, v₁} (p := p) (x := X') (p.map φ) hg hann
+  let ρ := kernelTrivialExtensionUnderIso.{u, w, u₁, v₁} (p := p) (x := X') g hg hann
   let sI := specialFibreUnderIso.{u, w, u₁, v₁} (p := p) X'
   let _ : IsIso sI.hom := ⟨sI.inv, sI.hom_inv_id, sI.inv_hom_id⟩
   have hVhom : (specialFibreUnder.{u, w, w, u₁, v₁} (p := p) (x := X')).hom =
       residueMorphism (p.obj X') ≫ sI.hom :=
     hom_specialFibreUnder_right_ext X' _ _
   let _ := isStronglyCocartesian_of_isCofiberedInGroupoids hrs.1 (residueMorphism (p.obj X'))
-    φ₀ hφ₀
+    (φ ≫ ψ₀) hφ₀
   let _ := P.inclusion_cocartesian (specialFibreUnder.{u, w, w, u₁, v₁} (p := p) (x := X'))
-  let t := Functor.IsStronglyCocartesian.map p (residueMorphism (p.obj X')) φ₀ hVhom
+  let t := Functor.IsStronglyCocartesian.map p (residueMorphism (p.obj X')) (φ ≫ ψ₀) hVhom
     (P.inclusion (specialFibreUnder.{u, w, w, u₁, v₁} (p := p) (x := X')))
-  have htfac : φ₀ ≫ t = P.inclusion (specialFibreUnder.{u, w, w, u₁, v₁} (p := p) (x := X')) :=
-    Functor.IsStronglyCocartesian.fac p (residueMorphism (p.obj X')) φ₀ hVhom
+  have htfac : (φ ≫ ψ₀) ≫ t =
+      P.inclusion (specialFibreUnder.{u, w, w, u₁, v₁} (p := p) (x := X')) :=
+    Functor.IsStronglyCocartesian.fac p (residueMorphism (p.obj X')) (φ ≫ ψ₀) hVhom
       (P.inclusion (specialFibreUnder.{u, w, w, u₁, v₁} (p := p) (x := X')))
   have htlift : p.IsHomLift sI.hom t := inferInstance
   let _ := isStronglyCocartesian_of_isCofiberedInGroupoids hrs.1 sI.hom t htlift
   have hti : IsIso t := Functor.IsStronglyCocartesian.isIso_of_base_isIso p sI.hom t
   have hfzlift : p.IsHomLift (ρ.hom ≫ red).right (fI ≫ t) := by
     rw [show (ρ.hom ≫ red).right =
-        residueMorphism (infinitesimalDifferenceMap (p.map φ) hg hann).target ≫ sI.hom from
+        residueMorphism (infinitesimalDifferenceMap g hg hann).target ≫ sI.hom from
       hom_specialFibreUnder_right_ext X' _ _]
     exact CategoryTheory.IsHomLift.comp p
-      (residueMorphism (infinitesimalDifferenceMap (p.map φ) hg hann).target) sI.hom fI t
+      (residueMorphism (infinitesimalDifferenceMap g hg hann).target) sI.hom fI t
   have hfacB : ι ≫ fI ≫ t =
       P.inclusion (specialFibreUnder.{u, w, w, u₁, v₁} (p := p) (x := X')) := by
     rw [← Category.assoc, hιfac, htfac]

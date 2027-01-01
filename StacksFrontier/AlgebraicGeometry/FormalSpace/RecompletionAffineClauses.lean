@@ -40,29 +40,11 @@ needs the ring-theoretic machinery of Stacks 0GXX.
 
 Clause (1) of Stacks 0GVV is Stacks 0GVQ, which is already proved in this library as
 `AlgebraicGeometry.FormalSpace.isAffineFormalAlgebraicSpace_completionAlong'`, in the spelling
-`X_{/T}` for a subset `T` of the points of a reduction. What is added here is the *ambient*
-spelling, quantified over the space and over the closed subset of its own points, which is
-what consumers of clause (1) in this library ask for and which needs no reduction. It is
-assembled out of
-`AlgebraicGeometry.FormalSpace.exists_affinePresentation_completionSheafULift`, the geometric
-half of Stacks 0GVQ, and therefore carries exactly that theorem's two general cited inputs:
-
-* `haiy`: **Stacks 0AIY** at the affine stages. The library proves 0AIY as
-  `AlgebraicGeometry.FormalSpace.hasSomeSurjectivePresentation_completionSheaf`, for the
-  completion `AlgebraicGeometry.Space.completionSheaf` formed inside presheaves of `Type u`;
-  the missing step is its identification with
-  `AlgebraicGeometry.Space.completionSheafULift` of the represented fppf sheaf, in
-  `Type (u + 1)`.
-* `hcolim`: completion commutes with directed colimits of fppf sheaves. This is the step the
-  source writes as `X_{/T} = colim (X_λ)_{/T}`.
-
-Both are quantified over their own data and neither mentions any particular space or subset.
-Alongside them, `hset` is the set-theoretic condition of Stacks 0AIS on the completions,
-carried in exactly the place and for exactly the reason that
-`AlgebraicGeometry.FormalSpace.isAffineFormalAlgebraicSpace_colimit` carries it, the version of
-Stacks 0GVM assuming the set-theoretic condition (Stacks 0GVM itself is
-`AlgebraicGeometry.FormalSpace.isAffineFormalAlgebraicSpace_colimit_iff` and
-`AlgebraicGeometry.FormalSpace.isAffineFormalAlgebraicSpace_colimit_of_cofinal`).
+`X_{/T}` for a subset `T` of the points of a reduction, and in the ambient spelling as
+`AlgebraicGeometry.FormalSpace.completionOfAffineIsAffine`; clause (1) assumes nothing. Stacks
+0GVR carries the set-theoretic condition `hset` of Stacks 0AIS on the completion, in exactly the
+place and for exactly the reason that
+`AlgebraicGeometry.FormalSpace.isAffineFormalAlgebraicSpace_colimit` (Stacks 0GVM) carries it.
 
 For clause (2) this file keeps the general cited input `hspf`, namely
 `AlgebraicGeometry.FormalSpace.CompletionOfMcQuillanIsSpf`: the completion of a McQuillan
@@ -120,11 +102,9 @@ theorem completionOfAffineIsAffine_of_cited :
 /-- **Stacks 0GVR**: the completion of a formal algebraic space `X` over `S` along a closed
 subset `T` of the points of a reduction is a formal algebraic space.
 
-This is `AlgebraicGeometry.FormalSpace.isFormalAlgebraicSpace_completionAlong` (Stacks 0GVR)
-with its affine-case hypothesis supplied by
-`AlgebraicGeometry.FormalSpace.completionOfAffineIsAffine_of_cited`. Stacks 0GVR with no
-hypothesis beyond the tag's own is
-`AlgebraicGeometry.FormalSpace.isFormalAlgebraicSpace_completionFunctor`. -/
+This is `AlgebraicGeometry.FormalSpace.isFormalAlgebraicSpace_completionAlong` (Stacks 0GVR),
+whose affine case (clause (1) of Stacks 0GVV) is now proved and no longer a hypothesis. The tag
+registration for Stacks 0GVR stays on that theorem. -/
 theorem isFormalAlgebraicSpace_completionAlong_of_cited {X Xred : FppfSheaf B S hS}
     (hX : IsFormalAlgebraicSpace B S hS X) {i : Xred ⟶ X}
     (hi : IsReduction B S hS X Xred i)

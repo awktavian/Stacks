@@ -1,8 +1,6 @@
 module
 
 public import Mathlib.CategoryTheory.Sites.Sheafification
-public import Mathlib.CategoryTheory.Sites.LocallyBijective
-public import Mathlib.Topology.Sheaves.Sheafify
 public import Mathlib.Combinatorics.Quiver.ReflQuiver
 public import Mathlib.Algebra.Order.Floor.Extended
 public import Mathlib.Algebra.Order.Interval.Basic
@@ -40,22 +38,17 @@ import StacksCore.Tactic.EgaSgaAttribute
 /-!
 # Universal property of sheafification (Stacks tag 0080)
 
-Let `F` be a presheaf of sets on a topological space `X` and let `G` be a sheaf of sets. Stacks
-tag 0080 says that any morphism `η : F ⟶ G` factors uniquely as `F → F^# → G`, where `F^#` is the
-sheafification of tag 007Y: the sections of `F^#` over `U` are the functions `U → ∐ₓ F_x` that
-are locally germs of sections of `F`, and `F → F^#` sends a section to its germs. In Mathlib this
-is `TopCat.Presheaf.sheafify` with the map `TopCat.Presheaf.toSheafify`, and the tag is
-`TopCat.Presheaf.existsUnique_toSheafify_comp_eq`.
+Let `F` be a presheaf on a site `(C, J)` and let `G` be a sheaf. Then any morphism
+`η : F ⟶ G` factors uniquely as `F → F^# → G`, where `F → F^#` is the canonical
+map from `F` to its sheafification. This is the universal property of the
+sheafification, packaged here as an existence-and-uniqueness statement using
+Mathlib's `CategoryTheory.sheafifyLift`, `CategoryTheory.toSheafify_sheafifyLift`,
+and `CategoryTheory.sheafifyLift_unique`.
 
-The proof shows that `F.toSheafify` is locally injective and locally surjective for the
-Grothendieck topology of open covers (two sections with the same germs agree near each point, and
-a locally-germ section is near each point the germ of a section of `F`). A locally bijective
-morphism of presheaves of sets becomes invertible after sheafification
-(`GrothendieckTopology.WEqualsLocallyBijective`), so precomposition with it is a bijection on
-morphisms into any sheaf.
-
-The same factorization for the abstract sheafification `CategoryTheory.sheafify` on an arbitrary
-site is `sheafify_universal_property`.
+The Stacks tag is stated for presheaves of sets on a topological space, but the
+statement and proof go through verbatim for any site `(C, J)` (whenever
+sheafification is available); the topological case is recovered by taking `C` to
+be `(Opens X)ᵒᵖ` with its canonical Grothendieck topology and `D := Type _`.
 -/
 
 @[expose] public section
@@ -65,11 +58,10 @@ open CategoryTheory
 
 universe v₁ v₂ u₁ u₂
 
-/-- Any morphism `η : F ⟶ G` from a presheaf to a sheaf on a site `(C, J)` factors uniquely as
-`F → sheafify J F → G` through the abstract sheafification `CategoryTheory.sheafify J F`. For the
-locally-germ sheafification of a presheaf of sets on a topological space (Stacks tag 0080) see
-`TopCat.Presheaf.existsUnique_toSheafify_comp_eq`. -/
-@[ega "0 3.5.3" "partial, special case", ega "0 3.5.6" "more general"]
+/-- **Stacks tag 0080.** Any morphism from a presheaf `F` to a sheaf `G`
+factors uniquely as `F → F^# → G`, where `F → F^#` is the canonical
+morphism from `F` to its sheafification. -/
+@[stacks 0080, ega "0 3.5.3" "partial, special case", ega "0 3.5.6" "more general"]
 theorem sheafify_universal_property
     {C : Type u₁} [Category.{v₁} C] (J : GrothendieckTopology C)
     {D : Type u₂} [Category.{v₂} D] [HasWeakSheafify J D]

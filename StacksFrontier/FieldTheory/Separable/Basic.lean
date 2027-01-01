@@ -35,7 +35,6 @@ generated field extension" is `Algebra.EssFiniteType k L` (`IntermediateField.fg
 
 ## References
 
-* [Stacks Project, Tag 030P](https://stacks.math.columbia.edu/tag/030P)
 * [Stacks Project, Tag 030X](https://stacks.math.columbia.edu/tag/030X)
 -/
 

@@ -387,63 +387,6 @@ abbrev conormal : Type (max u v) :=
 
 end FormallyUnramified
 
-namespace Extension.IsUniversalFirstOrderThickening
-
-variable {R : Type u} {S : Type v} [CommRing R] [CommRing S] [Algebra R S]
-  {P Q : Extension.{w} R S}
-
-/-- A hom of extensions `P → Q` lifts `S ≃ Q.Ring ⧸ Q.ker` along `P.Ring → S`. -/
-private lemma mkₐ_comp_toAlgHom (f : P.Hom Q) :
-    (Ideal.Quotient.mkₐ R (RingHom.ker (IsScalarTower.toAlgHom R Q.Ring S))).comp f.toAlgHom =
-      (Ideal.quotientKerAlgEquivOfSurjective (f := IsScalarTower.toAlgHom R Q.Ring S)
-        Q.algebraMap_surjective).symm.toAlgHom.comp (IsScalarTower.toAlgHom R P.Ring S) := by
-  refine AlgHom.ext fun x => (Ideal.quotientKerAlgEquivOfSurjective
-    (f := IsScalarTower.toAlgHom R Q.Ring S) Q.algebraMap_surjective).injective ?_
-  simp only [AlgHom.comp_apply]
-  exact (f.algebraMap_toRingHom x).trans (AlgEquiv.apply_symm_apply _ _).symm
-
-/-- Out of a universal first order thickening there is at most one hom of extensions into an
-extension with square-zero kernel. -/
-theorem hom_ext (hP : P.IsUniversalFirstOrderThickening) (hQ : Q.ker ^ 2 = ⊥)
-    (f g : P.Hom Q) : f = g := by
-  have h := (hP.existsUnique_lift (RingHom.ker (IsScalarTower.toAlgHom R Q.Ring S)) hQ
-    (Ideal.quotientKerAlgEquivOfSurjective
-    (f := IsScalarTower.toAlgHom R Q.Ring S) Q.algebraMap_surjective).symm.toAlgHom).unique
-      (mkₐ_comp_toAlgHom f) (mkₐ_comp_toAlgHom g)
-  ext x
-  exact AlgHom.congr_fun h x
-
-/-- Out of a universal first order thickening there is a hom of extensions into every extension
-with square-zero kernel. -/
-theorem nonempty_hom (hP : P.IsUniversalFirstOrderThickening) (hQ : Q.ker ^ 2 = ⊥) :
-    Nonempty (P.Hom Q) := by
-  obtain ⟨a', ha', -⟩ := hP.existsUnique_lift (RingHom.ker (IsScalarTower.toAlgHom R Q.Ring S)) hQ
-    (Ideal.quotientKerAlgEquivOfSurjective
-      (f := IsScalarTower.toAlgHom R Q.Ring S) Q.algebraMap_surjective).symm.toAlgHom
-  refine ⟨Hom.ofAlgHom a' (AlgHom.ext fun x => ?_)⟩
-  have h := congrArg (Ideal.quotientKerAlgEquivOfSurjective
-    (f := IsScalarTower.toAlgHom R Q.Ring S) Q.algebraMap_surjective) (AlgHom.congr_fun ha' x)
-  simp only [AlgHom.comp_apply] at h
-  exact h.trans (AlgEquiv.apply_symm_apply _ _)
-
-/-- Two universal first order thickenings of `S` over `R` have isomorphic kernels: their
-cotangent modules, the conormal modules they define, are isomorphic as `S`-modules. -/
-noncomputable def cotangentEquiv (hP : P.IsUniversalFirstOrderThickening)
-    (hQ : Q.IsUniversalFirstOrderThickening) : P.Cotangent ≃ₗ[S] Q.Cotangent :=
-  let f := (hP.nonempty_hom hQ.ker_sq_eq_bot).some
-  let g := (hQ.nonempty_hom hP.ker_sq_eq_bot).some
-  LinearEquiv.ofLinearMap (Cotangent.map f) (Cotangent.map g)
-    (LinearMap.ext fun x => by
-      have h := LinearMap.congr_fun (Cotangent.map_comp (f := g) (g := f)) x
-      rw [hQ.hom_ext hQ.ker_sq_eq_bot (f.comp g) (Hom.id Q), Cotangent.map_id] at h
-      exact h.symm)
-    (LinearMap.ext fun x => by
-      have h := LinearMap.congr_fun (Cotangent.map_comp (f := f) (g := g)) x
-      rw [hP.hom_ext hP.ker_sq_eq_bot (g.comp f) (Hom.id P), Cotangent.map_id] at h
-      exact h.symm)
-
-end Extension.IsUniversalFirstOrderThickening
-
 end Algebra
 
 section Localization
@@ -1223,8 +1166,8 @@ square-zero ideal `J ⊆ A`, and ring homomorphisms `b : R → A`,
 by `A → A/J`), there exists a **unique** `R`-algebra homomorphism
 `a' : R/I² → A`, encoded as a unique ring homomorphism with
 `a' ∘ (R → R/I²) = b` (the `R`-algebra condition), such that
-`(A → A/J) ∘ a' = a ∘ π`. Tag 04ED in the language of Tag 04EC is
-`UniversalThickening.isUniversalFirstOrderThickening_pi`. -/
+`(A → A/J) ∘ a' = a ∘ π`. -/
+@[stacks 04ED]
 theorem universal_property
     {A : Type*} [CommRing A] (J : Ideal A) (hJ : IsSquareZero J)
     (b : R →+* A) (a : (R ⧸ I) →+* (A ⧸ J))
@@ -1271,10 +1214,8 @@ universal first order thickening of `R/I` over `R` is the surjection
 (Statement 1b), and the conormal module `Ideal.Cotangent I` (the `R`-module
 `I/I²`) is `R`-linearly isomorphic to this kernel via
 `Ideal.cotangentEquivIdeal`. We record both facts:
-the kernel description and the existence of such an `R`-linear equivalence. The conormal module
-of Tag 04EC itself is identified with `I/I²` in
-`UniversalThickening.nonempty_conormal_linearEquiv_cotangent`. -/
-@[ega "0 20.5.12" "kernel of E → C is R/R²"]
+the kernel description and the existence of such an `R`-linear equivalence. -/
+@[stacks 04ED, ega "0 20.5.12" "kernel of E → C is R/R²"]
 theorem conormal_module :
     RingHom.ker (pi I : (R ⧸ I ^ 2) →+* (R ⧸ I)) = I.cotangentIdeal ∧
     Nonempty (I.Cotangent ≃ₗ[R] (RingHom.ker (pi I : (R ⧸ I ^ 2) →+* (R ⧸ I)))) := by

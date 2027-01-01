@@ -71,7 +71,7 @@ spelling. Everything else is written in one of those spellings throughout.
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
-universe u w
+universe u
 
 namespace AlgebraicGeometry.SmallEtale
 
@@ -404,10 +404,10 @@ left Kan extension turns into the comparison map. -/
 public def graphSectionPreunit :
     F.obj ⟶ (smallEtalePostcompose B X hX U).op ⋙
       (etaleFiniteSupportPresheaf B X hX U).obj F where
-  app W := graphSectionToFiniteSupport.{u, u} B X hX U F W.unop
-  naturality _ _ g := (graphSectionToFiniteSupport_restrict.{u, u} B X hX U F g.unop).symm
+  app W := graphSectionToFiniteSupport B X hX U F W.unop
+  naturality _ _ g := (graphSectionToFiniteSupport_restrict B X hX U F g.unop).symm
 
-end Preunit
+end Comparison
 
 /-! ### Stacks 0F6Q: the canonical map and its value on generators -/
 
@@ -427,7 +427,7 @@ public def etaleExtensionToFiniteSupport :
           (smallEtalePostcompose B X hX U).op
           ((etaleFiniteSupportPresheaf B X hX U).map φ) := by
       refine NatTrans.ext (funext fun W => ?_)
-      exact (graphSectionToFiniteSupport_naturality.{u, u} B X hX U φ W.unop).symm
+      exact (graphSectionToFiniteSupport_naturality B X hX U φ W.unop).symm
     have hc := ((smallEtalePostcompose B X hX U).op.lanAdjunction
       AddCommGrpCat.{u + 1}).counit.naturality
         ((etaleFiniteSupportPresheaf B X hX U).map φ)

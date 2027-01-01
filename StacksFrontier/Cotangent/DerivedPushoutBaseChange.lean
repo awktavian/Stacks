@@ -381,8 +381,8 @@ The arrow is the source's. The cotangent complex is a bounded above complex of f
 (`CommAlgCat.derivedExtensionScalarsCotangentComplexIso`), and on that the functoriality map of
 [Stacks, Tag 08PN] after extension of scalars is
 `CommAlgCat.cotangentExtendScalarsComplexMap`, a quasi-isomorphism by
-`CommAlgCat.quasiIso_cotangentExtendScalarsComplexMap_unconditional`. That the isomorphism built
-here is induced by the functoriality map and not merely some isomorphism between the two objects is
+`CommAlgCat.quasiIso_cotangentExtendScalarsComplexMap`. That the isomorphism built here is
+induced by the functoriality map and not merely some isomorphism between the two objects is
 `CommAlgCat.derivedCotangentComplexBaseChangeFunctorialityIso_hom`. -/
 @[stacks 08QQ "the lemma, with the arrow the source names: under the source's own hypothesis \
   that the square induce a quasi-isomorphism B ⊗_A^L A' = B' — written out as vanishing of the \

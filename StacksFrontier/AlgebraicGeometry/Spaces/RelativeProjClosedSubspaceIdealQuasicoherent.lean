@@ -20,9 +20,9 @@ subspace.  Stacks 085L forms the graded ideal `ℐ ⊆ 𝒜` as the kernel of th
 "as `π` is quasi-compact, `π_*` transforms quasi-coherent modules into quasi-coherent modules
 (Stacks 03M9), hence `ℐ` is a quasi-coherent `𝒪_X`-module".
 
-That file proves the quasi-coherence of `ℐ_d` at the twists of Stacks 084D on `Proj_X(𝒜)`.  This
-file proves it for any datum of quasi-coherent twists on a morphism `π : P ⟶ X` presented on an
-étale chart by the restriction of `𝒜`, for `π` quasi-compact and `i` a closed immersion.
+That file takes the quasi-coherence of the direct images `π_*((i_*𝒪_Z)(d))` as an argument.
+This file proves it, so that the quasi-coherence of `ℐ_d` holds on the source's own hypotheses:
+`π` quasi-compact and `i` a closed immersion.
 
 ## Main results
 
@@ -101,10 +101,9 @@ quasi-compact, presented on an étale chart by the restriction of `𝒜`, and `i
 immersion, the degree-`d` piece of the graded ideal cut out by `Z` is a quasi-coherent
 `𝒪_X`-module.
 
-The direct images are quasi-coherent by
-`AlgebraicGeometry.Space.isQuasicoherentOnSite_twistedStructureDirectImage`, and the kernel of a
-map of quasi-coherent modules is quasi-coherent (Stacks 03M1(3),
-`AlgebraicGeometry.Space.isClosedUnderKernels_quasicoherentSheaves_smallEtale`). -/
+This is `AlgebraicGeometry.Space.isQuasicoherentOnSite_closedSubspaceGradedIdealObj` with its
+input on the direct images discharged by
+`AlgebraicGeometry.Space.isQuasicoherentOnSite_twistedStructureDirectImage`. -/
 theorem isQuasicoherentOnSite_closedSubspaceGradedIdealObj_of_isQuasiCompact
     (c : RelativeProjSituationChart s π.hom)
     (hπ : IsQuasiCompact s.site s.base s.containsBase π.hom)

@@ -22,12 +22,8 @@ classes `P'_p(E₂)`, `c'_p(E₂) ∈ A^p(X₂ ⟶ X)`, and characterizes them b
 for `αᵢ ∈ CH_k(Xᵢ)`, and similarly after any base change `X' ⟶ X`.
 
 `Stacks.Chow.IsClosedCoverLocalizedClass` is that characterizing property, and
-`Stacks.Chow.eq_of_isClosedCoverLocalizedClass` says that the class it characterizes does not
-depend on the choice of `X₁`. Applied to the classes `P'_p(E₂)` and `c'_p(E₂)` constructed in
-`StacksFrontier.AlgebraicGeometry.Chow.BabyLocalizedChern.LocalizedChernClass` it gives
-**Stacks 0FAH**, `Stacks.Chow.localizedPowerSumOfClosedCover_eq` and
-`Stacks.Chow.localizedChernClassOfClosedCover_eq` in
-`StacksFrontier.AlgebraicGeometry.Chow.BabyLocalizedChern.IndependentLocalizedClass`.
+`Stacks.Chow.eq_of_isClosedCoverLocalizedClass` is **Stacks 0FAH**: the class it characterizes
+does not depend on the choice of `X₁`.
 
 ## Main definitions
 
@@ -40,8 +36,7 @@ depend on the choice of `X₁`. Applied to the classes `P'_p(E₂)` and `c'_p(E�
 
 ## Main results
 
-* `Stacks.Chow.eq_of_isClosedCoverLocalizedClass` — the key step of Stacks 0FAH: two bivariant
-  classes in
+* `Stacks.Chow.eq_of_isClosedCoverLocalizedClass` — **Stacks 0FAH**: two bivariant classes in
   `A^p(X₂ ⟶ X)` with the characterizing property of Stacks 0F9H for the two covers
   `X = X₁ ∪ X₂` and `X = X₁' ∪ X₂` and for the same class `κ ∈ A^p(X₂)` are equal.
 * `Stacks.Chow.isBirational_of_isIso_of_isIntegral` — an isomorphism onto an integral scheme is
@@ -98,6 +93,7 @@ the fibre product and is not used.
 * [Stacks Project, Tag 02UC](https://stacks.math.columbia.edu/tag/02UC)
 * [Stacks Project, Tag 0B76](https://stacks.math.columbia.edu/tag/0B76)
 * [Stacks Project, Tag 0B7E](https://stacks.math.columbia.edu/tag/0B7E)
+* [Stacks Project, Tag 0GUD](https://stacks.math.columbia.edu/tag/0GUD)
 * [Stacks Project, Tag 0F94](https://stacks.math.columbia.edu/tag/0F94)
 -/
 
@@ -195,7 +191,7 @@ def IsClosedCoverLocalizedClass (κ : chowCohomologyComponent C G sX₂ p)
 
 end Characterization
 
-/-! ### Independence of the choice of `X₁` -/
+/-! ### Stacks 0FAH: independence of the choice of `X₁` -/
 
 section Independence
 
@@ -256,8 +252,7 @@ private theorem cap_fundamentalChowClass_eq_of_range_eq_univ {X X₂ Y : Scheme.
       v (fundamentalChowClass C (pullback.fst j g ≫ sY) k) := by
   rw [← h, closedCoverPushforward_fundamentalChowClass C sX sY j hj g hrange k]
 
-/-- **Independence of the choice of `X₁`**, the key step of Stacks 0FAH. The localized class of
-Stacks 0F9H does not depend on the choice of `X₁`: if
+/-- **Stacks 0FAH.** The localized class of Stacks 0F9H does not depend on the choice of `X₁`: if
 `c` has the characterizing property for the cover `X = X₁ ∪ X₂` and `c'` has it for the cover
 `X = X₁' ∪ X₂`, both with the same class `κ ∈ A^p(X₂)`, then `c = c'`.
 
@@ -268,6 +263,17 @@ of `T`; being a surjective closed immersion into a reduced scheme that piece is 
 and `[T]` is the pushforward of the fundamental class of the piece. If the `X₂`-piece fills `T`
 then both classes cap `[T]` to `κ ∩ [T]`; otherwise the `X₁`-piece and the `X₁'`-piece both fill
 `T`, and both classes cap `[T]` to zero. -/
+@[stacks 0FAH "the conclusion in full: the class of Stacks 0F9H in A^p(X_2 -> X) does not depend \
+on the choice of X_1, in the form that two bivariant classes with the characterizing property of \
+Stacks 0F9H for the covers X = X_1 cup X_2 and X = X_1' cup X_2 and for the same class on X_2 \
+are equal. CARRIED, because the Chern classes of a perfect object are not constructed in this \
+repository (only the uniqueness half of Stacks 0GUD is formalized): the class on X_2 that the \
+localized class caps as is a parameter kappa in A^p(X_2), covering the P_p(E_2) and c_p(E_2) \
+halves of the source at once, and the two localized classes are parameters satisfying the \
+characterizing property of Stacks 0F9H rather than its output. NOT NEEDED, since that property \
+is all the source's proof uses: that E_2 is perfect, that its Chern classes are defined, and \
+that its restriction to X_1 cap X_2 resp. X_1' cap X_2 is zero resp. finite locally free of rank \
+< p in degree 0."]
 theorem eq_of_isClosedCoverLocalizedClass
     (hcover : Set.range i₁.base ∪ Set.range i₂.base = Set.univ)
     (hcover' : Set.range i₁'.base ∪ Set.range i₂.base = Set.univ)

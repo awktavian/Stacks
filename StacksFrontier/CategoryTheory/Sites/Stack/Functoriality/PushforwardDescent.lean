@@ -40,11 +40,7 @@ first half of the file is.
   `𝒮` underlying an object of `u^p𝒮` with the object underlying a chosen pullback;
 * `CategoryTheory.StrictPullback.core` and `CategoryTheory.StrictPullback.glue`, the transported
   gluing isomorphisms;
-* `CategoryTheory.StrictPullback.pushforwardDatum`, the transported descent datum;
-* `CategoryTheory.StrictPullback.PreservesBaseChanges`,
-  `CategoryTheory.StrictPullback.glueOfPreservesBaseChanges` and
-  `CategoryTheory.StrictPullback.pushforwardDatumThrough`, the same along a covering with fibre
-  products, for a base with no other fibre products.
+* `CategoryTheory.StrictPullback.pushforwardDatum`, the transported descent datum.
 
 ## Main results
 
@@ -52,10 +48,7 @@ first half of the file is.
   `CategoryTheory.StrictPullback.glue_pullback`, the two conditions on the transported gluing
   isomorphisms;
 * `CategoryTheory.StrictPullback.hasEffectiveDescent_structureFunctor`, condition (3) of
-  Stacks 026F for the pushforward, over a base with all fibre products preserved by `u`;
-* `CategoryTheory.StrictPullback.isEffective_of_preservesBaseChanges`, effectivity of a descent
-  datum relative to a sieve containing a covering whose fibre products with arbitrary morphisms
-  exist and are preserved by `u`, which is what Stacks 00VH and 00WU provide.
+  Stacks 026F for the pushforward.
 -/
 
 @[expose] public section

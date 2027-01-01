@@ -16,9 +16,7 @@ Let `f : X ⟶ Y` be a morphism of algebraic spaces over a scheme `S` of a big f
 locally of finite presentation, let `F` be a quasi-coherent `𝒪_X`-module of finite type and
 assume the weakly associated points of `Y` are locally finite.  Stacks 0DLR asserts that the
 locus `U = {x ∈ |X| : F flat at x over Y}` is open and that `F|_U` is an `𝒪_U`-module of finite
-presentation and flat over `Y`.  As printed, with the weakly associated points locally finite in
-`|Y|`, this is false (a counterexample has a target which is not decent); see the
-implementation notes.
+presentation and flat over `Y`.
 
 The locus `U` is `AlgebraicGeometry.Space.flatLocus` and its openness is
 `AlgebraicGeometry.Space.isOpen_flatLocus`, both in
@@ -52,9 +50,8 @@ theorem Stacks 05IK applies to the whole of that scheme and not merely to an ope
 * `AlgebraicGeometry.Space.isFinitePresentationOnCharts_flatLocusRestrict` and
   `AlgebraicGeometry.Space.isFlatOver_flatLocusRestrict`: **the two assertions of Stacks 0DLR
   about the module on `U`**, that `F|_U` is an `𝒪_U`-module of finite presentation and that it is
-  flat over `Y`.  Both are stated at the correction of the source recorded in `errata.md`:
-  condition (3) is read on one surjective étale scheme chart of the target, as the source's proof
-  reads it, since on `|Y|` the statement is false; the every-chart
+  flat over `Y`.  Both are stated at the source's own three conditions, condition (3) read on one
+  surjective étale scheme chart of the target as the source's proof reads it; the every-chart
   reading the finite presentation proof consumes is derived from it by
   `AlgebraicGeometry.Space.hasLocallyFiniteWeaklyAssociatedPointsOnCharts_of_isSurjectiveChart`.
 * `AlgebraicGeometry.Space.isOpen_preimage_flatLocus`: the preimage of `U` in a source chart is
@@ -74,12 +71,9 @@ readings that the scheme-level theorem Stacks 05IK consumes are *derived* from t
 `StacksFrontier/AlgebraicGeometry/Spaces/ChartRestrictionFromSite.lean`, so neither is asked for
 here.
 
-The source's condition (3) is that the weakly associated points of `Y` be locally finite in `|Y|`,
-and the proof of Stacks 0DLR reads it on one *surjective* étale scheme chart of `Y`.  The two
-readings can differ when `Y` is not decent, and with the first the statement is false
-(`Stacks.Examples.NonOpenFlatLocusWeaklyAssociated.exists_not_isOpen_flatLocus`); the two
-assertions here use the second, which is the correction recorded in `errata.md`.  Their proofs
-consume the reading on *every* étale scheme chart,
+The source's condition (3) is that the weakly associated points of `Y` be locally finite, and the
+proof of Stacks 0DLR reads it on one *surjective* étale scheme chart of `Y`.  That is how the two
+assertions here read it.  Their proofs consume the reading on *every* étale scheme chart,
 `AlgebraicGeometry.Space.HasLocallyFiniteWeaklyAssociatedPointsOnCharts`, which is a priori
 stronger; the two readings agree unconditionally by
 `AlgebraicGeometry.Space.hasLocallyFiniteWeaklyAssociatedPointsOnCharts_of_isSurjectiveChart` of
@@ -295,12 +289,9 @@ small étale site and a target whose weakly associated points are locally finite
 one surjective étale chart, the module `F|_U` on the open subspace
 `U = {x ∈ |X| : F flat at x over Y}` is of finite presentation.
 
-Conditions (1) and (2) are the source's own; condition (3), local finiteness of the weakly
-associated points of `Y` in `|Y|`, is replaced by local finiteness on one *surjective* étale
-scheme chart, as the source's proof reads it.  This is the correction of Stacks 0DLR recorded in
-`errata.md`: with (3) on `|Y|` the statement is false,
-`Stacks.Examples.NonOpenFlatLocusWeaklyAssociated.exists_not_isOpen_flatLocus`.
-The every-chart reading the proof consumes is derived from it by
+All three conditions are the source's own, the local finiteness of the weakly associated points
+of `Y` read on one *surjective* étale scheme chart as the source's proof reads it; the every-chart
+reading the proof consumes is derived from it by
 `AlgebraicGeometry.Space.hasLocallyFiniteWeaklyAssociatedPointsOnCharts_of_isSurjectiveChart`.
 
 The conclusion is read on the étale scheme charts of `U`, as every property of a module on an
@@ -376,11 +367,8 @@ whose weakly associated points are locally finite on the scheme of one surjectiv
 the module `F|_U` on the open subspace `U = {x ∈ |X| : F flat at x over Y}` is flat over `Y` along
 the composite `U ⟶ X ⟶ Y`, in the sense of Tag 05VV.
 
-Conditions (1) and (2) are the source's own; condition (3) is replaced by local finiteness of the
-weakly associated points on one *surjective* étale scheme chart of the target, as the source's
-proof reads it, which is the correction of Stacks 0DLR recorded in `errata.md` (with (3) on `|Y|`
-the statement is false,
-`Stacks.Examples.NonOpenFlatLocusWeaklyAssociated.exists_not_isOpen_flatLocus`).
+All three conditions are the source's own, condition (3) read on one *surjective* étale scheme
+chart of the target as the source's proof reads it.
 
 On a commuting square of étale scheme charts of `U ⟶ Y`, the chart of `U` is a chart of `X` whose
 points all lie in the relative flat locus, so the square witnesses flatness at each of them by

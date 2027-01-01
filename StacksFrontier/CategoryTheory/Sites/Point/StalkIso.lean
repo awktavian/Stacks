@@ -2,16 +2,14 @@ module
 
 public import Mathlib.CategoryTheory.Sites.Point.Basic
 
-/-! # The stalk functor of a functor with cofiltered neighbourhoods is left exact
+/-! # The stalk functor at a point is left exact
 
 ## Main results
 
-* `preservesFiniteLimits_sheafToPresheaf_comp_stalk`: for a site `(C, J)` and any functor
-  `u : C ⥤ Type u` whose category of neighbourhoods `u.Elements` is cofiltered, the stalk functor
-  `Sh(C) ⥤ Set`, `𝓕 ↦ colim_{(U, x) ∈ u.Elementsᵒᵖ} 𝓕(U)`, preserves finite limits (Stacks 0F4E).
-  No covering condition on `u` is assumed: `u` need not be a point of the site.
-* `preservesFiniteLimits_sheafFiber`: the special case of a point `Φ : J.Point`, whose stalk
-  functor is `Φ.sheafFiber`.
+* `preservesFiniteLimits_sheafFiber`: for a point `Φ` of a site the stalk functor `Sh(C) ⥤ Set`
+  preserves finite
+  limits (Stacks 0F4E). The cofilteredness of the category of neighbourhoods, which is the
+  hypothesis of the Stacks lemma, is part of the data of `GrothendieckTopology.Point`.
 
 Tags covered: 0F4E.
 -/

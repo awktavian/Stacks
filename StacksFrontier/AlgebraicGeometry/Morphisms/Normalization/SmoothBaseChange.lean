@@ -38,10 +38,8 @@ cartesian: `X^ν` is the base change `X ×_Y Y^ν`.
   flat morphism along which the base change of the normalization morphism of the target is
   normal is cartesian.
 * `AlgebraicGeometry.isPullback_normalizationSchemeMap_of_smooth`: the normalization square of a
-  smooth morphism is cartesian.
-* `AlgebraicGeometry.existsUnique_normalizationScheme_iso_pullback_of_smooth`: Tag 07TD in full —
-  finiteness of irreducible components ascends along a smooth `φ`, and there is a unique
-  isomorphism `X^ν ≅ X ×_Y Y^ν` over `X`.
+  smooth morphism is cartesian. Together with
+  `AlgebraicGeometry.finite_irreducibleComponents_of_smooth` this is Tag 07TD.
 
 ## Implementation notes
 
@@ -248,10 +246,8 @@ finitely many irreducible components. Then the square formed by the normalizatio
 `X` and `Y`, the morphism of normalizations induced by `φ` and `φ` itself is cartesian.
 
 The finiteness hypothesis on `X` is the one ascending along `φ` from `hY`, which is the other
-assertion of the tag, `AlgebraicGeometry.finite_irreducibleComponents_of_smooth`. The whole tag,
-with the uniqueness of the isomorphism over `X`, is
-`AlgebraicGeometry.existsUnique_normalizationScheme_iso_pullback_of_smooth`. -/
-@[sga "3 X 8.9" "more general"]
+assertion of the tag, `AlgebraicGeometry.finite_irreducibleComponents_of_smooth`. -/
+@[stacks 07TD "the isomorphism `X^ν = X ×_Y Y^ν`", sga "3 X 8.9" "more general"]
 theorem isPullback_normalizationSchemeMap_of_smooth {X Y : Scheme.{u}} (φ : X ⟶ Y) [Smooth φ]
     (hY : ∀ U : Y.Opens, IsCompact (U : Set Y) → (irreducibleComponents U).Finite) :
     IsPullback

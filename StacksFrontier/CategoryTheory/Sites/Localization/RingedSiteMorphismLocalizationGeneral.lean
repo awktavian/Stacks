@@ -2,6 +2,7 @@ module
 
 public import StacksFrontier.CategoryTheory.Sites.Localization.RingedSiteMorphismLocalization
 public import StacksFrontier.CategoryTheory.Sites.Modules.LocallyRingedSites.MorphismsGeneral
+import StacksCore.Tactic.StacksAttribute
 
 /-!
 # Stacks 04J0 at independent site universes
@@ -91,9 +92,11 @@ independent universes, so nothing has to be redone for it here.
 Clause (a) of Stacks 03CF, that `Over.post u` again defines a morphism of sites, is the
 hypothesis `hu`.  It is available in this repository only for two sites small in one universe
 (`CategoryTheory.Functor.isMorphismOfSites_overPost_of_isMorphismOfSites`), which is the one case
-in which `AlgebraicGeometry.RingedSite.Hom` already applies; see the module docstring.  Stacks
-04J0 itself is registered on `AlgebraicGeometry.RingedSite.Hom.localized`, which needs no such
-hypothesis. -/
+in which `AlgebraicGeometry.RingedSite.Hom` already applies; see the module docstring. -/
+@[stacks 04J0 "(1): the localized morphism of ringed sites at independent object and morphism
+  universes, with its canonical structure map `(f')♯ = j_V^{-1}(f♯)`. Clause (a) of 03CF is a
+  hypothesis here; the single-universe case is
+  `AlgebraicGeometry.RingedSite.Hom.localized`."]
 noncomputable def localized
     (hu : IsMorphismOfSites.{w} (Over.post (X := V) f.u) (Y.J.over V) (X.J.over (f.u.obj V))) :
     HomGeneral (X.over (f.u.obj V)) (Y.over V) where

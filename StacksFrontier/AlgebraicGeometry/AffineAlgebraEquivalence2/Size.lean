@@ -53,7 +53,7 @@ immersion is an isomorphism onto its range.
 
 ## References
 
-* [Stacks Project, Section 000H](https://stacks.math.columbia.edu/tag/000H)
+* [Stacks Project, Tag 000I](https://stacks.math.columbia.edu/tag/000I)
 * [Stacks Project, Tag 000P](https://stacks.math.columbia.edu/tag/000P)
 * [Stacks Project, Tag 000Q](https://stacks.math.columbia.edu/tag/000Q)
 * [Stacks Project, Tag 000R](https://stacks.math.columbia.edu/tag/000R)

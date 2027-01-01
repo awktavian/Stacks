@@ -22,8 +22,9 @@ not descend along faithfully flat ring maps, that is, it is not an fpqc-local pr
 
 * `Stacks.Examples.exists_faithfullyFlat_free_baseChange_directSum`: a countable direct sum of
   rank one locally free modules is projective and becomes free over a faithfully flat algebra.
-* `Stacks.Examples.exists_faithfullyFlat_free_baseChange_not_isLocallyFree`: the same base
-  change applied to a direct sum which is moreover not locally free.
+* `Stacks.Examples.exists_faithfullyFlat_free_baseChange_not_isLocallyFree`: if such a direct
+  sum is moreover not locally free, local freeness fails to descend along the faithfully flat
+  map constructed above.
 
 ## Implementation notes
 
@@ -345,11 +346,14 @@ theorem exists_faithfullyFlat_free_baseChange_directSum {R : Type u} [CommRing R
   have := hinv n
   infer_instance
 
-/-- A countable direct sum of rank one locally free modules which is not locally free becomes
-free after a faithfully flat base change; this is
-`Stacks.Examples.exists_faithfullyFlat_free_baseChange_directSum` with the assumption that the
-sum is not locally free carried into the conclusion. Such a sum exists by Stacks 05WL; see
-`Stacks.Examples.CircleTorus.exists_ring_faithfullyFlat_free_baseChange_not_isLocallyFree`. -/
+/-- **Stacks 05VF.** Being locally free does not descend along faithfully flat ring maps: a
+countable direct sum of rank one locally free modules which is not locally free still becomes
+free after a faithfully flat base change. -/
+@[stacks 05VF "being locally free does not descend along a faithfully flat ring map: a countable \
+direct sum of rank one locally free modules which is not locally free still becomes free after \
+the faithfully flat base change built here. That such a direct sum exists is Stacks 05WL, which \
+the source cites and which is not formalized, so failure of local freeness is a hypothesis here \
+and not a conclusion"]
 theorem exists_faithfullyFlat_free_baseChange_not_isLocallyFree {R : Type u} [CommRing R]
     (L : ℕ → Type u) [∀ n, AddCommGroup (L n)] [∀ n, Module R (L n)]
     (hL : ∀ n, Module.IsFiniteLocallyFreeOfRank R (L n) 1)

@@ -13,9 +13,8 @@ homomorphism of graded rings, so by Stacks 07ZI it is defined on all of `Proj B`
 closed immersion `Proj B ⟶ Proj A`; here that morphism is even an isomorphism. Nevertheless the
 comparison map `θ₁ : r_ψ^*𝒪_{Proj A}(1) ⟶ 𝒪_{Proj B}(1)` of Tag 01MY is not an isomorphism: the
 global section `x` of `𝒪_{Proj A}(1)` is nonzero at every point, because the annihilator of `x`
-is `(x)`, while `θ₁` sends it to the section `ψ x = 0`. So the comparison maps of Stacks 01N0 (3),
-Stacks 07ZI (3) and Stacks 085H (3) are not isomorphisms in general, even when `𝒜 ⟶ ℬ` is
-surjective.
+is `(x)`, while `θ₁` sends it to the section `ψ x = 0`. So the comparison maps of Stacks 07ZI (3)
+and Stacks 085H (3) are not isomorphisms in general, even when `𝒜 ⟶ ℬ` is surjective.
 
 ## Main results
 
@@ -29,13 +28,9 @@ surjective.
   homogeneous element of degree `k` that is nonzero at some point of `Proj 𝒜`.
 * `Stacks.AlgebraicGeometry.ProjTwistCompare.NotIsoExample.not_isIso_twistMap`: `θ₁` is not an
   isomorphism.
-* `Stacks.AlgebraicGeometry.ProjTwistCompare.NotIsoExample`
-  `.surjective_and_not_isIso_projMapData_twistMap`: the second half of Stacks 01N0 (3): `ψ` is
-  surjective in every degree, and `θ₁` of Tag 01MY's bundle is not an isomorphism.
 
 ## References
 
-* [Stacks Project, Tag 01N0](https://stacks.math.columbia.edu/tag/01N0)
 * [Stacks Project, Tag 07ZI](https://stacks.math.columbia.edu/tag/07ZI)
 * [Stacks Project, Tag 085H](https://stacks.math.columbia.edu/tag/085H)
 * [Stacks Project, Tag 01MY](https://stacks.math.columbia.edu/tag/01MY)

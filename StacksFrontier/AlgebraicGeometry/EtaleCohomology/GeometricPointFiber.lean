@@ -67,7 +67,7 @@ variable (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (s : Geomet
 public theorem SmallEtale.toScheme_map_comp {U V : SmallEtale B S hS} (f : U ⟶ V) :
     (SmallEtale.toScheme B S hS).map f ≫ B.inclusion.map V.obj.hom =
       B.inclusion.map U.obj.hom := by
-  change B.inclusion.map ((SmallEtale.inclusion B S hS).map f).left ≫
+  show B.inclusion.map ((SmallEtale.inclusion B S hS).map f).left ≫
     B.inclusion.map V.obj.hom = B.inclusion.map U.obj.hom
   simpa only [SmallEtale.inclusion, ObjectProperty.ι_obj, ← Functor.map_comp] using
     congrArg B.inclusion.map (Over.w ((SmallEtale.inclusion B S hS).map f))
@@ -97,14 +97,14 @@ private def neighborhoodInclusion : (geometricPointFiber B S hS s).Elements ⥤
     (Over.OverMorphism.ext (congrArg Subtype.val f.map_val))
 
 private instance : (neighborhoodInclusion B S hS s).Faithful where
-  map_injective h := Functor.Elements.hom_ext <| ObjectProperty.hom_ext _ <|
+  map_injective h := Functor.Elements.Hom.ext <| ObjectProperty.hom_ext _ <|
     Over.OverMorphism.ext <| ObjectProperty.hom_ext _ <| congrArg (fun k => k.hom.left) h
 
 private instance : (neighborhoodInclusion B S hS s).Full where
   map_surjective f :=
-    ⟨Functor.Elements.homMk (ObjectProperty.homMk (Over.homMk (ObjectProperty.homMk f.hom.left)
-      (ObjectProperty.hom_ext _ f.hom.w))) (Subtype.ext (congrArg (fun k => k.left) f.map_val)),
-      Functor.Elements.hom_ext (MorphismProperty.Over.Hom.ext rfl)⟩
+    ⟨⟨ObjectProperty.homMk (Over.homMk (ObjectProperty.homMk f.hom.left)
+      (ObjectProperty.hom_ext _ f.hom.w)), Subtype.ext (congrArg (fun k => k.left) f.map_val)⟩,
+      Functor.Elements.Hom.ext (MorphismProperty.Over.Hom.ext rfl)⟩
 
 /-- Every neighborhood has an affine refinement inside the chosen size cutoff. -/
 private theorem exists_neighborhood_refinement
@@ -127,9 +127,8 @@ private theorem exists_neighborhood_refinement
   have hyS : y ≫ (j ≫ U.obj.hom) = s.hom := by
     rw [← Category.assoc, hy]
     exact Over.w U.val
-  refine ⟨.mk (obj := V) ⟨y, hyS⟩, inferInstanceAs (IsAffine (Spec R)),
-    ⟨Functor.Elements.homMk (MorphismProperty.Over.homMk j rfl (by trivial))
-      (Over.OverMorphism.ext hy)⟩⟩
+  refine ⟨(geometricPointFiber B S hS s).elementsMk V ⟨y, hyS⟩, inferInstanceAs (IsAffine (Spec R)),
+    ⟨⟨MorphismProperty.Over.homMk j rfl (by trivial), Over.OverMorphism.ext hy⟩⟩⟩
 
 /-- Every étale neighborhood of a geometric point inside the chosen site is refined by an
 affine one. -/
@@ -176,8 +175,8 @@ public instance hasColimitsOfShape_geometricPointFiber {A : Type v} [Category.{w
 its étale neighborhoods. -/
 @[stacks 040R]
 public def etaleStalk {A : Type v} [Category.{w} A] (F : (SmallEtale B S hS)ᵒᵖ ⥤ A)
-    [HasColimit ((Functor.Elements.π (geometricPointFiber B S hS s)).op ⋙ F)] : A :=
-  colimit ((Functor.Elements.π (geometricPointFiber B S hS s)).op ⋙ F)
+    [HasColimit ((CategoryOfElements.π (geometricPointFiber B S hS s)).op ⋙ F)] : A :=
+  colimit ((CategoryOfElements.π (geometricPointFiber B S hS s)).op ⋙ F)
 
 end AlgebraicGeometry
 

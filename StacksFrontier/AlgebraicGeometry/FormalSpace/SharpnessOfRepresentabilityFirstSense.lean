@@ -29,11 +29,9 @@ trivially, the `t`-adic one by the powers of `(t)` — and that condition follow
 
 * `TopologicalRing.isCountablyGenerated_nhds_zero_tAdicPowerSeries`: the powers of `(t)` are a
   countable fundamental system of neighbourhoods of `0` in `k⟦t⟧`.
-* `FormalSpace.not_isRepresentableByAlgebraicSpaces_formalSpectrumMap_constants'`: the formal
-  spectrum of the homomorphism of the example is not representable by algebraic spaces. It is
-  the non-representability by algebraic spaces in
-  `AlgebraicGeometry.FormalSpace.exists_formalSpectrumMap_constants_not_representable`,
-  **Stacks 0AN7 (1)**.
+* `FormalSpace.not_isRepresentableByAlgebraicSpaces_formalSpectrumMap_constants'`: **Stacks 0AN7**,
+  first sense: the formal spectrum of the homomorphism of the example is not representable by
+  algebraic spaces.
 
 ## References
 
@@ -76,6 +74,12 @@ system of neighbourhoods of `0` — the discrete one trivially, the `t`-adic one
 implication (1) ⟹ (3) asks for. This is
 `AlgebraicGeometry.FormalSpace.not_isRepresentableByAlgebraicSpaces_formalSpectrumMap_constants`
 with its hypothesis `h0AN5` discharged at the two quotient systems of the example. -/
+@[stacks 0AN7 "first sense, the non-representability itself. The example is the one of the
+  source: `k` a field with the discrete topology, `k⟦t⟧` with the `t`-adic topology, and the
+  inclusion of constants, whose non-tautness is
+  `TopologicalRing.not_isTaut_constantsToTAdicPowerSeries`. The second sense of the remark, that
+  the source of a representable morphism onto a McQuillan formal spectrum need not be
+  McQuillan, is not proved here"]
 theorem not_isRepresentableByAlgebraicSpaces_formalSpectrumMap_constants'
     (k : Type u) [Field k] [TopologicalSpace k] [DiscreteTopology k]
     (D : QuotientSystem B S hS k)

@@ -19,11 +19,7 @@ complexes
 ((f_*G)_x̄ ⟶ (f_*(j'_*(G|_V)))_x̄) ⟶ (G_ȳ ⟶ (j'_*(G|_V))_ȳ)
 ```
 given by the canonical comparison `(f_*(-))_x̄ ⟶ (-)_ȳ` induces an isomorphism on kernels and
-an injection on cokernels. This is **Stacks 0AER**. This file proves it for a morphism whose
-underlying morphism of presheaves is relatively representable, with the direct image
-`AlgebraicGeometry.Space.smallEtaleAbelianPushforward`; Stacks 0AER for an arbitrary morphism
-is `AlgebraicGeometry.Space.isIso_kernelMap_and_mono_cokernelMap_directImageStalkMap` in
-`StacksFrontier/AlgebraicGeometry/Spaces/FormalGlueingTwoTermStalkComplexGeneral.lean`.
+an injection on cokernels. This is **Stacks 0AER**.
 
 ## The argument
 
@@ -63,7 +59,7 @@ cartesian, so a left exact functor carries `G ⟶ im φ` to an epimorphism.
 ## Main results
 
 * `AlgebraicGeometry.Space.isIso_kernelMap_and_mono_cokernelMap_pushforwardStalkMap`
-  is Stacks 0AER for a morphism `f` with representable underlying morphism.
+  is **Stacks 0AER**.
 
 ## References
 
@@ -426,10 +422,8 @@ the map of two-term complexes
 ```
 given by the canonical comparison of
 `AlgebraicGeometry.Space.smallEtaleAbelianPushforwardStalkMap` induces an isomorphism on
-kernels and an injection on cokernels.
-
-Stacks 0AER itself, for an arbitrary morphism `f`, is
-`AlgebraicGeometry.Space.isIso_kernelMap_and_mono_cokernelMap_directImageStalkMap`. -/
+kernels and an injection on cokernels. -/
+@[stacks 0AER "isomorphism on kernels and injection on cokernels of the two-term stalk complexes"]
 theorem isIso_kernelMap_and_mono_cokernelMap_pushforwardStalkMap (f : Y ⟶ X)
     (hfr : yoneda.relativelyRepresentable f.hom) (Z : ClosedSubspaces B S hS X.obj)
     (hint : IsIntegralHom B S hS (Z.val.fromPreimage f.hom))

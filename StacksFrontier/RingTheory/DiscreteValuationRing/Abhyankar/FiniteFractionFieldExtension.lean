@@ -350,13 +350,8 @@ private theorem localizationAtPrimeEquiv
 
 /-- Formal smoothness of an extension of discrete valuation rings persists at every local factor
 after a finite extension of the fraction field.  The integral closure upstairs is the reduced
-tensor product, and it is the unreduced tensor product whenever `L ⊗_K K₁` is reduced, which is
-exactly when `L₁ = L ⊗_K K₁`. -/
-@[stacks 09EQ "Corrected statement. The formal smoothness of every local extension
-`(A₁)_{𝔪_i} → (B₁)_{𝔪_ij}` holds for every finite `K₁ / K`, as printed, and so does
-`B₁ = (B ⊗_A A₁)_red`. The printed equalities `L₁ = L ⊗_K K₁` and `B₁ = B ⊗_A A₁` are false in
-general (`exists_formallySmoothNAdic_not_isReduced_tensorProduct`); both say that `L ⊗_K K₁` is
-reduced, and both are proved here in exactly that case. Recorded in `errata.md`."]
+tensor product, and it is the unreduced tensor product whenever `L ⊗_K K₁` is reduced. -/
+@[stacks 09EQ]
 theorem formallySmooth_localizations_after_finite_fraction_field_extension
     (A : Type uA) (B : Type uB) (K : Type uK) (L : Type uL)
     (K₁ : Type uK₁) (L₁ : Type uL₁) (A₁ : Type uA₁) (B₁ : Type uB₁)

@@ -414,7 +414,8 @@ the intermediate base as the open part. -/
 theorem closedPointsPeel_tail {n : ℕ} (s : Fin (n + 1) → S) (hinj : Function.Injective s)
     (hs : ∀ i, IsClosed ({s i} : Set S)) (U : S.Opens) (hU : (U : Set S) = (Set.range s)ᶜ) :
     (closedPointsPeel B S hS s hinj hs U hU).tail =
-      closedPointsGlueingData B S hS (s ∘ Fin.castSucc) (fun _ => hs _) (midOpens S s hs) rfl := by
+      closedPointsGlueingData B S hS (s ∘ Fin.castSucc) (fun i => hs i.castSucc)
+        (midOpens S s hs) rfl := by
   simp only [ClosedPointsGlueingData.Peel.tail, closedPointsPeel, closedPointsGlueingData]
   congr 1
   funext i

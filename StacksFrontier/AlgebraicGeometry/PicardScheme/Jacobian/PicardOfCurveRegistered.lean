@@ -34,9 +34,7 @@ namespace Stacks.RigidifiedPicard
 of genus `g` over `k`. Choosing a rational point `σ`, the Picard functor is represented by a group
 scheme `P` (`Pic_{X/k} ≅ Pic_{X/k,σ}`, [Stacks, Tag 0B9Z]), and:
 1. `P` is the disjoint union of the open and closed `P^d`, `g`-dimensional smooth proper varieties;
-2. the `k`-points of `P^d` are the invertible `𝒪_X`-modules of degree `d`: the natural map
-   `pointClassOf`, sending a rational point to the class it classifies, is a bijection from the
-   rational points landing in `P^d` onto the classes of degree `d`;
+2. the `k`-points of `P^d` are the invertible `𝒪_X`-modules of degree `d`;
 3. `P^0` is an open and closed subgroup scheme;
 4. for `d ≥ 0` there is the canonical Abel morphism `γ_d : Hilb^d_{X/k} ⟶ P^d`, classifying the
    rigidified class of `𝒪(D_univ)`;

@@ -68,6 +68,7 @@ private lemma separatingSubmonoid_X_sub_X {R : Type u} [CommRing R] [Nontrivial 
       (MvPolynomial.X i - MvPolynomial.X j : MvPolynomial I R) ≠ 0 := by
   classical
   intro p hzero
+  have hcoeff := congrArg (fun q => q.coeff (Finsupp.single i 1)) hzero
   have hsingle : Finsupp.single j (1 : ℕ) ≠ Finsupp.single i 1 := by
     intro h; exact hij ((Finsupp.single_left_inj (by decide : (1 : ℕ) ≠ 0)).mp h).symm
   have hmapcoeff : (MvPolynomial.map (Ideal.Quotient.mk p.asIdeal)
@@ -75,8 +76,8 @@ private lemma separatingSubmonoid_X_sub_X {R : Type u} [CommRing R] [Nontrivial 
         (Finsupp.single i 1) = 1 := by
     rw [MvPolynomial.coeff_map, AddMonoidAlgebra.coeff_sub_apply, map_sub]
     simp [MvPolynomial.coeff_X, hsingle]
-  rw [hzero, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply] at hmapcoeff
-  exact zero_ne_one hmapcoeff
+  simp only [hmapcoeff, MvPolynomial.coeff_zero] at hcoeff
+  exact one_ne_zero hcoeff
 
 private abbrev separatorRing (R : Type u) [CommRing R] (I : Type u) :=
   Localization (separatingSubmonoid (R := R) I)
@@ -111,12 +112,12 @@ private lemma separatorMap_faithfullyFlat (R : Type u) [CommRing R] [Nontrivial 
     obtain ⟨q', hq'⟩ : q ∈ Set.range (PrimeSpectrum.comap (algebraMap P T)) := by
       rw [PrimeSpectrum.localization_comap_range T S]; exact hdisjoint
     refine ⟨q', ?_⟩
-    change PrimeSpectrum.comap ((algebraMap P T).comp (MvPolynomial.C)) q' = p
+    show PrimeSpectrum.comap ((algebraMap P T).comp (MvPolynomial.C)) q' = p
     rw [PrimeSpectrum.comap_comp_apply, hq']
     apply PrimeSpectrum.ext
     ext r
     simp only [q, PrimeSpectrum.comap, Ideal.mem_comap]
-    change MvPolynomial.map (Ideal.Quotient.mk p.asIdeal) (MvPolynomial.C r) = 0 ↔ _
+    show MvPolynomial.map (Ideal.Quotient.mk p.asIdeal) (MvPolynomial.C r) = 0 ↔ _
     rw [MvPolynomial.map_C, MvPolynomial.C_eq_zero, Ideal.Quotient.eq_zero_iff_mem]
   exact RingHom.FaithfullyFlat.iff_flat_and_comap_surjective.mpr ⟨hflat, hsurj⟩
 

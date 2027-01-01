@@ -68,10 +68,9 @@ morphism of ringed topoi, and clause (1) needs nothing in its place.
   the 1-morphism `f : 𝒳 ⥤ 𝒴` and along the induced morphism of algebraic spaces `F ⟶ G`.
 * `AlgebraicGeometry.Space.restrictedAbelianDerivedDirectImageIso`: **Stacks 075N, clause (1)**,
   the display above as an isomorphism of functors `D(𝒳_étale) ⥤ D(G_étale)`.
-
-The tag itself sits on `AlgebraicGeometry.Space.restrictedTotalDerivedDirectImageIsoClauses` of
-`StacksFrontier/AlgebraicGeometry/Stacks/Sheaves/RestrictionTotalDerivedDirectImage.lean`, which
-constructs the four derived direct images and states both clauses for them.
+* `AlgebraicGeometry.Space.restrictedDerivedDirectImageIsoClauses`: **Stacks 075N**, both
+  clauses — clause (1) above paired with clause (2) for sheaves of modules. This is where the
+  tag sits, a tag belonging on a declaration that states the whole of it.
 
 ## Main results
 
@@ -855,6 +854,171 @@ def restrictedAbelianDerivedDirectImageIso :
       (preservesKInjective_abelianPushforward _ _))
 
 end Clause
+
+/-! #### Stacks 075N: both clauses -/
+
+section WholeTag
+
+universe mX mY mF mG
+
+variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
+  (F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
+  {𝒳 : Type v} [Category.{w} 𝒳] {𝒴 : Type v'} [Category.{w'} 𝒴]
+  (p : 𝒳 ⥤ BigFppfOver B S hS) (q : 𝒴 ⥤ BigFppfOver B S hS)
+  (hp : p.IsFiberedInGroupoids) (hq : q.IsFiberedInGroupoids)
+  (hF : IsAlgebraicSpace B S hS F) (hG : IsAlgebraicSpace B S hS G)
+  (eF : StacksRepresentableCFG.EquivalenceOver p
+    (presheafOfCategories (F ⋙ typeToCat)).p)
+  (eG : StacksRepresentableCFG.EquivalenceOver q
+    (presheafOfCategories (G ⋙ typeToCat)).p)
+  (fStack : 𝒳 ⥤ 𝒴) (hfStack : p.IsFibredOneMorphism q fStack)
+  [∀ P : 𝒳ᵒᵖ ⥤ Type u, fStack.op.HasPointwiseRightKanExtension P]
+  [(FibredSite.associatedRingedTopos B S hS p hp .etale).J.HasSheafCompose
+    (forget AddCommGrpCat.{u})]
+  [(FibredSite.associatedRingedTopos B S hS q hq .etale).J.HasSheafCompose
+    (forget AddCommGrpCat.{u})]
+  [(smallEtaleRingedTopos B S hS ⟨F, hF⟩).J.HasSheafCompose (forget AddCommGrpCat.{u})]
+  [(smallEtaleRingedTopos B S hS ⟨G, hG⟩).J.HasSheafCompose (forget AddCommGrpCat.{u})]
+  [HasSheafify (FibredSite.associatedRingedTopos B S hS p hp .etale).J AddCommGrpCat.{u}]
+  [HasSheafify (FibredSite.associatedRingedTopos B S hS q hq .etale).J AddCommGrpCat.{u}]
+  [HasSheafify (smallEtaleRingedTopos B S hS ⟨F, hF⟩).J AddCommGrpCat.{u}]
+  [HasSheafify (smallEtaleRingedTopos B S hS ⟨G, hG⟩).J AddCommGrpCat.{u}]
+  [(FibredSite.associatedRingedTopos B S hS p hp .etale).J.WEqualsLocallyBijective
+    AddCommGrpCat.{u}]
+  [(FibredSite.associatedRingedTopos B S hS q hq .etale).J.WEqualsLocallyBijective
+    AddCommGrpCat.{u}]
+  [(smallEtaleRingedTopos B S hS ⟨F, hF⟩).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+  [(smallEtaleRingedTopos B S hS ⟨G, hG⟩).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+  [HasDerivedCategory.{dX}
+    (Sheaf (FibredSite.associatedRingedTopos B S hS p hp .etale).J AddCommGrpCat.{u})]
+  [HasDerivedCategory.{dY}
+    (Sheaf (FibredSite.associatedRingedTopos B S hS q hq .etale).J AddCommGrpCat.{u})]
+  [HasDerivedCategory.{dF}
+    (Sheaf (smallEtaleRingedTopos B S hS ⟨F, hF⟩).J AddCommGrpCat.{u})]
+  [HasDerivedCategory.{dG}
+    (Sheaf (smallEtaleRingedTopos B S hS ⟨G, hG⟩).J AddCommGrpCat.{u})]
+  [IsGrothendieckAbelian.{u}
+    (Sheaf (FibredSite.associatedRingedTopos B S hS p hp .etale).J AddCommGrpCat.{u})]
+  [IsGrothendieckAbelian.{u}
+    (Sheaf (FibredSite.associatedRingedTopos B S hS q hq .etale).J AddCommGrpCat.{u})]
+  [IsGrothendieckAbelian.{u}
+    (Sheaf (smallEtaleRingedTopos B S hS ⟨F, hF⟩).J AddCommGrpCat.{u})]
+  [HasDerivedCategory.{mX} (FibredSite.associatedRingedTopos B S hS p hp .etale).Modules]
+  [HasDerivedCategory.{mY} (FibredSite.associatedRingedTopos B S hS q hq .etale).Modules]
+  [HasDerivedCategory.{mF} (smallEtaleRingedTopos B S hS ⟨F, hF⟩).Modules]
+  [HasDerivedCategory.{mG} (smallEtaleRingedTopos B S hS ⟨G, hG⟩).Modules]
+  [IsGrothendieckAbelian.{u} (FibredSite.associatedRingedTopos B S hS p hp .etale).Modules]
+  [IsGrothendieckAbelian.{u} (FibredSite.associatedRingedTopos B S hS q hq .etale).Modules]
+  [IsGrothendieckAbelian.{u} (smallEtaleRingedTopos B S hS ⟨F, hF⟩).Modules]
+  (Rab : DerivedCategory
+      (Sheaf (FibredSite.associatedRingedTopos B S hS p hp .etale).J AddCommGrpCat.{u}) ⥤
+    DerivedCategory
+      (Sheaf (FibredSite.associatedRingedTopos B S hS q hq .etale).J AddCommGrpCat.{u}))
+  (RabSpace : DerivedCategory
+      (Sheaf (smallEtaleRingedTopos B S hS ⟨F, hF⟩).J AddCommGrpCat.{u}) ⥤
+    DerivedCategory (Sheaf (smallEtaleRingedTopos B S hS ⟨G, hG⟩).J AddCommGrpCat.{u}))
+  (αab : mapToDerivedCategory
+      (abelianDirectImageFibred B S hS p q hp hq fStack hfStack) ⟶
+    DerivedCategory.Qh ⋙ Rab)
+  (αabSpace : mapToDerivedCategory
+      (abelianDirectImageSpace B S hS F G p q hF hG eF eG fStack hfStack) ⟶
+    DerivedCategory.Qh ⋙ RabSpace)
+  [Rab.IsRightDerivedFunctor αab (HomotopyCategory.quasiIso
+    (Sheaf (FibredSite.associatedRingedTopos B S hS p hp .etale).J AddCommGrpCat.{u})
+    (ComplexShape.up ℤ))]
+  [RabSpace.IsRightDerivedFunctor αabSpace (HomotopyCategory.quasiIso
+    (Sheaf (smallEtaleRingedTopos B S hS ⟨F, hF⟩).J AddCommGrpCat.{u})
+    (ComplexShape.up ℤ))]
+  (Rmod : DerivedCategory (FibredSite.associatedRingedTopos B S hS p hp .etale).Modules ⥤
+    DerivedCategory (FibredSite.associatedRingedTopos B S hS q hq .etale).Modules)
+  (RmodSpace : DerivedCategory (smallEtaleRingedTopos B S hS ⟨F, hF⟩).Modules ⥤
+    DerivedCategory (smallEtaleRingedTopos B S hS ⟨G, hG⟩).Modules)
+  (αmod : RingedToposHom.pushforwardToDerivedCategory
+      (FibredSite.ringedToposMorphism B S hS p q hp hq fStack hfStack .etale) ⟶
+    DerivedCategory.Qh ⋙ Rmod)
+  (αmodSpace : RingedToposHom.pushforwardToDerivedCategory
+      (smallEtaleRingedToposHom B S hS
+        (inducedAlgebraicSpacesHom B S hS F G p q hF hG eF eG fStack hfStack)) ⟶
+    DerivedCategory.Qh ⋙ RmodSpace)
+  [Rmod.IsRightDerivedFunctor αmod (HomotopyCategory.quasiIso
+    (FibredSite.associatedRingedTopos B S hS p hp .etale).Modules (ComplexShape.up ℤ))]
+  [RmodSpace.IsRightDerivedFunctor αmodSpace (HomotopyCategory.quasiIso
+    (smallEtaleRingedTopos B S hS ⟨F, hF⟩).Modules (ComplexShape.up ℤ))]
+
+/-- **Stacks 075N.** Let `S` be a scheme in a big fppf site, let `f : 𝒳 ⥤ 𝒴` be a 1-morphism of
+categories fibred in groupoids over `(Sch/S)_{fppf}` with `𝒳` presented by an algebraic space
+`F` and `𝒴` by an algebraic space `G`, and let `f : F ⟶ G` be the induced morphism of algebraic
+spaces. Then **both** clauses of Stacks 075N hold:
+
+1. for an abelian sheaf `ℱ` on `𝒳_étale`,
+   `(Rf_*ℱ)|_{G_étale} = Rf_{small,*}(ℱ|_{F_étale})` in `D(G_étale)`;
+2. for a complex `ℱ` of `𝒪_𝒳`-modules, the same identity in `D(𝒪_G)`.
+
+The two components are `AlgebraicGeometry.Space.restrictedAbelianDerivedDirectImageIso` and
+`AlgebraicGeometry.Space.restrictedDerivedDirectImageIso`, and each is the *canonical*
+comparison of the two derived composites around the square of Stacks 073N, shown invertible —
+not a chosen isomorphism of abstractly isomorphic functors. In both clauses the two restriction
+functors appear **underived**, as they do in the source, being their own right derived functors
+because they are exact; that is the source's closing step.
+
+The two clauses are collected as a pair rather than as a new structure because each component is
+already a single isomorphism of functors and nothing is shared between their types: the derived
+categories of `D(𝒳_étale)` and of `D(𝒪_𝒳)` are different categories, so the two clauses need
+their own derived direct images `Rab`, `Rmod` and their own units. A pair asserts exactly the
+conjunction of the two displays while keeping each one a term one can use on its own, which a
+`Nonempty`-style conjunction in `Prop` would not: it would assert that the two sides are
+abstractly isomorphic and forget that the comparison map realizing it is the canonical one.
+
+The hypotheses are the source's — `S`, the 1-morphism, the two presentations `eF`, `eG` — along
+with the right derived direct images whose existence each display presupposes. -/
+@[stacks 075N "BOTH clauses. (1) for ABELIAN sheaves, (Rf_*F)|_{G_etale} =
+  Rf_{small,*}(F|_{F_etale}) in D(G_etale), which is
+  `AlgebraicGeometry.Space.restrictedAbelianDerivedDirectImageIso`; (2) for sheaves of MODULES,
+  the same identity in D(O_G), which is
+  `AlgebraicGeometry.Space.restrictedDerivedDirectImageIso`. In both, the two restriction
+  functors appear UNDERIVED as in the source, being their own right derived functors because
+  they are exact, and the isomorphism is the canonical comparison of the two derived composites
+  around the square of Tag 073N. The morphism f : F -> G of algebraic spaces is INDUCED, as the
+  source has it -- it says: denote f : F -> G the induced morphism of algebraic spaces -- and is
+  therefore no parameter of this statement: the derived direct images of the small sites, their
+  units and the square of Tag 073N are all stated at
+  `AlgebraicGeometry.Space.inducedAlgebraicSpacesHom`, which Tag 04SW characterises
+  (`eq_inducedSpacesHom_iff_forall_sectionOfObj`, `morphismSpaceEquiv_eq_inducedSpaceMap`). So
+  the hypotheses here are the source's: S, the 1-morphism, the two presentations, and the
+  complex, together with the right derived direct images whose existence each display
+  presupposes. Every mathematical input is a theorem of this development. Tag 073N, the
+  2-isomorphism of the two legs of the square, is
+  `AlgebraicGeometry.Space.restrictionRingedSquareInducedAlgebraicSpaces`, assembled from
+  invertibility of the comparison map of equation 075M
+  (`AlgebraicGeometry.Space.isIso_restrictedDirectImageComparison`, settled chartwise: the
+  pushforward formula of Tag 06W6 and the chart correspondence of Tag 03G8 give injectivity, and
+  gluing a compatible family over the chart diagrams against Properties of Spaces 03H7 gives
+  surjectivity) together with its structure-sheaf compatibility
+  (`AlgebraicGeometry.Space.restrictedDirectImageComparison_structureSheafCompatible`, whose
+  verticality input is
+  `AlgebraicGeometry.Space.isHomLift_schemeChartPostcompIso_hom_app`). Exactness of the two
+  restriction functors, the source's own stated reason for the closing step, is
+  `AlgebraicGeometry.Space.exactFunctor_pushforwardModules_projectionRingedToposHom` for modules
+  and `AlgebraicGeometry.Space.exactFunctor_abelianRestrictionFunctor` for abelian sheaves. Tag
+  093Y for degreewise f_* is unnecessary, the unit of the exact pi_{G,*} being invertible
+  everywhere. The condition the composition criterion consumes at the leg f_small . pi_F is
+  `AlgebraicGeometry.Space.pushforwardComputesDerived_smallEtaleRingedToposHom` for modules, out
+  of the unconditional Tag 0D6E for a morphism of ringed topoi, and
+  `Stacks.Topos.AbelianPushforward.isKInjective_mapHomologicalComplex_abelianPushforward`,
+  Tag 075L part (2) at abelian coefficients, for abelian sheaves"]
+noncomputable def restrictedDerivedDirectImageIsoClauses :
+    (Rab ⋙ (abelianRestrictionFunctor B S hS G q hq hG eG).mapDerivedCategory ≅
+        (abelianRestrictionFunctor B S hS F p hp hF eF).mapDerivedCategory ⋙ RabSpace) ×
+      (Rmod ⋙ RingedToposHom.derivedPushforwardOfExact
+            (projectionRingedToposHom B S hS G q hq hG eG) ≅
+        RingedToposHom.derivedPushforwardOfExact
+            (projectionRingedToposHom B S hS F p hp hF eF) ⋙ RmodSpace) :=
+  ⟨restrictedAbelianDerivedDirectImageIso B S hS F G p q hp hq hF hG eF eG fStack hfStack
+      Rab RabSpace αab αabSpace,
+    restrictedDerivedDirectImageIso B S hS F G p q hp hq hF hG eF eG fStack hfStack
+      Rmod RmodSpace αmod αmodSpace⟩
+
+end WholeTag
 
 end AlgebraicGeometry.Space
 

@@ -8,24 +8,23 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.FormallySmoothChartCriteri
 public import StacksFrontier.AlgebraicGeometry.Spaces.FormallySmoothSquares
 
 /-!
-# Étale-local formal smoothness and the chart of the source
+# Formal smoothness of a morphism of algebraic spaces is an étale-chart condition
 
 [Stacks Project, Tag 061K] states that for a morphism `f : X ⟶ Y` of algebraic spaces over a
 scheme `S` the following are equivalent: (1) `f` is formally smooth; (2) in *every* commuting
 square of étale scheme charts of `f` the morphism of schemes `ψ` is formally smooth; (3) the
-same for *one* such square with surjective vertical arrows. The tag is proved, unconditionally,
-as `AlgebraicGeometry.Space.formallySmooth_tfae_etaleCharts` of
-`StacksFrontier/AlgebraicGeometry/Spaces/FormallySmooth/ChartGlue/Main061K.lean`, where the
-implication (3) ⟹ (1) is
-`AlgebraicGeometry.Space.formallySmooth_of_surjectiveEtaleChart_of_formallySmoothScheme`.
+same for *one* such square with surjective vertical arrows. This file proves the two
+biconditionals, carrying one named prerequisite that the library does not have.
 
-This file holds the first steps of that implication as the Stacks proof splits it: (I) the sheaf
-of lifts of a given infinitesimal lifting problem has sections étale-locally, and (II) that
-sheaf, a pseudo-torsor under `Hom(a^*Ω_{X/Y}, C_{T/T'})`, is trivial. Step (I) is proved here in
-full. The file also records the reduction of (3) ⟹ (1) to step (II), stated as the hypothesis
-`hGlue` of `AlgebraicGeometry.Space.formallySmooth_of_surjectiveEtaleChart`; the proof in
-`Main061K.lean` does not go through `hGlue`, and instead glues the local lifts by faithfully
-flat descent along an étale cover of the thickening.
+The forward implications are
+`AlgebraicGeometry.Space.holdsOnEveryEtaleChart_formallySmoothScheme` and
+`AlgebraicGeometry.Space.holdsOnSurjectiveEtaleChart_formallySmoothScheme`, which are
+unconditional. What is new here is the converse (3) ⟹ (1), and what it needs is isolated by
+following the Stacks proof, which splits into two steps: (I) the sheaf of lifts of a given
+infinitesimal lifting problem has sections étale-locally, and (II) that sheaf, a pseudo-torsor under
+`Hom(a^*Ω_{X/Y}, C_{T/T'})`, is trivial. Step (I) is proved here in full, unconditionally.
+Step (II) is the vanishing of the first étale cohomology of that `Hom`-sheaf on an affine
+scheme and is carried as the hypothesis `hGlue`.
 
 ## Main definitions
 
@@ -42,7 +41,7 @@ flat descent along an étale cover of the thickening.
   the chart of the source with `f` is formally smooth. This is the first half of step (I).
 * `AlgebraicGeometry.Space.formallySmoothEtaleLocally_of_surjectiveEtaleChart`: condition (3)
   of [Stacks Project, Tag 061K] implies `FormallySmoothEtaleLocally`, that is, step (I) of the
-  Stacks proof of (3) ⟹ (1).
+  Stacks proof of (3) ⟹ (1). This is unconditional.
 * `AlgebraicGeometry.Space.formallySmoothEtaleLocally_of_formallySmooth`: condition (1) implies
   `FormallySmoothEtaleLocally` as well, trivially, so the property sits between (1) and (3).
 * `AlgebraicGeometry.Space.formallySmooth_of_surjectiveEtaleChart`: the reduction of
@@ -63,30 +62,43 @@ Morphisms, Definition 37.6.1" instead, which is [Stacks Project, Tag 02H8], the 
 formally *unramified* morphism of schemes; since the word used in the statement is "formally
 smooth", the citation is a cross-reference slip and Definition 37.11.1 is the intended reading.
 
+One hypothesis is carried, and it is not the conclusion.
+
 `hGlue` is step (II): a morphism of algebraic spaces whose infinitesimal lifting problems are
 solvable étale-locally in the sense of
 `AlgebraicGeometry.Space.FormallySmoothEtaleLocally` is formally smooth. In the Stacks proof
 this is the triviality of a pseudo-torsor, [Stacks Project, Tag 03AJ], applied to the sheaf of
-lifts of [Stacks Project, Tag 061A] under the action of [Stacks Project, Tag 061C], resting on
-the local projectivity of `Ω_{X/Y}` — [Stacks Project, Tag 061I] together with
-[Stacks Project, Tag 060Y] and [Stacks Project, Tag 060S] — and on the vanishing of the first
-étale cohomology of `Hom(a^*Ω_{X/Y}, C_{T/T'})`, [Stacks Project, Tag 061J]. `hGlue` as stated
-quantifies over all étale-locally formally smooth morphisms, which is more than condition (3)
-of Tag 061K supplies, and it is not proved in the library; Tag 061K itself does not need it.
+lifts of [Stacks Project, Tag 061A] under the action of [Stacks Project, Tag 061C], and it
+rests on the local projectivity of `Ω_{X/Y}` — [Stacks Project, Tag 061I] together with
+[Stacks Project, Tag 060Y] and [Stacks Project, Tag 060S] — and on the resulting vanishing of
+the first étale cohomology of `Hom(a^*Ω_{X/Y}, C_{T/T'})`, [Stacks Project, Tag 061J]. Of
+those, the sheaf of relative differentials of an algebraic space and its local projectivity are
+both available now: `AlgebraicGeometry.Space.sheafOfDifferentials` of
+`StacksFrontier/AlgebraicGeometry/Spaces/SheafOfDifferentials.lean:148` is [Stacks Project,
+Tag 04CT], and [Stacks Project, Tag 061I] is
+`AlgebraicGeometry.Space.isLocallyProjective_sheafOfDifferentials` of
+`StacksFrontier/AlgebraicGeometry/Spaces/SheafOfDifferentialsLocallyProjective.lean`. What is still
+missing is the étale cohomology of a quasi-coherent sheaf on an algebraic space, and hence
+[Stacks Project, Tag 061J]; `hGlue` remains carried for that reason.
 
-Producing `FormallySmoothEtaleLocally` from condition (3) goes as follows:
-`AlgebraicGeometry.Space.formallySmooth_chart_comp_of_formallySmoothScheme`
+`hGlue` is strictly weaker than any of the three conditions of Tag 061K. It has a non-trivial
+hypothesis, `FormallySmoothEtaleLocally`, which on its own gives no lift over the thickening,
+and producing that hypothesis from condition (3) is the entire content of step (I) and is
+proved here: `AlgebraicGeometry.Space.formallySmooth_chart_comp_of_formallySmoothScheme`
 transports formal smoothness of `ψ` into the site by
 `AlgebraicGeometry.Space.formallySmooth_yoneda_map_of_formallySmoothScheme` and composes it
 with formal étaleness of the chart of the target — Tags 04AL and 049T — and part (4) of
 [Stacks Project, Tag 04CY],
 `AlgebraicGeometry.Space.exists_etale_affine_local_lift`, turns the resulting formally smooth
 composite into local lifts. Tag 04CY itself descends only formal unramifiedness and formal
-étaleness along a surjective étale transformation: formal smoothness has no uniqueness
-statement to make the local lifts agree on overlaps.
+étaleness along a surjective étale transformation, which is why the converse here cannot be
+assembled the way `AlgebraicGeometry.Space.formallyEtale_of_surjectiveEtaleChart` is: formal
+smoothness has no uniqueness statement to make the local lifts agree on overlaps.
 
-The chart of the target is not required to be surjective by step (I); only the chart of the
-source is, since it is the surjectivity used to make the local lifts cover the thickening.
+The chart of the target is not required to be surjective by the converse; only the chart of
+the source is, since it is the surjectivity used to make the local lifts cover the thickening.
+The surjectivity of the chart of the target is therefore carried in the statement of condition
+(3) for faithfulness to the tag and discarded in the proof.
 
 ## References
 
@@ -218,12 +230,11 @@ theorem formallySmoothEtaleLocally_of_formallySmooth {f : X ⟶ Y} (hf : Formall
     subst hpq
     rw [← ExtendingFunctors.map_map_apply, hz₁]
 
-/-- **The implication (3) ⟹ (1) of Stacks 061K, reduced to step (II).** Let `f : X ⟶ Y` be a
-morphism of algebraic spaces over `S` admitting a commuting square of étale scheme charts whose
-chart of the source is surjective and whose morphism of schemes `ψ` is formally smooth. If every
-étale-locally formally smooth morphism of algebraic spaces over `S` is formally smooth, then `f`
-is formally smooth. The implication itself holds without `hGlue`:
-`AlgebraicGeometry.Space.formallySmooth_of_surjectiveEtaleChart_of_formallySmoothScheme`.
+/-- **Stacks 061K, the implication (3) ⟹ (1).** Let `f : X ⟶ Y` be a morphism of algebraic
+spaces over `S` admitting a commuting square of étale scheme charts whose chart of the source
+is surjective and whose morphism of schemes `ψ` is formally smooth. If every étale-locally
+formally smooth morphism of algebraic spaces over `S` is formally smooth, then `f` is formally
+smooth.
 
 Step (I) of the Stacks proof is
 `AlgebraicGeometry.Space.formallySmoothEtaleLocally_of_surjectiveEtaleChart` and is
@@ -314,9 +325,8 @@ theorem formallySmooth_iff_surjectiveEtaleChart
     exact formallySmooth_of_surjectiveEtaleChart B S hS hGlue hX hY a b ψ ha hb haSurj
       hdiag.symm hψ
 
-/-- **The same equivalence through `HoldsOnSurjectiveEtaleChart`.** The equivalence of
-`AlgebraicGeometry.Space.formallySmooth_iff_surjectiveEtaleChart` with condition (3) read as
-`AlgebraicGeometry.Space.HoldsOnSurjectiveEtaleChart` of [Stacks Project, Tag 03MJ], the form in
+/-- **Stacks 061K, the equivalence of (1) and (3) through Stacks 03MJ.** The same equivalence
+with condition (3) read as `AlgebraicGeometry.Space.HoldsOnSurjectiveEtaleChart`, the form in
 which the forward implication is stated: only the chart of the source is required to be
 surjective, which is all the converse uses.
 

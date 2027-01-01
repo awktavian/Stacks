@@ -50,10 +50,7 @@ fibre.
 All in the namespace `Deformation.Examples.FiniteProjectiveRepresentation`.
 
 * `continuousInfinitesimalAutomorphismsEquivH0`: the infinitesimal automorphisms of the
-  deformation category of a finite-dimensional continuous representation are `H⁰(Γ, End_k(V))`,
-  as groups. The `Inf` clauses of Stacks 0DVW, for the natural `k`-vector space structure of
-  Stacks 06JX, are in
-  `StacksFrontier.Deformation.Examples.Linear.ContinuousRepresentationsNaturalInf`.
+  deformation category of a finite-dimensional continuous representation are `H⁰(Γ, End_k(V))`.
 * `continuousAutEquivInvariants`: the underlying computation of the automorphism group of a
   first-order continuous deformation.
 * `finiteDimensional_continuousTangentSpace`: the tangent space of that deformation category is
@@ -146,10 +143,9 @@ public theorem continuousInfinitesimalAutomorphisms_eq_top
   rw [mem_infinitesimalAutomorphisms_iff]
   exact hterm.hom_ext _ _
 
-/-- A continuous deformation of `(V, ρ₀)` exhibits `V` as a first-order reduction of its module
-along any element `ε` of the coefficient algebra whose multiples are exactly the kernel of the
-reduction to the residue field and which annihilates exactly its own multiples. -/
-public theorem isFirstOrderReduction_continuousDeformation_of_eps
+/-- A continuous deformation of `(V, ρ₀)` over a coefficient algebra isomorphic to the dual
+numbers exhibits `V` as a first-order reduction of its module. -/
+public theorem exists_isFirstOrderReduction_continuousDeformation
     (V : Type w) [AddCommGroup V] [Module k V] [Module.Finite k V]
     (ρ₀ : Representation k Γ V) (hρ₀ : IsContinuousRepresentation ρ₀)
     {Aε : ArtinianLocalAlgCat.{u, w, w} Λ k}
@@ -314,13 +310,9 @@ public noncomputable def continuousAutEquivInvariants
   exact (MulEquiv.ofBijective F ⟨hinj, hsurj⟩).symm
 
 /-- The infinitesimal automorphisms of the deformation category of a finite-dimensional
-continuous representation `ρ₀` of a topological group, as the group of infinitesimal
-automorphisms of Stacks 06JQ at a pushforward along a dual-number pair, are the degree-zero
-cohomology of the conjugation action on its endomorphisms, `H⁰(Γ, End_k(V))`, as groups.
-
-This is a group isomorphism only. The `Inf` clause of Stacks 0DVW is an identification of
-`k`-vector spaces for the natural structure of Stacks 06JX, and is
-`localizedAutomorphismTangentLinearEquivH0`. -/
+continuous representation `ρ₀` of a topological group are the degree-zero cohomology of the
+conjugation action on its endomorphisms, `H⁰(Γ, End_k(V))`. -/
+@[stacks 0DVW "Inf"]
 public noncomputable def continuousInfinitesimalAutomorphismsEquivH0
     (V : Type w) [AddCommGroup V] [Module k V] [Module.Finite k V]
     (ρ₀ : Representation k Γ V) (hρ₀ : IsContinuousRepresentation ρ₀)
@@ -349,15 +341,15 @@ public noncomputable def continuousInfinitesimalAutomorphismsEquivH0
       (Classical.choose_spec hfo))).trans
     (AddEquiv.toMultiplicative L.toAddEquiv).symm
 
-/-- The infinitesimal automorphism group of the deformation category of a finite-dimensional
-continuous representation `ρ₀`, at a pushforward along a dual-number pair, carries *some*
-`k`-vector space structure whose addition is composition of automorphisms and which is finite
-dimensional: the structure transported from `H⁰(Γ, End_k(V))` along
-`continuousInfinitesimalAutomorphismsEquivH0`.
+/-- **Stacks 0DVW**, the clause that the infinitesimal automorphisms are *always* finite
+dimensional: the infinitesimal automorphism group of the deformation category of a
+finite-dimensional continuous representation `ρ₀` carries a `k`-vector space structure whose
+addition is composition of automorphisms, and that vector space is finite dimensional.
 
-The scalar action here is only existentially quantified, so this is weaker than the finiteness
-clause of Stacks 0DVW, which is about the natural structure of Stacks 06JX; that clause is
-`finiteDimensional_continuousLocalizedAutomorphismTangent`. -/
+No hypothesis on `Γ` is needed. The group is `H⁰(Γ, End_k(V))` by
+`continuousInfinitesimalAutomorphismsEquivH0`, and degree-zero cohomology is the subspace of
+`Γ`-invariants of `End_k(V)`, which is finite dimensional because `V` is. -/
+@[stacks 0DVW "Inf is always finite dimensional"]
 public theorem finiteDimensional_continuousInfinitesimalAutomorphisms
     (V : Type w) [AddCommGroup V] [Module k V] [Module.Finite k V]
     (ρ₀ : Representation k Γ V) (hρ₀ : IsContinuousRepresentation ρ₀)

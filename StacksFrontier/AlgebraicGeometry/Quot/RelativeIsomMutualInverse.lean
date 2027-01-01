@@ -254,7 +254,22 @@ theorem isomOfMutualInverse_naturality {V W : (s.SchemesOver)ᵒᵖ} (i : V ⟶ 
 
 /-- The functor of mutually inverse pairs `(H' ×_B H) ×_{c, I ×_B I', σ} B` is isomorphic to
 the relative Isom functor `Isom(F, G)` of Stacks 08K7. -/
-@[sga "6 XII 2.4" "partial"]
+@[stacks 08K9 "ONLY the identification Isom(F,G) = (H' x_B H) x_{c, I x_B I', sigma} B that \
+the proof rests on, with no hypothesis on f, F or G. The conclusion of Stacks 08K9 — that \
+Isom(F,G) is an algebraic space affine of finite presentation over B — is NOT covered. It \
+needs, first, the conclusion of Stacks 08K6 for the four Hom functors, which this \
+development does not have (Stacks 08K6 in turn needs Stacks 08JY, 08JV, 07V7 and 08K2, of \
+which only Stacks 08K2 is proved in this library, as \
+AlgebraicGeometry.Space.MorphismDescentSituation.exists_isProperOver_supportOfSheaf_moduleAt); \
+and second, stability of \
+AlgebraicGeometry.Space.IsAffineHom and of \
+AlgebraicGeometry.Space.IsFinitePresentation under base change along a morphism of \
+algebraic spaces, which this library does not prove — only isAffineHom_comp and \
+isLocallyOfFinitePresentation_of_comp exist — and which the fibre-product step needs. The \
+remaining inputs of the source's proof, Stacks 03KP parts (1)-(4) and Stacks 05WT, ARE \
+available, in StacksFrontier/AlgebraicGeometry/Spaces/SeparatedCriteria.lean and \
+StacksFrontier/AlgebraicGeometry/Spaces/Morphisms/FinitePresentation.lean",
+  sga "6 XII 2.4" "partial"]
 def mutualInverseFunctorIsoIsom : s.mutualInverseFunctor ≅ s.isomFunctor :=
   NatIso.ofComponents (fun V ↦ (s.mutualInverseEquivIsom V).toIso)
     (fun i ↦ ConcreteCategory.hom_ext _ _ fun q ↦ s.isomOfMutualInverse_naturality i q)

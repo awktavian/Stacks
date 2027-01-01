@@ -45,12 +45,8 @@ The source's proof is two steps, and both are carried out here.
 * `Stacks.Cohomology.isIso_rightDerivedPlus_map_of_isZero_kernel_cokernel`: **a morphism with
   acyclic kernel and cokernel is an isomorphism on every higher right derived functor.**  No
   tag; it is a plain lemma of homological algebra, the formal step of the source's proof.
-* `Stacks.Cohomology.Leray.exists_quasicoherentLeraySpectralSequence`: the argument of
-  **Stacks 0782** for a morphism of ringed topoi and an abstract coreflection: the spectral
-  sequence with second page `H^p(𝒴, Q(R^q f_* K))` abutting to `H^{p+q}(𝒳, K)`.  Stacks 0782
-  itself, for algebraic stacks, is
-  `AlgebraicGeometry.Stack.AlgebraicStacks.exists_quasicoherentLeraySpectralSequence` in
-  `StacksFrontier/AlgebraicGeometry/Stacks/Quasicoherent/QuasicoherentLeraySpectralSequence.lean`.
+* `Stacks.Cohomology.Leray.exists_quasicoherentLeraySpectralSequence`: **Stacks 0782**, the
+  spectral sequence with second page `H^p(𝒴, R^q f_{QCoh,*} ℱ)` abutting to `H^{p+q}(𝒳, ℱ)`.
 
 ## What is instantiated, and what is carried
 
@@ -274,10 +270,9 @@ variable {X Y : RingedSite.{u, u, u}}
 /-- **The quasi-coherent higher direct image `R ^q f_{QCoh,*}`**, the composite
 [Stacks, Tag 077A] prescribes: take the ordinary higher direct image `H ^q ∘ Rf_*` and apply
 the coherator `coherator` of [Stacks, Tag 0778].  The coherator is supplied as data, so this
-names the recipe rather than proving anything about it.  The higher direct images of
-[Stacks, Tag 077A] for a 1-morphism of algebraic stacks, with their properties, are
-`AlgebraicGeometry.Stack.AlgebraicStacks.quasicoherentHigherDirectImage` and the declarations
-of `StacksFrontier/AlgebraicGeometry/Stacks/Quasicoherent/QuasicoherentPushforward.lean`. -/
+names the recipe rather than proving anything about it; in particular it does **not** prove
+[Stacks, Tag 077A], which asserts that this is a right adjoint of quasi-coherent pullback and
+that these functors form a `δ`-functor. -/
 def quasicoherentHigherDirectImage {𝒬 : Type u₁} [Category.{v₁} 𝒬]
     (coherator : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O) ⥤ 𝒬) (q : ℤ) :
     DerivedCategory.Plus (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) ⥤ 𝒬 :=
@@ -286,14 +281,9 @@ def quasicoherentHigherDirectImage {𝒬 : Type u₁} [Category.{v₁} 𝒬]
         Y.O)) q ⋙
       coherator
 
-/-- **The Leray spectral sequence for a coherator-type direct image, for a morphism of ringed
-topoi**, read in abelian groups: the argument of **Stacks 0782** over an abstract coreflection.
-The statement of Stacks 0782 for a quasi-compact quasi-separated 1-morphism of algebraic
-stacks is `AlgebraicGeometry.Stack.AlgebraicStacks.exists_quasicoherentLeraySpectralSequence`,
-which does not use this theorem.
-
-Let `f : (Sh(C), 𝒪_C) → (Sh(D), 𝒪_D)` be a morphism of ringed topoi, in the role of a
-quasi-compact quasi-separated morphism `f : 𝒳 → 𝒴` of algebraic stacks, and let `K` be a
+/-- **Stacks 0782, the Leray spectral sequence for the quasi-coherent direct image**, read in
+abelian groups.  Let `f : (Sh(C), 𝒪_C) → (Sh(D), 𝒪_D)` be a morphism of ringed topoi standing
+for a quasi-compact quasi-separated morphism `f : 𝒳 → 𝒴` of algebraic stacks, and let `K` be a
 bounded below complex of `𝒪_C`-modules, standing for the quasi-coherent module `ℱ` placed in
 degree zero.  Suppose given
 

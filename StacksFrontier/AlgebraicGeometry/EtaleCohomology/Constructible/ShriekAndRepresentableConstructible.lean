@@ -19,7 +19,7 @@ quasi-compact quasi-separated schemes. Tag 03S8 asserts three constructibility s
 
 Each part is already a theorem of this library, stating that part alone. This file conjoins the
 three into the single statement of the tag, forwarding each conjunct to the theorem that proves
-it; the single-part registrations of the tag are kept.
+it; all six existing registrations of the tag are retained.
 
 ## Main results
 
@@ -76,8 +76,8 @@ This is the whole tag in one statement, under the source's quasi-compactness and
 quasi-separatedness of `X` and of `U` and no other hypothesis. Each part is proved by the theorem
 that states it alone: `AlgebraicGeometry.isConstructibleSetSheaf_sheafifiedYoneda_of_qcqs` for
 part (1), `AlgebraicGeometry.isConstructibleAbelianSheaf_abelianShriekConstant` for part (2), and
-`AlgebraicGeometry.isConstructibleModuleSheaf_moduleShriek` for part (3). The other registrations
-of the tag each state one part, or a case of one, without further hypotheses.
+`AlgebraicGeometry.isConstructibleModuleSheaf_moduleShriek` for part (3). All six existing
+registrations of the tag are retained, each stating its own part or a case of one.
 
 The ring `R`, its commutativity and its Noetherianness are hypotheses of part (3) alone: parts
 (1) and (2) do not mention `R` and are proved without it. Part (1) is used in proving parts (2)

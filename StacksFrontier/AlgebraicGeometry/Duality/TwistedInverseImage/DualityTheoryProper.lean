@@ -29,8 +29,8 @@ All in the namespace `Stacks.Duality`.
 
 * `isBoundedBelow_upperShriek_properCompactification_obj` — for a proper `f`, the upper shriek
   functor carries bounded-below complexes to bounded-below complexes.
-* `upperShriek_isRightAdjointOnBoundedBelow_of_isProper` — [Stacks, Section 0AU3], clause (2),
-  first assertion, at the identity compactification.
+* `upperShriek_isRightAdjointOnBoundedBelow_of_isProper` — **[Stacks, Section 0AU3], clause (2),
+  first assertion**.
 
 ## Implementation notes
 
@@ -100,6 +100,14 @@ morphism of schemes is proper. Then `f^!` is the restriction of the right adjoin
 
 Both conjuncts are needed for the clause: the first says `f^!` *is* the right adjoint, the second
 says the restriction of that right adjoint to the bounded-below parts is defined. -/
+@[stacks 0AU3 "clause (2), first assertion: for a proper morphism f^! is a right adjoint of Rf_* \
+  and carries the bounded-below part of D_QCoh into the bounded-below part, so it is the \
+  restriction of that right adjoint to D^+_QCoh. The f^! is Stacks.Duality.upperShriek at the \
+  identity compactification, which is the one the source uses for a proper morphism; \
+  independence of the compactification is Tag 0AA0, which in this repository still carries the \
+  Tag 0A9L invertibility of Tag 0A9P. The SECOND assertion of clause (2), the duality \
+  isomorphism Rf_* RHom(K, f^! M) = RHom(Rf_* K, M), is not claimed: its map is \
+  Stacks.Duality.sheafyTrace and its invertibility is Tag 0GEW, which is open here"]
 theorem upperShriek_isRightAdjointOnBoundedBelow_of_isProper :
     Nonempty (DerivedPushforward.qcqsRestrictedDerivedPushforward f.left ⊣
         upperShriek f (properCompactification f)) ∧

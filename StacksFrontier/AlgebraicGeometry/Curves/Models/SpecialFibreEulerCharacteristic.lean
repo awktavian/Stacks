@@ -74,12 +74,11 @@ All in the namespace `Stacks.Models`:
 
 **Why this is not [Stacks, Tag 0B9T].** The source deduces the statement from the perfection of
 `Rf_*ℱ` ([Stacks, Tag 0B91] clause 2) together with the comparison of `Hⁱ(Rf_*ℱ ⊗^L κ(s))` with
-`Hⁱ(X_s, ℱ_s)`. Both are now proved in this library, and the tag is registered unconditionally in
-`StacksFrontier/AlgebraicGeometry/Perfect/ProperFlatFibreEulerCharacteristicUnconditional.lean`
-(`AlgebraicGeometry.ProperFlatFibreEulerCharacteristic.isLocallyConstant_fibreEulerCharacteristic`).
-Over a discrete valuation ring the statement is also provable directly from unconditional results
-of the library, and that is the route taken here: no tag attribute is attached to anything in
-this file.
+`Hⁱ(X_s, ℱ_s)`; neither is carried in this library, and the tag is therefore available here only
+with those two as hypotheses (see
+`StacksFrontier/AlgebraicGeometry/Perfect/ProperFlatFibreEulerCharacteristic.lean`). Over a discrete
+valuation ring the statement is instead provable from unconditional results of the library, and that
+is the route taken: no tag attribute is attached to anything in this file.
 
 **The proof.** Write `Mⁿ = Hⁿ(X, 𝒪_X)`, a finite `R`-module by [Stacks, Tag 02O6]
 (`AlgebraicGeometry.ProperCoherenceWitness.moduleFinite_cohomology`, unconditional) which

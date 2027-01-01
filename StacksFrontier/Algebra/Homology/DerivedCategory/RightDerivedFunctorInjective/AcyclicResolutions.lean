@@ -37,18 +37,13 @@ If every object of `𝒜` embeds into an object acyclic for `RF` in the partial 
 [Stacks, Tag 05SX], then `RF` is defined on all of `K⁺(𝒜)`, is exact, and is computed by bounded
 below complexes of acyclic objects ([Stacks, Tag 05TA]); dually for `LF` on `D⁻`.
 
-It also proves Leray's acyclicity lemma ([Stacks, Tag 015E]) in the same pointwise setting: a
-bounded below complex of acyclic objects at which `RF` is defined computes `RF`.
-
 ## Main results
 
 * `CategoryTheory.Functor.hasDerivedFunctors_of_enough_acyclic_objects`
-* `CategoryTheory.Functor.isIso_ι_app_of_computesRightDerived_single_of_isRightDerivedValueAt`
 
 ## References
 
 * [Stacks, Tag 05TA]
-* [Stacks, Tag 015E]
 -/
 
 @[expose] public section
@@ -215,10 +210,7 @@ variable {C : Type u} {D : Type u'} [Category.{v} C] [Category.{v'} D]
   [HasDerivedCategory.{w} C] [HasDerivedCategory.{w'} D]
 
 omit [HasDerivedCategory C] in
-/-- The quasi-isomorphisms of `K⁺(𝒜)` form a saturated multiplicative system: they admit a left
-and a right calculus of fractions, and a morphism `g` is a quasi-isomorphism as soon as `f ≫ g`
-and `g ≫ h` are. -/
-lemma quasiIsoPlus_isSaturated :
+private lemma quasiIsoPlus_isSaturated :
     (HomotopyCategory.Plus.quasiIso C).IsSaturated := by
   have hleft : (HomotopyCategory.Plus.quasiIso C).HasLeftCalculusOfFractions := by
     rw [HomotopyCategory.Plus.quasiIso_eq_subcategoryAcyclic_trW]
@@ -972,29 +964,6 @@ public theorem computesRightDerived_iff_isIso_unit_of_enough_source_acyclic_obje
   obtain ⟨a, ha⟩ := plus_obj_as K
   obtain ⟨I, s, hs, hI, _⟩ := source_acyclic_resolution F h K a inferInstance
   exact ⟨I, s, hs, (isIso_unit_and_isGE_of_enough_source_acyclic_objects F h RF α).1 I hI⟩
-
-omit [HasDerivedCategory C] in
-/-- The quasi-isomorphisms of `K⁺(C)` form a saturated multiplicative system compatible with the
-triangulation ([Stacks, Tag 05RT]). -/
-public theorem isSaturated_and_isCompatibleWithTriangulation_quasiIsoPlus :
-    (HomotopyCategory.Plus.quasiIso C).IsSaturated ∧
-      (HomotopyCategory.Plus.quasiIso C).IsCompatibleWithTriangulation :=
-  ⟨quasiIsoPlus_isSaturated, quasiIsoPlus_compatible⟩
-
-omit [HasDerivedCategory C] in
-/-- **Right derived functors move to the right, on `K⁺`** ([Stacks, Tag 05TC] part (1)). If the
-right derived functor of `K⁺(F) ⋙ Q : K⁺(C) ⥤ D⁺(D)` is defined at `X` with value `c.pt`, and
-`H ⁱ(X) = 0` for `i < a`, then `H ⁱ(c.pt) = 0` for `i < a`: the value is a retract of `F` applied
-to a resolution of `X`, which good truncation makes termwise `≥ a`. -/
-public theorem isGE_of_isRightDerivedValueAt_plus (F : C ⥤ D) [F.Additive]
-    (X : HomotopyCategory.Plus C) (a : ℤ) (hX : CochainComplex.IsGE X.obj.as a)
-    (c : Cocone (MorphismProperty.Under.forget (HomotopyCategory.Plus.quasiIso C) ⊤ X ⋙
-      Under.forget X ⋙ (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh)))
-    (hc : (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).IsRightDerivedValueAt
-      (HomotopyCategory.Plus.quasiIso C) X c) :
-    c.pt.IsGE a := by
-  obtain ⟨s, r, hr, -⟩ := hc
-  exact isGE_of_retraction F X a hX c s r hr
 
 variable [HasDerivedCategory.{w} Cᵒᵖ] [HasDerivedCategory.{w'} Dᵒᵖ]
 

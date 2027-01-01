@@ -9,23 +9,19 @@ For ring maps `A → B → C` the fundamental triangle of Equation 92.7.0.1 disp
 
 `L_{B/A} ⊗^𝐋_B C ⟶ L_{C/A} ⟶ L_{C/B} ⟶ (L_{B/A} ⊗^𝐋_B C)[1]`
 
-in `D(C)`. When its third vertex `L_{C/B}` vanishes the first arrow of any distinguished triangle
-on these vertices is an isomorphism. This file proves that triangle-level step, which is the whole
-of the proof of [Stacks, Tag 08R3]. Lemma 08R3 itself, for arbitrary ring maps, is
-`CommAlgCat.isIso_fundamentalMor₁_of_isZero_fundamentalVertex₃` and
-`CommAlgCat.nonempty_fundamentalVertex₁_iso_fundamentalVertex₂_of_isZero_fundamentalVertex₃` in
-`StacksFrontier/Cotangent/Triangle/ProductDescent.lean`, which apply the results here to the
-distinguished triangle of Proposition 08QX, `CommAlgCat.productFundamentalTriangle_distinguished`.
+in `D(C)`. When its third vertex `L_{C/B}` vanishes the first arrow is an isomorphism, which is
+Lemma 08R3: `L_{C/A} = L_{B/A} ⊗^𝐋_B C`. This file proves that in two forms, one for each
+triangle the library can offer.
 
 ## Main results
 
 * `CommAlgCat.isIso_of_isZero_fundamentalVertex₃` and
-  `CommAlgCat.nonempty_fundamentalVertex₁_iso_fundamentalVertex₂_of_isZero`: for a distinguished
-  triangle on the three vertices of the display, the vanishing of `L_{C/B}` makes the first arrow
-  an isomorphism.
-* `CommAlgCat.nonempty_derivedBaseChange_iso_cotangentComplexDerived_of_isZero_obj₃`: the same
-  step applied to the triangle of Tag 08SD for an injective map of `A`-algebras, whose third
-  vertex is the complex of the base-changed relative differentials.
+  `CommAlgCat.nonempty_fundamentalVertex₁_iso_fundamentalVertex₂_of_isZero`: **Tag 08R3** in the
+  spelling of the display, with the distinguished triangle of Proposition 08QX carried as a
+  hypothesis.
+* `CommAlgCat.nonempty_derivedBaseChange_iso_cotangentComplexDerived_of_isZero_obj₃`: **Tag 08R3**
+  for an injective map of `A`-algebras, from the triangle of Tag 08SD that this library proves,
+  with `L_{C/B}` read as the third vertex of that triangle.
 
 ## Implementation notes
 
@@ -66,12 +62,22 @@ variable (A : Type u) [CommRing A] (B : Type (max u v)) [CommRing B] [Algebra A 
   [HasDerivedCategory.{wB} (ModuleCat.{max u v} B)]
   [HasDerivedCategory.{wC} (ModuleCat.{max u v} C)]
 
-/-- **A vanishing third vertex makes the first arrow invertible.** Let `A → B → C` be ring maps
-and let `α, β, γ` form a distinguished triangle on the three vertices of the display 92.7.0.1.
-If `L_{C/B} = 0`, then `α : L_{B/A} ⊗^𝐋_B C ⟶ L_{C/A}` is an isomorphism.
+/-- **Stacks Project, Tag 08R3.**
 
-This is the step of the proof of [Stacks, Tag 08R3]; the lemma itself, with the triangle of
-Proposition 08QX supplied, is `CommAlgCat.isIso_fundamentalMor₁_of_isZero_fundamentalVertex₃`. -/
+Let `A → B → C` be ring maps with `L_{C/B} = 0`. Then the first arrow
+`L_{B/A} ⊗^𝐋_B C ⟶ L_{C/A}` of the fundamental triangle of Equation 92.7.0.1 is an isomorphism,
+so that `L_{C/A} = L_{B/A} ⊗^𝐋_B C` in `D(C)`.
+
+The distinguished triangle itself is the hypothesis `hT`, since Proposition 08QX is not
+formalized in this library; see the module docstring. The source's proof is the remaining step:
+a distinguished triangle whose third vertex vanishes has invertible first arrow. -/
+@[stacks 08R3 "the lemma in the spelling of the display 92.7.0.1, with the distinguished \
+triangle of Proposition 08QX carried as the hypothesis `hT` because Stacks 08QX is not \
+formalized in this library (see the `No @[stacks 08QX]` section of \
+`StacksFrontier.Cotangent.Triangle.Distinguished`). The source's hypothesis `L_{C/B} = 0` is the \
+vanishing of `CommAlgCat.fundamentalVertex₃`, which is `L_{C/B}` as an object of `D(C)`, and the \
+conclusion is that the first arrow `L_{B/A} ⊗^𝐋_B C ⟶ L_{C/A}` of the given triangle is an \
+isomorphism"]
 theorem isIso_of_isZero_fundamentalVertex₃
     {α : fundamentalVertex₁.{u, v, wB, wC} A B C ⟶ fundamentalVertex₂.{u, v, wC} A C}
     {β : fundamentalVertex₂.{u, v, wC} A C ⟶ fundamentalVertex₃.{max u v, wC} B C}
@@ -80,10 +86,11 @@ theorem isIso_of_isZero_fundamentalVertex₃
     (h : IsZero (fundamentalVertex₃.{max u v, wC} B C)) : IsIso α :=
   (Triangle.isZero₃_iff_isIso₁ _ hT).1 h
 
-/-- **A vanishing third vertex identifies the first two.** For a distinguished triangle on the
-three vertices of the display 92.7.0.1, if `L_{C/B} = 0` then `L_{B/A} ⊗^𝐋_B C ≅ L_{C/A}` in
-`D(C)`. The lemma [Stacks, Tag 08R3] in this form, with the triangle supplied, is
-`CommAlgCat.nonempty_fundamentalVertex₁_iso_fundamentalVertex₂_of_isZero_fundamentalVertex₃`. -/
+/-- **Stacks Project, Tag 08R3**, as an isomorphism. Let `A → B → C` be ring maps with
+`L_{C/B} = 0`. Then `L_{C/A} = L_{B/A} ⊗^𝐋_B C` in `D(C)`. -/
+@[stacks 08R3 "the equality of the lemma read as an isomorphism `L_{B/A} ⊗^𝐋_B C ≅ L_{C/A}` in \
+`D(C)`, under the same carried hypothesis `hT` as \
+`CommAlgCat.isIso_of_isZero_fundamentalVertex₃`"]
 theorem nonempty_fundamentalVertex₁_iso_fundamentalVertex₂_of_isZero
     {α : fundamentalVertex₁.{u, v, wB, wC} A B C ⟶ fundamentalVertex₂.{u, v, wC} A C}
     {β : fundamentalVertex₂.{u, v, wC} A C ⟶ fundamentalVertex₃.{max u v, wC} B C}
@@ -102,11 +109,24 @@ variable (A : Type u) [CommRing A] {B C : CommAlgCat.{max u v} A}
   [HasDerivedCategory.{wB} (ModuleCat.{max u v} B)]
   [HasDerivedCategory.{wC} (ModuleCat.{max u v} C)]
 
-/-- **The vanishing step on the triangle of Tag 08SD.** Let `f : B ⟶ C` be an injective map of
-`A`-algebras and suppose the third vertex of `CommAlgCat.cotangentTriangle` — the complex of the
-base-changed relative differentials — vanishes. Then `L_{B/A} ⊗^𝐋_B C ≅ L_{C/A}` in `D(C)`, the
-derived base change being taken along `f`. The triangle is
-`CommAlgCat.exists_distinguished_derivedBaseChange_cotangentTriangle`. -/
+/-- **Stacks Project, Tag 08R3**, from the triangle of Tag 08SD.
+
+Let `f : B ⟶ C` be an injective map of `A`-algebras and suppose the third vertex of
+`CommAlgCat.cotangentTriangle` vanishes. Then `L_{C/A} = L_{B/A} ⊗^𝐋_B C` in `D(C)`, the derived
+base change being taken along `f`.
+
+The third vertex of the triangle of Tag 08SD is the complex of the base-changed relative
+differentials; identifying it with `L_{C/B}` is the "key fact" of Tag 08SD, which rests on Tag
+08RX and is not available in this library, so the source's hypothesis `L_{C/B} = 0` is read as
+the vanishing of that vertex. Nothing else is assumed: the triangle is the one the library
+proves. -/
+@[stacks 08R3 "the lemma for an INJECTIVE map `f : B ⟶ C` of `A`-algebras, with `L_{C/B}` read \
+as the third vertex of the triangle of Tag 08SD — the complex of the base-changed relative \
+differentials, which Tag 08RX (not formalized in this library) would identify with `L_{C/B}`. \
+NO triangle is carried: it is \
+`CommAlgCat.exists_distinguished_derivedBaseChange_cotangentTriangle`, proved in this library. \
+The conclusion is the source's, `L_{C/A} = L_{B/A} ⊗^𝐋_B C` in `D(C)`, with the derived base \
+change taken along `f`"]
 theorem nonempty_derivedBaseChange_iso_cotangentComplexDerived_of_isZero_obj₃
     (f : B ⟶ C) (hf : Function.Injective f.hom)
     (h : IsZero ((cotangentTriangle A f hf).obj₃)) :

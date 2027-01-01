@@ -52,8 +52,6 @@ admits a section.
 
 * `ArtinianLocalAlgCat.residue_comm_iff` identifies compatibility on
   representatives with commutativity of the residue-field triangle.
-* `ArtinianLocalAlgCat.isSmallExtension_iff` identifies small extensions in `𝒞_Λ` with
-  surjections whose kernel is a nonzero principal ideal annihilated by the maximal ideal.
 * `surjective_factors_into_smallExtensions` gives the finite factorization.
 * `not_isEssentialSurjection_iff_exists_section`
   characterizes nonessential small extensions by the existence of a section.
@@ -88,8 +86,7 @@ neither is needed to form it. The classical case uses the existing predicate
 We adopt `InfinitesimalLifting.IsSmallExtension`, already used for Stacks Project Tag 02HS,
 rather than duplicate it for morphisms in `𝒞_Λ`. Its length-one condition says that the kernel
 is a simple module. Over the local Artinian source of a morphism in `𝒞_Λ`, this is equivalent to
-the source formulation: a nonzero principal ideal annihilated by the maximal ideal
-(`ArtinianLocalAlgCat.isSmallExtension_iff`). Thus the
+the source formulation: a nonzero principal ideal annihilated by the maximal ideal. Thus the
 adopted predicate applies directly after viewing the underlying ring homomorphism as a morphism
 of bundled commutative rings.
 
@@ -285,10 +282,6 @@ end
 /-! ### Small extensions -/
 
 section
-open IsLocalRing
-universe u v w
-
-variable {Λ : Type u} {k : Type w} [CommRing Λ] [Field k] [Algebra Λ k]
 
 /-- A morphism `f : B → A` in `𝒞_Λ` is a small extension in the sense of
 `InfinitesimalLifting.IsSmallExtension` if and only if it is a small extension in the sense of

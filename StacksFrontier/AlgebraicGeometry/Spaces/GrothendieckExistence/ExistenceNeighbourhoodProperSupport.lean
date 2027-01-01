@@ -23,11 +23,9 @@ In Situation [Stacks, Tag 0CX4] let `K` be as in [Stacks, Tag 0CX5] and `W ⊂ X
 * `AlgebraicGeometry.Space.FlatSheafExistenceSituation.IsExistenceNeighbourhood.mono`: the three
   conclusions of Stacks 0CX9 persist on a smaller open subspace still containing `X₀`; this is
   what "possibly shrinking `W`" leaves intact.
-* `FlatSheafExistenceSituation.exists_isExistenceNeighbourhood_hasProperSupport`: the
-  statement of Stacks 0CXA for every object `K` with maps `πₙ : K ⟶ Fₙ` and every open subspace
-  `W` with the three conclusions of Stacks 0CX9.
-* `FlatSheafExistenceSituation.exists_isExistenceNeighbourhood_hasProperSupport_coheratorObj`:
-  **Stacks 0CXA**, for the `K = DQ_X(R lim Fₙ)` of Stacks 0CX5 with its canonical maps.
+* `FlatSheafExistenceSituation.exists_isExistenceNeighbourhood_hasProperSupport`:
+  **Stacks 0CXA**, for every object `K` with maps `πₙ : K ⟶ Fₙ` and every open subspace `W`
+  with the three conclusions of Stacks 0CX9.
 
 ## Implementation notes
 
@@ -132,24 +130,27 @@ theorem IsExistenceNeighbourhood.mono
     rw [Functor.comp_map]
     infer_instance
 
-/-- **The support of `H⁰(K)|_W` is proper over `A` after shrinking `W`, for any `K`.** In
-Situation 0CX4 let `K` be an object of `D(𝒪_X)` with maps
+/-- **Stacks 0CXA.** In Situation 0CX4 let `K` be an object of `D(𝒪_X)` with maps
 `πₙ : K ⟶ Fₙ`, and let `W ⊆ X` be an open subspace with the conclusions of Stacks 0CX9
 (`D.IsExistenceNeighbourhood K π W hW`). Then, after shrinking `W` to an open subspace `W'` which
 still has the conclusions of Stacks 0CX9, the support of `F = H⁰(K)|_{W'}` is proper over `A`.
 
-Stacks 0CXA is the case of the `K` of Stacks 0CX5,
+This covers the source's statement as written: its `K` is that of Stacks 0CX5,
 `K = DQ_X(R lim Fₙ)`, here `(spaceQuasicoherentProp _ _ _ _).ι.obj (DQ.obj L)` with the maps
 `D.derivedLimitProjection adj p` for a coherator `adj : ι ⊣ DQ` and a triangle `p` presenting
 `L = R lim_{D(𝒪_X)} Fₙ`, and its `W` is any open subspace with the conclusions of Stacks 0CX9
-for that `K`, which is what `D.IsExistenceNeighbourhood K π W hW` says; that case is
-`exists_isExistenceNeighbourhood_hasProperSupport_coheratorObj`.
+for that `K`, which is what `D.IsExistenceNeighbourhood K π W hW` says; the statement below is
+the special case of the one for every `K` and every such `W`.
 
 The source's proof, at the first level: `F` restricted to `X₁` is `F₁` by part (3) of
 Stacks 0CX9, since `W` contains `X₀ = |X₁|`; so the support of `F` meets `X₁` in the support of
 `F₁`, proper over `A₁`, and
 `AlgebraicGeometry.Space.FlatSheafExistenceSituation.exists_isOpenSubspace_hasProperSupport`
 (the henselian pair `(A, Ker(A → A₁))` and Stacks 0CWI) shrinks `W`. -/
+@[stacks 0CXA "the full statement: for every K with maps to the Fₙ (in particular the K of 0CX5 \
+with its canonical maps) and every W with the three conclusions of 0CX9, a smaller open W', \
+still with those conclusions, on which the support of H⁰(K)|_W' is proper over A; nothing is \
+granted or assumed"]
 theorem exists_isExistenceNeighbourhood_hasProperSupport
     {K : spaceDerivedCategory D.B D.S D.containsLimitBase D.X.left}
     {π : ∀ n : ℕ, K ⟶ D.derivedSystem.obj (op n)} {W : Subfunctor D.X.left.obj}

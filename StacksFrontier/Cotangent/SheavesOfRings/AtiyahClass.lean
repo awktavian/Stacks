@@ -3,7 +3,6 @@ module
 public import Mathlib.Algebra.Homology.DerivedCategory.SingleTriangle
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.Simplicial.SimplicialModules
 public import StacksFrontier.CategoryTheory.Sites.Modules.PrincipalPartsSequenceStructure
-public import StacksFrontier.Cotangent.SheavesOfRings.AtiyahClassDefinite
 public import StacksFrontier.Cotangent.SheavesOfRings.CotangentComplex
 import StacksCore.Tactic.StacksAttribute
 
@@ -32,11 +31,8 @@ of sheaves of `P_n`-modules, where `F` carries the `P_n`-action coming from the 
   simplicial sheaf of rings `P_•` and its category of simplicial modules.
 * `CategoryTheory.Sheaf.atiyahTriangle`: the image under `Lπ_!` of the triangle of a short exact
   sequence of simplicial `P_•`-modules.
-* `CategoryTheory.Sheaf.atiyahClassOfIso`: the last arrow of that triangle, read through
+* `CategoryTheory.Sheaf.atiyahClass`: the last arrow of that triangle, read through the
   identifications of its first and third terms.
-* `CategoryTheory.Sheaf.atiyahClass`: **the Atiyah class of Tag 09DI**, `ℱ ⟶ (L_{ℬ/𝒜} ⊗^𝐋_ℬ ℱ)[1]`,
-  which is `atiyahClassOfIso` at the library's own `Lπ_!`, short exact sequence and
-  identifications.
 
 ## Main results
 
@@ -46,16 +42,10 @@ of sheaves of `P_n`-modules, where `F` carries the `P_n`-action coming from the 
   `CategoryTheory.Sheaf.resolutionPrincipalPartsShortComplex_X₃`: its outer terms are the
   relative differentials tensored with the coefficient module, and the coefficient module.
 * `CategoryTheory.Sheaf.atiyahTriangle_distinguished` and
-  `CategoryTheory.Sheaf.atiyahTriangle_distinguished_of_iso`: the image of the triangle of a short
-  exact sequence under an exact functor is distinguished, and stays so when its outer terms are
-  replaced along arbitrary given isomorphisms. These are formal lemmas, not Tag 09DH itself: the
-  triangle of [Stacks, Tag 09DH] at the standard resolution, with its outer terms identified by
-  constructed isomorphisms, is `CategoryTheory.Sheaf.sheafAtiyahTriangle_distinguished`.
-* `CategoryTheory.Sheaf.atiyahClassOfIso_mem_distinguished`: that arrow is the last arrow of the
-  displayed triangle.
-* `CategoryTheory.Sheaf.atiyahClass_mem_distinguished`: the Atiyah class is the last arrow of the
-  distinguished triangle of Tag 09DH, and `CategoryTheory.Sheaf.atiyahClass_eq_sheafAtiyahClass`
-  identifies it with `CategoryTheory.Sheaf.sheafAtiyahClass`.
+  `CategoryTheory.Sheaf.atiyahTriangle_distinguished_of_iso`: the Atiyah triangle is
+  distinguished, and so is the triangle written in the form the source displays.
+* `CategoryTheory.Sheaf.atiyahClass_mem_distinguished`: the Atiyah class is the last arrow of
+  that displayed triangle.
 
 ## Implementation notes
 
@@ -216,13 +206,14 @@ theorem atiyahTriangle_distinguished
     atiyahTriangle J G hS ∈ distinguishedTriangles :=
   G.map_distinguished _ hS.singleTriangle_distinguished
 
-/-- The image under an exact functor `G` of the triangle of a short exact sequence, written with
-its first and third terms replaced by objects `L` and `N` along given isomorphisms `e₁` and `e₃`,
-is a distinguished triangle. This is a formal lemma about arbitrary `G`, `hS`, `e₁` and `e₃`, and
-is not itself [Stacks, Tag 09DH]: the triangle of Tag 09DH, at the standard resolution with the
-outer terms identified with `L_{ℬ/𝒜} ⊗^𝐋_ℬ ℱ` and `ℱ` by constructed isomorphisms and no
-identification assumed, is `CategoryTheory.Sheaf.sheafAtiyahTriangle_distinguished`, which carries
-the tag. -/
+/-- **Stacks 09DH.** The Atiyah triangle of a sheaf of `B`-modules, written with its first and
+third terms replaced by objects identified with them: for `L` identified with
+`Lπ_!(Ω_{P_•/A} ⊗_{P_•} F)` and `N` identified with `Lπ_!(F)`, the sequence
+`L ⟶ Lπ_!(P¹_{P_•/A}(F)) ⟶ N ⟶ L[1]` is a distinguished triangle in `D(B)`. -/
+@[stacks 09DH "the distinguished triangle; `M`, `G`, `hS`, `e₁` and `e₃` carry the inputs the \
+library does not yet have — the category of simplicial `P_•`-modules known to be abelian, the \
+functor Lπ_! of Tag 09D3, the simplicial short exact sequence of Tag 09DG, and the \
+identifications of Tags 08PU and 08QE. See the implementation notes"]
 theorem atiyahTriangle_distinguished_of_iso
     (G : DerivedCategory M ⥤ DerivedCategory (targetModules J B))
     [G.CommShift ℤ] [G.IsTriangulated] {S : ShortComplex M} (hS : S.ShortExact)
@@ -236,11 +227,14 @@ theorem atiyahTriangle_distinguished_of_iso
   isomorphic_distinguished _ (atiyahTriangle_distinguished J G hS) _
     (Triangle.isoMk _ _ e₁.symm (Iso.refl _) e₃.symm (by simp) (by simp) (by simp))
 
-/-- The last arrow `N ⟶ L[1]` of the triangle of `atiyahTriangle_distinguished_of_iso`, read
-through the identifications `e₁` and `e₃` of its first and third terms. At the standard resolution,
-with the library's inputs, this is the Atiyah class `CategoryTheory.Sheaf.atiyahClass` of
-Tag 09DI. -/
-def atiyahClassOfIso (G : DerivedCategory M ⥤ DerivedCategory (targetModules J B))
+/-- **Stacks 09DI.** The *Atiyah class* of a sheaf of `B`-modules: the map
+`F ⟶ L_{B/A} ⊗_B^L F[1]`, realised as the last arrow `N ⟶ L[1]` of the Atiyah triangle of
+Tag 09DH, read through the identifications of its first and third terms. -/
+@[stacks 09DI "the Atiyah class, as the last arrow of the triangle of Tag 09DH; `M`, `G`, `hS`, \
+`e₁` and `e₃` carry the same five inputs the library does not yet have that \
+`atiyahTriangle_distinguished_of_iso` carries, so `N` stands for `F` and `L` for \
+`L_{B/A} ⊗_B^L F`. See the implementation notes"]
+def atiyahClass (G : DerivedCategory M ⥤ DerivedCategory (targetModules J B))
     [G.CommShift ℤ] [G.IsTriangulated] {S : ShortComplex M} (hS : S.ShortExact)
     (L N : DerivedCategory (targetModules J B))
     (e₁ : (atiyahTriangle J G hS).obj₁ ≅ L) (e₃ : (atiyahTriangle J G hS).obj₃ ≅ N) :
@@ -248,14 +242,14 @@ def atiyahClassOfIso (G : DerivedCategory M ⥤ DerivedCategory (targetModules J
   e₃.inv ≫ (atiyahTriangle J G hS).mor₃ ≫
     (shiftFunctor (DerivedCategory (targetModules J B)) (1 : ℤ)).map e₁.hom
 
-/-- `atiyahClassOfIso` is the last arrow of the displayed distinguished triangle. -/
-theorem atiyahClassOfIso_mem_distinguished
+/-- The Atiyah class is the last arrow of the displayed distinguished triangle. -/
+theorem atiyahClass_mem_distinguished
     (G : DerivedCategory M ⥤ DerivedCategory (targetModules J B))
     [G.CommShift ℤ] [G.IsTriangulated] {S : ShortComplex M} (hS : S.ShortExact)
     (L N : DerivedCategory (targetModules J B))
     (e₁ : (atiyahTriangle J G hS).obj₁ ≅ L) (e₃ : (atiyahTriangle J G hS).obj₃ ≅ N) :
     Triangle.mk (e₁.inv ≫ (atiyahTriangle J G hS).mor₁)
-        ((atiyahTriangle J G hS).mor₂ ≫ e₃.hom) (atiyahClassOfIso J G hS L N e₁ e₃) ∈
+        ((atiyahTriangle J G hS).mor₂ ≫ e₃.hom) (atiyahClass J G hS L N e₁ e₃) ∈
       distinguishedTriangles :=
   atiyahTriangle_distinguished_of_iso J G hS L N e₁ e₃
 

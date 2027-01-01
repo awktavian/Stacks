@@ -28,12 +28,11 @@ degrees `-1, 0`, both complexes are `B`-perfect with vanishing negative self-Ext
 section, so `Isom(E, E') ⟶ A²` affine would make `U` affine.
 
 The **corrected statement**
-(`ComplexesSituation.complexesIsom_finitePresentation_and_affine_overQuasiCompactNegativeExtLocus`):
-the diagonal of `Complexes_{X/B}` over `B` is representable by algebraic spaces and of finite
+(`ComplexesSituation.complexesIsom_finitePresentation_and_affine_overNegativeExtLocus`): the
+diagonal of `Complexes_{X/B}` over `B` is representable by algebraic spaces and of finite
 presentation, and for objects `(T, E)`, `(T, E')` over the same `T`, `Isom(E, E')` factors
-through the open `W(E, E') ∩ W(E', E)` of `T` of Stacks 0DLC, whose inclusion into `T` is
-quasi-compact, and is affine and of finite presentation over it: the diagonal is quasi-affine
-and of finite presentation.
+through the open `W(E, E') ∩ W(E', E)` of `T` of Stacks 0DLC and is affine and of finite
+presentation over it.
 
 ## Main results
 
@@ -53,8 +52,6 @@ and of finite presentation.
   diagonal of `Complexes_{X/B}` over `B` is representable by algebraic spaces and of finite
   presentation, and `Isom(E, E')` is affine and of finite presentation over
   `W(E, E') ∩ W(E', E)`.
-* `ComplexesSituation.complexesIsom_finitePresentation_and_affine_overQuasiCompactNegativeExtLocus`:
-  the same, with the quasi-compactness of `W(E, E') ∩ W(E', E) ⟶ T`; the corrected Stacks 0DPW.
 
 ## References
 
@@ -321,9 +318,18 @@ is `Isom(x, y)`.  Then:
    `i < 0`, and symmetrically), `Isom(x, y)` factors through `W(E, E') ∩ W(E', E)` and is affine
    and of finite presentation over it.
 
-The registered corrected form of Stacks 0DPW, which adds that the inclusion of
-`W(E, E') ∩ W(E', E)` into `T` is quasi-compact, is
-`complexesIsom_finitePresentation_and_affine_overQuasiCompactNegativeExtLocus`. -/
+**This is the corrected form of Stacks 0DPW**, not the statement as written.  The source asserts
+that the diagonal is affine and of finite presentation; the "affine" part is false (its proof
+applies Stacks 0DLC, part (3), as if `W(E, E')` were all of `T`): for `X = P¹` over `A²_k` there
+are complexes `E`, `E' = E ⊗ O(2)` for which `Isom(E, E')` is empty over the origin and not affine
+over `A²`. -/
+@[stacks 0DPW "Corrected statement (Stacks erratum): the source \
+asserts that the diagonal of Complexes_{X/B} over B is affine and of finite presentation; the \
+'affine' part is false (counterexample: X = P^1 over A^2_k with complexes E and E' = E ⊗ O(2), \
+for which Isom(E, E') is empty over the origin and not affine over A^2). Formalized: the \
+diagonal over B is representable by algebraic spaces and of finite presentation, and for \
+(T, E), (T, E') the functor Isom(E, E') factors through the open W(E, E') ∩ W(E', E) of 0DLC \
+and is affine and of finite presentation over it."]
 theorem complexesIsom_finitePresentation_and_affine_overNegativeExtLocus :
     Nonempty ((complexesFunctor D).isomPresheaf ⟨A, rfl⟩ ⟨sameTest A E' h₁ h₂, rfl⟩ ≅
       (overSchemeTest A.T.left).op ⋙ relativeDerivedIsomFunctor (D.projection A.T) A.E E') ∧

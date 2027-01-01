@@ -25,7 +25,7 @@ corepresents the sections of `(pushforward φ).obj M`, which are the value of `M
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
-universe u v
+universe u
 
 namespace PresheafOfModules
 
@@ -35,7 +35,7 @@ variable {C : Type*} [Category* C] {D : Type*} [Category* D] {F : C ⥤ D}
 /-- The restriction of sections along `F`, from the sections of `M` to the sections of its
 pushforward along `φ`, is a bijection when `F` sends a terminal object to a terminal object. -/
 theorem bijective_sectionsRestriction {t : C} (ht : IsTerminal t) (hFt : IsTerminal (F.obj t))
-    (M : PresheafOfModules.{v} R) :
+    (M : PresheafOfModules.{u} R) :
     Function.Bijective (fun s : M.sections =>
       (((pushforward.{v} φ).obj M).sectionsMk (fun X => s.val (op (F.obj X.unop)))
         (fun X Y f => by

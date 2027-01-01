@@ -13,8 +13,8 @@ one of `(Sch/S)_τ` for `τ` among fppf, syntomic, smooth, étale and Zariski, o
 site.  Theorem 03P2 compares the Zariski cohomology of `F` on `S` with the `τ`-cohomology of
 the associated sheaf `F^a` of Proposition 03OG.  Its right-hand side is cohomology over the
 object `S` of `C`, and `S` is a final object there, so those groups are the right derived
-functors of the global sections functor; this is the first assertion of Remark 03P3, and
-`cohomologyAtFinalObjectIso` below is its form over a final object of an arbitrary site.
+functors of the global sections functor; this is the first assertion of Remark 03P3 and is
+`cohomologyAtFinalObjectIso` below.
 
 The substance of the remark is its second assertion: the proof of Theorem 03P2 gives the
 comparison not only at the final object but at **every** object `f : U ⟶ S` of the site,
@@ -22,10 +22,10 @@ comparison not only at the final object but at **every** object `f : U ⟶ S` of
 `H^p(U, f^*F) = H^p_τ(U, F^a)`,
 
 the left-hand side being Zariski cohomology on `U` of the pullback module and the right-hand
-side the cohomology of `F^a` over the object `f` of `C`.  Over an arbitrary site,
-`zariskiCohomologyIsoCohomologyAtObject` reduces it to the comparison at a final object.
+side the cohomology of `F^a` over the object `f` of `C`.  That is
+`zariskiCohomologyIsoCohomologyAtObject`.
 
-## Where Remark 03P3 itself is proved
+## The reduction this file carries out
 
 The two assertions of Remark 03P3 are proved, for the sites of the source, in
 `CohomologyAtAnObjectCollapse` of
@@ -54,7 +54,7 @@ proves the passage from a comparison at the final object of a site `D` of scheme
 
 Composing the two identifies `H^p_τ(U, F^a)` — cohomology of `F^a` over the object `f` of the
 site over `S` — with the cohomology of `(f^*F)^a` over the final object of the site over `U`,
-which is where `hFinal` applies.
+which is where `h03P2` applies.
 
 ## Main definitions
 
@@ -66,11 +66,11 @@ which is where `hFinal` applies.
 
 * `objAtFinalObjectIso`: the object `u t` of `C` reached by the final object `t` of `D` is the
   object `f : U ⟶ S`.  This is what makes the conclusion a statement about `f`.
-* `cohomologyAtFinalObjectIso`: over a final object of an arbitrary site the cohomology of
-  `F^a` is the right derived functor of global sections.
-* `zariskiCohomologyIsoCohomologyAtObject`: `H^p(U, f^*F) ≅ H^p(U, F^a)` at an object
-  `f : U ⟶ S` of an arbitrary site, from the comparison at the final object of the site over
-  `U`.
+* `cohomologyAtFinalObjectIso`: **Remark 03P3, first assertion** — over a final object the
+  `τ`-cohomology of `F^a` is the right derived functor of global sections.
+* `zariskiCohomologyIsoCohomologyAtObject`: **Remark 03P3, second assertion** —
+  `H^p(U, f^*F) ≅ H^p_τ(U, F^a)` at an arbitrary object `f : U ⟶ S` of the site, from
+  Theorem 03P2 at the final object of the site over `U`.
 
 ## Implementation notes
 
@@ -216,40 +216,43 @@ def cohomologyAtObjectIso (e : u ⋙ πC ≅ πD ⋙ Over.map f) (p : ℕ) (t : 
 
 /-! ### Remark 03P3 -/
 
-/-- **Cohomology of `F^a` over a final object is derived global sections**, on an arbitrary
-site `C` of schemes over `S`: over a final object `T` of `C` the groups `H^p(T, F^a)` are the
+/-- **Stacks 03P3, first assertion.**  The scheme `S` is a final object of the site `C` of
+schemes over `S`, so the groups `H^p_τ(S, F^a)` on the right-hand side of Theorem 03P2 are the
 right derived functors of the global sections functor of the site, that is Mathlib's global
-`CategoryTheory.Sheaf.H`.
-
-For the sites of [Stacks, Tag 03P3] this is
-`AlgebraicGeometry.bigOverAssociatedSheafGlobalCohomologyIso` and
-`AlgebraicGeometry.smallEtaleAssociatedSheafGlobalCohomologyIso`. -/
+`CategoryTheory.Sheaf.H`. -/
+@[stacks 03P3 "since S is final in C, the right-hand side of 03P2 is derived global sections"]
 def cohomologyAtFinalObjectIso (p : ℕ) (T : C) (hT : IsTerminal T) :
     Sheaf.H' (associatedSheaf F πC K hFa) p T ≅
       AddCommGrpCat.of (Sheaf.H (associatedSheaf F πC K hFa) p) :=
   Stacks.Cohomology.TerminalCohomology.h'IsoH K (associatedSheaf F πC K hFa) p T hT
 
-/-- **From the final object to an arbitrary object**, on an arbitrary site `C` of schemes over
-`S`: given, for the scheme `Y`, the module `f^*F` and the final object `t` of a site `D` of
-schemes over `Y`, an isomorphism `hFinal : H^p(Y, f^*F) ≅ H^p(t, (f^*F)^a)`, one gets
+/-- **Stacks 03P3, second assertion.**  For **any** object `f : Y ⟶ S` of the site `C` of
+schemes over `S`,
 
-`H^p(Y, f^*F) ≅ H^p(Y, F^a)`
+`H^p(Y, f^*F) = H^p_τ(Y, F^a)`,
 
-over the object `u t` of `C`, which `objAtFinalObjectIso` identifies with `f : Y ⟶ S`.
-`cohomologyAtObjectIso` moves the right-hand side of `hFinal` from `t` to `u t`.
+the left-hand side being the Zariski cohomology on `Y` of the pullback module `f^*F` and the
+right-hand side the `τ`-cohomology of the associated sheaf `F^a` over the object `f` of `C`.
+The object of `C` in question is `u t`, and `objAtFinalObjectIso` identifies it with
+`f : Y ⟶ S`.
 
-For the sites of [Stacks, Tag 03P3] the statement is proved outright, with no input, as
-`AlgebraicGeometry.bigOverQuasiCoherentCohomologyIsoAtObject` and
-`AlgebraicGeometry.smallEtaleQuasiCoherentCohomologyIsoAtObject`. -/
+Theorem 03P2 is not available in this repository and is carried as the hypothesis `h03P2`, in
+the form in which that theorem is stated: the comparison for the scheme `Y`, the quasi-coherent
+module `f^*F` on it and the final object `t` of a site `D` of schemes over `Y`.  Everything
+else is proved: `cohomologyAtObjectIso` moves the right-hand side of `h03P2` from the final
+object of `D` to the object `u t` of `C`. -/
+@[stacks 03P3 "H^p(U, f^*F) = H^p_tau(U, F^a) at an arbitrary object f : U ⟶ S of the site, \
+with Theorem 03P2 at the final object carried as the hypothesis h03P2 and the sheaf conditions \
+of 03OG as hFa and hFaPullback"]
 def zariskiCohomologyIsoCohomologyAtObject (e : u ⋙ πC ≅ πD ⋙ Over.map f) (p : ℕ) (t : D)
-    (hFinal :
+    (h03P2 :
       Sheaf.H'.{u, u, u} ((SheafOfModules.toSheaf Y.ringCatSheaf).obj
           ((Scheme.Modules.pullback f).obj F)) p (⊤ : Y.Opens) ≅
         Sheaf.H' (associatedSheafPullback f F πD J hFaPullback) p t) :
     Sheaf.H'.{u, u, u} ((SheafOfModules.toSheaf Y.ringCatSheaf).obj
         ((Scheme.Modules.pullback f).obj F)) p (⊤ : Y.Opens) ≅
       Sheaf.H' (associatedSheaf F πC K hFa) p (u.obj t) :=
-  hFinal ≪≫ (cohomologyAtObjectIso f F πC πD u J K hFa hFaPullback e p t).symm
+  h03P2 ≪≫ (cohomologyAtObjectIso f F πC πD u J K hFa hFaPullback e p t).symm
 
 end Comparison
 

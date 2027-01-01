@@ -1,7 +1,5 @@
 module
 
-public import Mathlib.CategoryTheory.Filtered.Basic
-public import Mathlib.CategoryTheory.Limits.Final
 public import Mathlib.Topology.Sheaves.Presheaf
 
 import StacksCore.Tactic.StacksAttribute
@@ -11,27 +9,13 @@ import StacksCore.Tactic.StacksAttribute
 
 Stacks 008F says that for a continuous map `f : X → Y` there is a functor
 `f_p : PSh(Y) → PSh(X)` left adjoint to `f_*`, determined by
-`f_p G(U) = colim_{f(U) ⊆ V} G(V)`, the colimit being over the open neighbourhoods `V` of
-`f(U)` in `Y`, a directed partially ordered set.
+`f_p G(U) = colim_{f(U) ⊆ V} G(V)`.
 
 Mathlib has the two functors and the adjunction: `TopCat.Presheaf.pushforward` is `f_*`,
-`TopCat.Presheaf.pullback` is `f_p` (constructed as the left Kan extension along
-`Opens.map f`), and `TopCat.Presheaf.pullbackPushforwardAdjunction` is the adjunction.
-`TopCat.Presheaf.pullbackObjObjOfImageOpen` evaluates `f_p G` on an open whose image is open.
-
-This file spells out the colimit formula over the poset of neighbourhoods itself:
-
-* `Stacks.Topology.PresheafPullback.NhdsOfImage f U` is the poset of open neighbourhoods `V`
-  of `f(U)` in `Y`; its opposite (reverse inclusion) is filtered, i.e. directed.
-* `Stacks.Topology.PresheafPullback.pullbackObjObjIsoColimit` is the isomorphism
-  `(f_p G)(U) ≅ colim_{f(U) ⊆ V} G(V)`; `ι_pullbackObjObjIsoColimit_inv` says that it sends
-  the germ of `s ∈ G(V)` to the image of `s` under the unit `G(V) → (f_p G)(f⁻¹V)` followed by
-  restriction to `U`, and `pullbackObjObjIsoColimit_map` says that the restriction maps of
-  `f_p G` are the maps of colimits induced by the inclusions of index posets.
-* `Stacks.Topology.PresheafPullback.pullback_presheaf_colimit` bundles these into Stacks 008F.
-
-Everything is stated for presheaves with values in any category `C` with colimits; Stacks
-states it for presheaves of sets, `C = Type v`.
+`TopCat.Presheaf.pullback` is `f_p` (constructed as the left Kan extension, i.e. by that
+colimit), and `TopCat.Presheaf.pullbackPushforwardAdjunction` is the adjunction.
+`TopCat.Presheaf.pullbackObjObjOfImageOpen` evaluates `f_p G` where the image of the open is
+itself open, which is as far as Mathlib spells the colimit formula out.
 -/
 
 @[expose] public section

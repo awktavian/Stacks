@@ -130,7 +130,8 @@ theorem eq_descend (h : R.FactorsThroughRationalEquivalence)
 
 /-- **The hypothesis is exactly the descent.** A rule on integral components factors through
 rational equivalence precisely when its coefficientwise extension descends to a homomorphism of
-Chow groups: the factoring *is* the existence of the descended map. -/
+Chow groups. So carrying the factoring as a hypothesis, as Stacks 02TO must be carried in this
+repository, loses nothing: the hypothesis *is* the existence of the descended map. -/
 theorem factorsThroughRationalEquivalence_iff :
     R.FactorsThroughRationalEquivalence ↔
       ∃ F : chowGroup C p (k + 1) →+ chowGroup C q k,
@@ -151,10 +152,9 @@ variable (C : ChowSituation.{u}) {X : Scheme.{u}} (p : X ⟶ C.S) [LocallyOfFini
 /-- **Stacks 02TO.** The assertion that the Gysin homomorphism of the zero scheme of `s` kills
 every `(k+1)`-cycle rationally equivalent to zero, hence factors through rational equivalence.
 
-For an arbitrary component rule `chern` this is a `Prop`, not a theorem; at the first Chern class
-component rule of `L` it is the statement of Stacks 02TO, proved as
-`Stacks.Chow.gysinOfInvertibleFactorsThroughRationalEquivalence`. See the implementation notes of
-`StacksFrontier.AlgebraicGeometry.Chow.GysinRationalEquivalence`. -/
+This is the statement of Stacks 02TO, carried as a hypothesis because its proof needs Stacks
+02TA, 02S2, 02TM, 02TI and 02SP, none of which is formalized in this repository; see the
+implementation notes of `StacksFrontier.AlgebraicGeometry.Chow.GysinRationalEquivalence`. -/
 def GysinFactorsThroughRationalEquivalence : Prop :=
   ∀ α ∈ rationalEquivalences C p (k + 1), gysinHomomorphism C p k L s chern α = 0
 
@@ -166,7 +166,7 @@ theorem gysinFactorsThroughRationalEquivalence_iff_gysinRule :
   Iff.rfl
 
 /-- **Stacks 02TO.** The Gysin homomorphism descended to Chow groups,
-`i^* : A_{k+1}(X) ⟶ A_k(D)`, from a proof that it factors through rational equivalence. -/
+`i^* : A_{k+1}(X) ⟶ A_k(D)`, granted that it factors through rational equivalence. -/
 def gysinHomomorphismOnChow (h : GysinFactorsThroughRationalEquivalence C p k L s chern) :
     chowGroup C p (k + 1) →+
       chowGroup C ((Stacks.Divisors.zeroScheme X L s).subschemeι ≫ p) k :=

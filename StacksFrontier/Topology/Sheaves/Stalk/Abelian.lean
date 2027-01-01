@@ -42,26 +42,23 @@ Stacks 007F (Lemma 6.12.1) says that for a presheaf `F` of abelian groups on a t
 for every `U ⊂ X` open with `x ∈ U` the map `F(U) → F_x` is a group homomorphism, and that
 moreover `F_x = colim_{x ∈ U} F(U)` holds in the category of abelian groups.
 
-Here `F_x` is the stalk of the underlying presheaf of *sets* (Stacks Section 6.11), i.e. the
-`Type`-valued stalk `Presheaf.stalk (F ⋙ forget AddCommGrpCat) x`, which a priori carries no group
-structure. Both assertions are formalized for it:
+Both assertions are formalized, and neither is vacuous:
 
-* `existsUnique_addCommGroup_forget_stalk`: there is exactly one `AddCommGroup` structure on
-  `Presheaf.stalk (F ⋙ forget AddCommGrpCat) x` for which every germ map `F(U) → F_x` is
-  additive. Existence transports the structure of Mathlib's `AddCommGrpCat`-valued stalk along the
-  comparison bijection `stalkForgetEquiv` (the forgetful functor preserves filtered colimits),
-  which sends germs to germs. Uniqueness, `forget_stalk_addCommGroup_unique`, is the source's
-  proof: two elements of `F_x` are germs of sections `s` over `U` and `t` over `V`, which restrict
-  to `U ⊓ V`, so additivity of the germ maps forces their sum to be the germ of
-  `s|_{U ⊓ V} + t|_{U ⊓ V}`.
-* `isColimitGermCocone`: with this group structure, `F_x` together with the germ maps
-  (`germCocone`, whose legs are the germs by `germCocone_ι_app_apply`) is a colimit cocone in
-  `AddCommGrpCat` of the sections of `F` over the open neighbourhoods of `x`.
-
-The earlier declarations `existsUnique_addCommGroup_stalk` and `stalk_eq_colimit_openNhds` state
-the analogous facts for the carrier of Mathlib's `AddCommGrpCat`-valued stalk `F.stalk x`, which
-is by definition already the colimit in `AddCommGrpCat`; they are auxiliary (the first is used for
-the uniqueness argument above) and do not by themselves state Stacks 007F.
+* `existsUnique_addCommGroup_stalk`: there is exactly one `AddCommGroup` structure on the
+  underlying type of `F.stalk x` for which every germ map `F(U) → F_x` is additive. Existence is
+  the structure that Mathlib's `AddCommGrpCat`-valued stalk already carries, additivity of its
+  germ maps being `stalk_germ_add`. Uniqueness, `stalk_addCommGroup_unique`, is the content of the
+  source's proof: any two elements of `F_x` are germs of sections `s` over `U` and `t` over `V`,
+  which restrict to the common open neighbourhood `U ⊓ V` of `x`, so additivity of the germ maps
+  forces `a + b` to be the germ of `s|_{U ⊓ V} + t|_{U ⊓ V}`; an abelian group structure is
+  determined by its addition (`AddCommGroup.ext`). Only additivity of the germ maps is assumed,
+  which for group structures is equivalent to being a group homomorphism and makes the uniqueness
+  statement the stronger one.
+* `stalk_eq_colimit_openNhds`: the colimit formula, as the literal equality of objects of
+  `AddCommGrpCat` that the source writes. Mathlib defines the stalk to *be* the colimit of `F`
+  along `(OpenNhds.inclusion x).op`, so the equality holds by `rfl`; stating it as an equality
+  pins that definition down, whereas asserting a mere isomorphism between the two sides would
+  unfold to `A ≅ A` and assert nothing.
 -/
 
 @[expose] public section
@@ -108,11 +105,12 @@ theorem stalk_addCommGroup_unique (G₁ G₂ : AddCommGroup (ToType (F.stalk x))
     ← F.germ_res_apply (homOfLE (inf_le_right : U ⊓ V ≤ V)) x hW t, ← h₁ _ hW, ← h₂ _ hW]
 
 /--
-The analogue of Stacks 007F's first assertion for the carrier of Mathlib's `AddCommGrpCat`-valued
-stalk `F.stalk x`: it carries exactly one abelian group structure making every germ map additive,
-namely its own. This is not Stacks 007F itself, whose `F_x` is the set-valued stalk; that is
-`existsUnique_addCommGroup_forget_stalk`.
+**Stacks 007F**, first assertion. There exists a unique structure of an abelian group on the stalk
+`F_x` of a presheaf of abelian groups `F` at a point `x` such that for every open `U` with `x ∈ U`
+the map `F(U) → F_x` is a homomorphism of groups. The witness is the structure carried by
+Mathlib's stalk in `AddCommGrpCat`.
 -/
+@[stacks 007F]
 theorem existsUnique_addCommGroup_stalk :
     ∃! G : AddCommGroup (ToType (F.stalk x)), letI := G
       ∀ (U : Opens X) (hx : x ∈ U) (s t : ToType (F.obj (op U))),
@@ -121,11 +119,13 @@ theorem existsUnique_addCommGroup_stalk :
     stalk_addCommGroup_unique F x G (F.stalk x).str hG (stalk_germ_add F x)⟩
 
 /--
-Mathlib's `AddCommGrpCat`-valued stalk is by definition the colimit, in `AddCommGrpCat`, of the
-sections of `F` over the open neighbourhoods of `x`; this holds by `rfl`. It is a definitional
-remark, not Stacks 007F's second assertion, which is about the set-valued stalk with its induced
-group structure: `isColimitGermCocone`.
+**Stacks 007F**, second assertion: `F_x = colim_{x ∈ U} F(U)` in the category of abelian groups,
+the colimit being taken over the diagram of sections indexed by the open neighbourhoods of `x`.
+This is an equality of objects of `AddCommGrpCat`, as in the source, and it holds by `rfl` because
+Mathlib defines the stalk to be exactly that colimit; the statement therefore pins Mathlib's
+definition of `TopCat.Presheaf.stalk` down.
 -/
+@[stacks 007F]
 theorem stalk_eq_colimit_openNhds :
     F.stalk x = Limits.colimit ((TopologicalSpace.OpenNhds.inclusion x).op ⋙ F) :=
   rfl

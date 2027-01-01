@@ -38,11 +38,8 @@ There are no new definitions.
 * `AlgebraicGeometry.Space.SpacesEtale.isZero_zExt_koszulComplex_X_of_chart_over_quotient`: the
   column `p` of the `E₁`-page of [Stacks, Tag 0728] vanishes in the degrees `q ≥ d_p`, which is
   the source's application of Tag 072B to `U_p`.
-* `AlgebraicGeometry.Space.isZero_sheafH_of_boundsFibreDegrees_of_diagonalComplementQuotient`:
-  **[Stacks, Tag 072C]**, the vanishing `H^q(X, ℱ) = 0` for `q ≥ max (d_p + p)` from any choices
-  (1)–(5), with integer fibre bounds as in the source.
-* `AlgebraicGeometry.Space.isZero_sheafH_of_data_072C`: the same vanishing with the fibre bounds
-  taken in `ℕ`.
+* `AlgebraicGeometry.Space.isZero_sheafH_of_data_072C`: **[Stacks, Tag 072C]**, the vanishing
+  `H^q(X, ℱ) = 0` for `q ≥ max (d_p + p)`.
 * `AlgebraicGeometry.Space.exists_forall_isZero_sheafH_of_isQuasiCompactSpace_072C`:
   **[Stacks, Tag 072C] end to end** — the five choices and the vanishing they give, combined
   into the statement that a quasi-compact quasi-separated algebraic space over an arbitrary
@@ -223,6 +220,13 @@ on an *affine* algebraic space — the clause of [Stacks, Tag 03DW] in positive 
 Čech-to-derived criterion of [Stacks, Tag 03F9] on the cofinal affine objects of the small étale
 site, whose Čech hypothesis is
 `AlgebraicGeometry.Space.SmallEtale.isZero_cechCohomology_comparisonCoefficients_forall`. -/
+@[stacks 072C "the conclusion: for X a quasi-compact and quasi-separated algebraic space over a \
+scheme S, given the choices (1)-(5) -- an affine U with a surjective etale U -> X, an integer d \
+bounding its fibre degrees, and for each p <= d an affine V_p with a surjective etale \
+V_p -> U_p = W_{p+1}/S_{p+1} and an integer d_p bounding its fibre degrees -- the cohomology \
+H^q(X, F) vanishes for every quasi-coherent module F and every q at least the source's \
+max(d_p + p) over 0 <= p <= d. The cohomology is the sheaf cohomology of the underlying abelian \
+sheaf of F on the spaces-etale site of X"]
 theorem isZero_sheafH_of_data_072C
     (X : AlgebraicSpaces B S hS)
     (U : BigFppfOver B S hS) (hU : IsAffine ((BigFppfOver.toScheme B S hS).obj U))
@@ -381,8 +385,8 @@ quasi-separated algebraic space over S there is a single degree N beyond which t
 cohomology on the spaces-etale site of X of the underlying abelian sheaf of every \
 quasi-coherent module vanishes. N is constructed in the proof as the source's max(d_p + p) for \
 the choices (1)-(5) made there; the statement quantifies N existentially, and the \
-vanishing at that maximum, for any choices (1)-(5), is \
-AlgebraicGeometry.Space.isZero_sheafH_of_boundsFibreDegrees_of_diagonalComplementQuotient"]
+identification of N with that maximum is stated at \
+AlgebraicGeometry.Space.isZero_sheafH_of_data_072C"]
 theorem exists_forall_isZero_sheafH_of_isQuasiCompactSpace_072C
     (X : AlgebraicSpaces B S hS)
     (hqc : IsQuasiCompactSpace B S hS X.obj)

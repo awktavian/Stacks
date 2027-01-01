@@ -66,7 +66,8 @@ noncomputable def fiber_pullback_snd_homeomorphic_fiber
         y.val⟩
   { toFun := toFun
     invFun := fun x => ⟨lift x, by
-      simp [lift, second]⟩
+      simpa [lift, second] using
+        ConcreteCategory.congr_hom (pullback.lift_snd first second compat) x⟩
     left_inv := fun y => by
       refine Subtype.ext (pullback_point_ext f g _ _ ?_ ?_)
       · simp [lift, first, toFun]

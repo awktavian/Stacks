@@ -18,8 +18,6 @@ determined by its restriction to affine schemes.
 
 ## Main results
 
-* `AlgebraicGeometry.exists_affineOpens_isStandardFppfCovering`: every fppf covering of an
-  affine scheme is refined by a standard fppf covering by affine opens of its members.
 * `AlgebraicGeometry.exists_standardFppf_refinement`: every covering sieve of an affine
   object is refined by a chosen covering family which is a standard fppf covering.
 * `AlgebraicGeometry.bigAffineFppfInclusion_isCocontinuous`: the inclusion is cocontinuous.
@@ -34,7 +32,6 @@ images `gInv` and `gStar`.
 
 ## References
 
-* [Stacks Project, Tag 021P](https://stacks.math.columbia.edu/tag/021P)
 * [Stacks Project, Tag 021V](https://stacks.math.columbia.edu/tag/021V)
 -/
 
@@ -107,9 +104,9 @@ theorem exists_affineOpens_isStandardFppfCovering {T : Scheme.{u}} [IsAffine T]
 
 /-- Every covering sieve of an affine object of a big fppf site is refined by a chosen covering
 family which is a standard fppf covering, that is, by a finite family of flat morphisms of finite
-presentation, jointly surjective, whose sources are affine over the affine target.  This is the
-form of `AlgebraicGeometry.exists_affineOpens_isStandardFppfCovering` (Stacks 021P) used inside a
-big fppf site. -/
+presentation, jointly surjective, whose sources are affine over the affine target. -/
+@[stacks 021P "the finite affine refinement; the tag's further assertion that each member may be
+chosen open affine inside one of the given members is not claimed"]
 theorem exists_standardFppf_refinement
     (B : AlgebraicGeometry.BigFppfSite.{u})
     {T : B.Schemes} [IsAffine (B.inclusion.obj T)] {R : Sieve T}

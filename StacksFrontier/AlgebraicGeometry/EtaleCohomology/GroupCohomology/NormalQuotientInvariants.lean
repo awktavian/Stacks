@@ -230,11 +230,12 @@ section Derived
 
 variable [N.Normal] [IsTopologicalGroup Γ]
 
+attribute [local instance] HasDerivedCategory.standard
+
 /-- The right derived functor `RH⁰(N, -) : D⁺(Mod_Γ) ⥤ D⁺(Mod_{Γ⧸N})` of taking invariants
 under a normal subgroup. -/
 @[stacks 03VI "the derived functor RH⁰(N, -) of the invariants functor"]
-abbrev derivedNormalInvariantsFunctor [HasDerivedCategory (ContinuousGModule.{u, max u v} Γ)]
-    [HasDerivedCategory (ContinuousGModule.{u, max u v} (Γ ⧸ N))] :
+abbrev derivedNormalInvariantsFunctor :
     DerivedCategory.Plus (ContinuousGModule.{u, max u v} Γ) ⥤
       DerivedCategory.Plus (ContinuousGModule.{u, max u v} (Γ ⧸ N)) :=
   (normalInvariantsFunctor.{u, max u v} N).rightDerivedFunctorPlus
@@ -243,27 +244,12 @@ abbrev derivedNormalInvariantsFunctor [HasDerivedCategory (ContinuousGModule.{u,
 discrete `Γ ⧸ N`-modules. -/
 abbrev normalInvariantsRightDerived (i : ℤ) :
     ContinuousGModule.{u, max u v} Γ ⥤ ContinuousGModule.{u, max u v} (Γ ⧸ N) :=
-  letI := HasDerivedCategory.standard (ContinuousGModule.{u, max u v} Γ)
-  letI := HasDerivedCategory.standard (ContinuousGModule.{u, max u v} (Γ ⧸ N))
   (normalInvariantsFunctor.{u, max u v} N).rightDerivedPlus i
-
-variable (Γ) in
-/-- The right derived functor `RH⁰(Γ, -) : D⁺(Mod_Γ) ⥤ D⁺(Ab)` of taking invariants on discrete
-`Γ`-modules, whose cohomology objects are the groups `Hⁱ(Γ, M)`. -/
-@[stacks 03VI "the derived version RH⁰(G, -) of the invariants functor"]
-abbrev derivedInvariantsFunctor [HasDerivedCategory (ContinuousGModule.{u, max u v} Γ)]
-    [HasDerivedCategory AddCommGrpCat.{max u v}] :
-    DerivedCategory.Plus (ContinuousGModule.{u, max u v} Γ) ⥤
-      DerivedCategory.Plus AddCommGrpCat.{max u v} :=
-  (continuousGModuleInvariants.{u, max u v} Γ).rightDerivedFunctorPlus
 
 end Derived
 
--- The cohomology of Section 64.28 is the construction of Tag 04JR: the right derived functors of
--- taking invariants on discrete modules over a profinite group. Its homology, the left derived
--- functors of the coinvariants on compact modules, is `Stacks.GroupHomology.groupHomologyFunctor`.
-add_to_stacks 03VI "the category of discrete G-modules has enough injectives"
-  _root_.continuousGModuleEnoughInjectives
+-- The cohomological half of Section 64.28 is the construction of Tag 04JR: the right derived
+-- functors of taking invariants on discrete modules over a profinite group.
 add_to_stacks 03VI "the cohomology functors Hⁱ(G, -) of a profinite group on discrete modules"
   _root_.continuousGroupCohomologyFunctor
 add_to_stacks 03VI "the cohomology groups Hⁱ(G, M) of a profinite group on a discrete module"

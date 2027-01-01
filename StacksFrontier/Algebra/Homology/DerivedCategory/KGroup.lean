@@ -90,8 +90,6 @@ vertex has homology in `[a + 1, b]`.
   `[X] ↦ [X[0]]`.
 * `DerivedCategory.exists_addEquiv_K0_of_isWeakSerreClass`: `K₀(B) ≃+ K₀(D^b_B(A))` for a weak
   Serre subcategory `B` of `A`, characterised by `[X] ↦ [X[0]]`.
-* `DerivedCategory.exists_addEquiv_K0_symm_eq_finsum_of_isWeakSerreClass`: the same isomorphism
-  together with its inverse `[X] ↦ ∑ᶠ i, (-1)ⁱ [Hⁱ(X)]`.
 
 ## Implementation notes
 
@@ -952,9 +950,8 @@ abelian group on the objects of `B` modulo `[X₂] - [X₁] - [X₃]` for every 
 `0 ⟶ X₁ ⟶ X₂ ⟶ X₃ ⟶ 0` of `B`) to the zeroth `K`-group of the triangulated subcategory
 `D^b_B(A) ⊆ D(A)` of bounded objects with all cohomology objects in `B`, sending the class of `X`
 to the class of `X` viewed as a complex in degree `0`. Such an isomorphism is unique, since the
-classes of objects generate `K₀(B)`. The description of its inverse as the Euler characteristic
-`[X] ↦ ∑ (-1)ⁱ [Hⁱ(X)]`, the rest of [Stacks, Tag 0FCS], is
-`DerivedCategory.exists_addEquiv_K0_symm_eq_finsum_of_isWeakSerreClass`. -/
+classes of objects generate `K₀(B)`. -/
+@[stacks 0FCS]
 theorem DerivedCategory.exists_addEquiv_K0_of_isWeakSerreClass
     {A : Type u} [Category.{v} A] [Abelian A] [HasDerivedCategory.{w} A]
     (B : ObjectProperty A) [B.IsWeakSerreClass]

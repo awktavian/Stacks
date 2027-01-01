@@ -20,10 +20,8 @@ public import StacksFrontier.AlgebraicGeometry.Descent.EtaleLocal.ManyVariableAl
 Two Noetherian conditions on a morphism of schemes are considered: that its target is locally
 Noetherian, and that the local ring at every specialization of a point of its image is
 Noetherian. The second is local on the source and local on the target for étale coverings. The
-first is local on the target for étale coverings, local on the source over a nonempty source
-(the empty covering of the empty scheme defeats locality on the source as Stacks states it), and
-is *not* preserved by postcomposition with an étale morphism, as a non-Noetherian affine scheme
-with a locally Noetherian principal open shows.
+first is local on the target but is *not* preserved by postcomposition with an étale morphism,
+as a non-Noetherian affine scheme with a locally Noetherian principal open shows.
 
 ## Main definitions
 
@@ -38,13 +36,6 @@ with a locally Noetherian principal open shows.
   the source of the specialization condition.
 * `AlgebraicGeometry.isNoetherianOnSpecializations_isLocalAtTarget` states étale locality on
   the target of the specialization condition.
-* `AlgebraicGeometry.targetIsLocallyNoetherian_isLocalAtTarget` states étale locality on the
-  target of the target condition, through
-  `AlgebraicGeometry.isLocallyNoetherian_of_etale_jointlySurjective`.
-* `AlgebraicGeometry.targetIsLocallyNoetherian_iff_forall_comp` states étale locality on the
-  source of the target condition over a nonempty source, and
-  `AlgebraicGeometry.targetIsLocallyNoetherian_not_isLocalAtSource_etale` shows that the
-  nonemptiness cannot be dropped.
 * `AlgebraicGeometry.targetIsLocallyNoetherian_not_respectsRight_etale` gives the failure of
   stability under étale postcomposition.
 * `AlgebraicGeometry.ManyVariableExample.exists_commSq_isNoetherianOnSpecializations_not`

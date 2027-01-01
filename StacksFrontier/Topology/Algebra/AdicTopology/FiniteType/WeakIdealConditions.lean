@@ -40,7 +40,6 @@ image.
 
 ## References
 
-* [Stacks Project, Tag 0ANJ](https://stacks.math.columbia.edu/tag/0ANJ)
 * [Stacks Project, Tag 0ANT](https://stacks.math.columbia.edu/tag/0ANT)
 * [Stacks Project, Tag 0ANU](https://stacks.math.columbia.edu/tag/0ANU)
 * [Stacks Project, Tag 07RD](https://stacks.math.columbia.edu/tag/07RD)

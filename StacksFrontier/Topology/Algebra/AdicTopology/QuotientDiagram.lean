@@ -12,14 +12,6 @@ A continuous homomorphism of linearly topologized rings is taut exactly when the
 quotients of the target, taken along the extensions of a fundamental sequence of open ideals
 of the source, reconstruct the target as their inverse limit.
 
-## Main results
-
-* `RingHom.QuotientDiagram.isTaut_iff_exists_isQuotientDiagram`: Stacks 0ANJ (a) ⇔ (b), with
-  (b) the existence of some diagram of discrete rings `Aₙ` over `B ⧸ J n` with
-  `Aₙ₊₁ ⧸ J n Aₙ₊₁ = Aₙ` and `A = lim Aₙ` topologically.
-* `RingHom.QuotientDiagram.isTaut_iff_hasQuotientDiagram`: the same with the canonical
-  quotients `A ⧸ closure (J n A)` in place of an arbitrary diagram.
-
 ## References
 
 * [Stacks Project, Tag 0ANJ](https://stacks.math.columbia.edu/tag/0ANJ)
@@ -307,11 +299,8 @@ public theorem quotientLimit_equiv {A B : Type*}
 
 /-- A continuous arrow of weakly admissible linearly topologized rings is taut if and only if
 its canonical quotients along any chosen decreasing fundamental sequence form the quotient
-diagram whose topological inverse limit is the target.
-
-This is the specialised form of Stacks 0ANJ (b) for the canonical quotients
-`A ⧸ closure (J n A)`; the existential form of (b), over arbitrary diagrams, is
-`isTaut_iff_exists_isQuotientDiagram`. -/
+diagram whose topological inverse limit is the target. -/
+@[stacks 0ANJ "taut_iff_quotient_diagram"]
 public theorem isTaut_iff_hasQuotientDiagram {A B : Type*}
     [CommRing A] [TopologicalSpace A] [IsTopologicalRing A] [IsLinearTopology A A]
     [CommRing B] [TopologicalSpace B] [IsTopologicalRing B] [IsLinearTopology B B]

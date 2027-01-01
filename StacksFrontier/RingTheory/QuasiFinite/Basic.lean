@@ -519,10 +519,9 @@ end
 
 /-! ### Stacks 00PM
 
-Stacks 00PM — a finite type ring map `R → S` is quasi-finite (00PL: quasi-finite at every prime
-of `S`) iff every residue-field fibre `S ⊗_R κ(p)` is finite over `κ(p)` — is
-`forall_quasiFiniteAt_iff_forall_finite_fiber` below, at the end of this file. Mathlib's tag on
-`Algebra.quasiFinite_iff` only unfolds the definition of `Algebra.QuasiFinite`. -/
+Stacks 00PM — a finite type ring map `R → S` is quasi-finite iff every residue-field fibre
+`S ⊗_R κ(p)` is finite over `κ(p)` — is Mathlib's `Algebra.quasiFinite_iff`, which already
+carries the tag upstream (and which needs no finite-type hypothesis). -/
 
 @[expose] public section
 

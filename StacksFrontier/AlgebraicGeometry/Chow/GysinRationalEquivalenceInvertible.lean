@@ -44,7 +44,8 @@ result says; threading only the vanishing hypothesis does not.
   homomorphism on cycle representatives.
 * `Stacks.Chow.eq_gysinHomomorphismOnChowOfInvertible` — it is the unique such homomorphism.
 * `Stacks.Chow.gysinOfInvertibleFactorsThroughRationalEquivalence_iff_exists` — the vanishing is
-  *equivalent* to the existence of a descended homomorphism.
+  *equivalent* to the existence of a descended homomorphism, so carrying it as a hypothesis loses
+  nothing.
 * `Stacks.Chow.gysinHomomorphismOnChowOfInvertible_mk_cycleAssociatedToClosedSubscheme` and
   `Stacks.Chow.gysinHomomorphismOnChowOfInvertible_mk_of_le` — the two integral-component rules of
   Stacks 02T8, read on Chow classes.
@@ -63,20 +64,34 @@ supplied by `StacksFrontier.AlgebraicGeometry.Chow.ChernComponent.ClassRule`. No
 proved. What is new is that the `chern` parameter is gone, so these are the statements of Stacks
 02TO rather than statements about an arbitrary rule.
 
-### Where the vanishing is proved
+### Why the vanishing is still a hypothesis
 
-The vanishing is a `Prop` here and the declarations below take it as an argument, because this
-file sits below the geometry its proof needs. It is proved with no hypothesis, as
-`Stacks.Chow.gysinOfInvertibleFactorsThroughRationalEquivalence` in
-`StacksFrontier.AlgebraicGeometry.Chow.KeyFormula.GysinComponentDischarge`, which also defines the
-descended map `Stacks.Chow.gysinChowOfInvertible` without any argument. The proof follows the
-source: `StacksFrontier.AlgebraicGeometry.Chow.GysinRationalEquivalenceReduction` reduces the
-vanishing to a single integral component, and the integral case is settled from the key formula
-of Stacks 0AYC.
+The vanishing itself is **not** proved, and this is a genuine gap rather than a matter of effort.
+The proof of Stacks 02TO pushes forward along `⨿ W_j ⟶ X` to reduce to a single integral `X` with
+`α = div(f)`, and then evaluates. It consumes
 
-`Stacks.Chow.gysinOfInvertibleFactorsThroughRationalEquivalence_iff_exists` shows that the
-vanishing is equivalent to the existence of the descended homomorphism, and
-`Stacks.Chow.eq_gysinHomomorphismOnChowOfInvertible` shows that homomorphism is unique.
+* Stacks 02TA, that the Gysin map commutes with proper pushforward. Available here only as
+  `Stacks.Chow.gysinHomomorphism_properPushforward`, which carries
+  `Stacks.Chow.GysinCompatibleWithPushforward` as a hypothesis — the integral-component case, which
+  the source gets from Stacks 02ST. Stacks 02ST is not in this repository, but its two inputs now
+  are: Stacks 02RT is `Stacks.Chow.properPushforward_principalDivisorCycle` and Stacks 02SO is the
+  cap product used here, so this is the one input of Stacks 02TO that is no longer blocked
+  upstream;
+* Stacks 02S2, for which only the closed-immersion case
+  `Stacks.Chow.properPushforwardFactorsThroughRationalEquivalence_of_isClosedImmersion` is proved;
+* Stacks 02TM, that `i^* div_N(t) = c₁(N|_D) ∩ [D]_{n-1}`, which rests on the key formula of
+  Stacks 0AYC. That formula is recorded as `Stacks.Chow.KeyFormulaData.KeyFormula` and is likewise
+  unproved; granting it, the identity is available only after pushforward along `i`, as
+  `Stacks.Chow.effectiveCartierIntersection_eq_firstChernClassCap_of_keyFormula`, which is too
+  weak here because `i_*` is not injective on Chow groups;
+* Stacks 02TI, the same vanishing for the cap product of Stacks 02SO, available only as the
+  hypothesis `Stacks.Chow.FirstChernClassCapFactorsThroughRationalEquivalence`.
+
+So the hypothesis is carried, as `Stacks.Chow.GysinOfInvertibleFactorsThroughRationalEquivalence`,
+and `Stacks.Chow.gysinOfInvertibleFactorsThroughRationalEquivalence_iff_exists` shows that carrying
+it loses nothing: it is equivalent to the existence of the descended homomorphism, which is the
+content of Stacks 02TO, and `Stacks.Chow.eq_gysinHomomorphismOnChowOfInvertible` shows that
+homomorphism is unique.
 
 ### The hypothesis is weaker than its chern-parametric ancestor, not a relabelling
 
@@ -98,10 +113,9 @@ hypothesis is supplied inside each statement and no binder is added.
 
 ### No Stacks attribute
 
-No declaration here carries a Stacks attribute. The vanishing is an argument here rather than a
-theorem; Stacks 02TO is registered where it is proved, on
-`Stacks.Chow.gysinOfInvertibleFactorsThroughRationalEquivalence` and
-`Stacks.Chow.gysinChowOfInvertible`.
+No declaration here carries a Stacks attribute. The covering set of Stacks 02TO is the vanishing
+statement together with the descended map and its formula on representatives, and the vanishing is
+a hypothesis here rather than a theorem, so the tag is not covered.
 
 ## References
 
@@ -131,8 +145,8 @@ variable (C : ChowSituation.{u}) {X : Scheme.{u}} (p : X ⟶ C.S) [LocallyOfFini
 invertible module `L` kills every `(k+1)`-cycle rationally equivalent to zero, hence factors
 through rational equivalence.
 
-It is proved, with no hypothesis, as
-`Stacks.Chow.gysinOfInvertibleFactorsThroughRationalEquivalence`. -/
+Carried as a hypothesis; see the implementation notes of
+`StacksFrontier.AlgebraicGeometry.Chow.GysinRationalEquivalenceInvertible`. -/
 abbrev GysinOfInvertibleFactorsThroughRationalEquivalence : Prop :=
   ∀ α ∈ rationalEquivalences C p (k + 1), gysinHomomorphismOfInvertible C p k L s α = 0
 
@@ -146,10 +160,8 @@ theorem gysinOfInvertibleFactorsThroughRationalEquivalence_iff :
 
 /-! ### The descended Gysin homomorphism -/
 
-/-- The Gysin homomorphism of an invertible module descended to Chow groups,
-`i^* : A_{k+1}(X) ⟶ A_k(D)`, from a proof that it factors through rational equivalence. That proof
-is `Stacks.Chow.gysinOfInvertibleFactorsThroughRationalEquivalence`, and the map with it supplied
-is `Stacks.Chow.gysinChowOfInvertible`. -/
+/-- **Stacks 02TO.** The Gysin homomorphism of an invertible module descended to Chow groups,
+`i^* : A_{k+1}(X) ⟶ A_k(D)`, granted that it factors through rational equivalence. -/
 def gysinHomomorphismOnChowOfInvertible
     (h : GysinOfInvertibleFactorsThroughRationalEquivalence C p k L s) :
     chowGroup C p (k + 1) →+
@@ -187,10 +199,11 @@ theorem eq_gysinHomomorphismOnChowOfInvertible
     F = gysinHomomorphismOnChowOfInvertible C p k L s h :=
   eq_gysinHomomorphismOnChow C p k L s (firstChernComponentClass C p k L) h F hF
 
-/-- **The vanishing is exactly the descent.** The Gysin homomorphism of an invertible module
+/-- **The hypothesis is exactly the descent.** The Gysin homomorphism of an invertible module
 factors through rational equivalence precisely when it descends to a homomorphism of Chow groups.
-So the vanishing of Stacks 02TO *is* the existence of the descended map, and
-`Stacks.Chow.eq_gysinHomomorphismOnChowOfInvertible` says that map is unique. -/
+So carrying the vanishing of Stacks 02TO as a hypothesis loses nothing: the hypothesis *is* the
+existence of the descended map, and `Stacks.Chow.eq_gysinHomomorphismOnChowOfInvertible` says that
+map is unique. -/
 theorem gysinOfInvertibleFactorsThroughRationalEquivalence_iff_exists :
     GysinOfInvertibleFactorsThroughRationalEquivalence C p k L s ↔
       ∃ F : chowGroup C p (k + 1) →+

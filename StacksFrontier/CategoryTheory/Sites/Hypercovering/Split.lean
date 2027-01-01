@@ -20,27 +20,21 @@ simplicial extension.
 
 ## Main results
 
-* `split_iff_components_of_epi` and `components_of_epi_iff_components_of_degeneracy`: a
-  simplicial semi-representable object has a splitting iff every surjection of simplices acts by
-  componentwise isomorphisms, iff every elementary degeneracy does.
+* `split_iff_components_of_epi` is Tag 0DAU (1) iff (2): being split is equivalent to every
+  surjection of simplices acting by componentwise isomorphisms.
+* `components_of_epi_iff_components_of_degeneracy` is Tag 0DAU (2) iff (3): it suffices to test
+  the elementary degeneracies.
 * `truncated_split_iff_components_of_epi` and
-  `truncated_components_of_epi_iff_components_of_degeneracy`: the same in truncated degrees, with
-  `IsTruncatedSplit`.
-* `components_of_epi_iff_exists_splitting_mono` and
-  `truncated_components_of_epi_iff_exists_isColimit`: condition (2) of Tag 0DAU is equivalent to
-  the existence of nondegenerate *subobjects* giving the coproduct decomposition, as Tag 017P asks.
-
-Tag 0DAU itself, with the splittings by subobjects of Tag 017P, is assembled from these in
-`StacksFrontier.CategoryTheory.Sites.Hypercovering.SplitSubobject`.
+  `truncated_components_of_epi_iff_components_of_degeneracy` are the same two equivalences in
+  truncated degrees.
 
 ## Implementation notes
 
-The site structure plays no role here; the statements are about an arbitrary category `C`.
-`IsTruncatedSplit` represents a split truncated object by a split simplicial extension; the
-source's notion is a choice of nondegenerate subobjects whose images give the coproduct
-decomposition in every degree `≤ r`, and the two are equivalent. In `SR(C)` the summand
-inclusions of the nondegenerate parts are injective on indices with identity components, hence
-monomorphisms, which is what makes them subobjects.
+The site structure plays no role here; the statements are about an arbitrary category `C`. A
+split truncated object is represented by a split simplicial extension rather than by a choice of
+nondegenerate summands, which packages the usual truncated coproduct decomposition without
+choosing it. The four results express (1) iff (2) and (2) iff (3) of the source, in all degrees
+and in truncated degrees respectively.
 
 For the forward directions the decomposition of a splitting is transported into the canonical
 cofan of a formal coproduct (`splittingDecompositionIso`), whose naturality along a surjection
@@ -841,73 +835,6 @@ private noncomputable def splittingOfIsIsoComponents
     ι A.1.unop.len ≫ K.map A.e.op)
   simpa [d', d] using hc'
 
-/-- A morphism of formal coproducts that is injective on indices and a monomorphism on every
-component is a monomorphism. -/
-private lemma mono_of_injective_of_mono_φ {X Y : FormalCoproduct.{w} C} (f : X ⟶ Y)
-    (hf : Function.Injective f.f) (hφ : ∀ i, Mono (f.φ i)) : Mono f := by
-  refine ⟨fun {Z} g h hgh => ?_⟩
-  rw [FormalCoproduct.hom_ext_iff'] at hgh ⊢
-  intro i
-  obtain ⟨h₁, h₂⟩ := hgh i
-  have key : ∀ (a b : X.I) (e : a = b) (u : Z.obj i ⟶ X.obj a) (v : Z.obj i ⟶ X.obj b),
-      u ≫ f.φ a ≫ eqToHom (congrArg (fun x => Y.obj (f.f x)) e) = v ≫ f.φ b →
-        u ≫ eqToHom (congrArg X.obj e) = v := by
-    rintro a b rfl u v huv
-    simp only [eqToHom_refl, Category.comp_id] at huv ⊢
-    exact (cancel_mono _).1 huv
-  exact ⟨hf h₁, key _ _ (hf h₁) _ _ (by rw [← Category.assoc]; exact h₂)⟩
-
-private lemma mono_nondegInclusion (K : SimplicialObject (FormalCoproduct.{w} C)) (n : ℕ) :
-    Mono (nondegInclusion K n) :=
-  mono_of_injective_of_mono_φ _ Subtype.val_injective fun _ => inferInstanceAs (Mono (𝟙 _))
-
-private lemma mono_truncatedNondegInclusion {r : ℕ}
-    (K : SimplicialObject.Truncated (FormalCoproduct.{w} C) r) (n : ℕ) (hn : n ≤ r) :
-    Mono (truncatedNondegInclusion K n hn) :=
-  mono_of_injective_of_mono_φ _
-    ((truncatedComponentIndexEquiv K n hn).symm.injective.comp Subtype.val_injective)
-    fun _ => inferInstanceAs (Mono (𝟙 _))
-
-/-- The indices of `extensionObject` in a truncated degree are the surjections out of it. -/
-private def extensionIndexEquiv {r : ℕ} (a : SimplexCategory.Truncated r) :
-    ULift.{w} (ExtensionIndex r a.obj) ≃ SimplicialObject.Splitting.IndexSet (op a.obj) where
-  toFun A := SimplicialObject.Splitting.IndexSet.mk A.down.arrow
-  invFun A :=
-    ⟨⟨⟨A.1.unop, (SimplexCategory.len_le_of_epi A.e).trans a.property⟩, A.e, inferInstance⟩⟩
-  left_inv := by rintro ⟨⟨⟨b, hb⟩, e, he⟩⟩; rfl
-  right_inv := by rintro ⟨b, e, he⟩; rfl
-
-/-- The coproduct decomposition recorded by `ExtensionData`, as a colimiting cofan. -/
-private noncomputable def extensionDataIsColimit {r : ℕ}
-    {K : SimplicialObject.Truncated (FormalCoproduct.{w} C) r} (d : ExtensionData K)
-    (a : SimplexCategory.Truncated r) :
-    IsColimit (Cofan.mk (K.obj (op a)) fun A : ULift.{w} (ExtensionIndex r a.obj) =>
-      d.ι A.down.vertex ≫ truncatedMap K (a := a) A.down.arrow) :=
-  IsColimit.ofIsoColimit
-    (FormalCoproduct.isColimitCofan _ fun A : ULift.{w} (ExtensionIndex r a.obj) =>
-      d.N A.down.vertex)
-    (Cofan.ext (d.iso a) fun A => d.fac a A.down)
-
-/-- Extension data from subobjects in each truncated degree whose images under the surjections
-form a coproduct decomposition. -/
-private noncomputable def extensionDataOfIsColimit {r : ℕ}
-    {K : SimplicialObject.Truncated (FormalCoproduct.{w} C) r}
-    (N : SimplexCategory.Truncated r → FormalCoproduct.{w} C) (ι : ∀ a, N a ⟶ K.obj (op a))
-    (hc : ∀ a : SimplexCategory.Truncated r, IsColimit (Cofan.mk (K.obj (op a))
-      fun A : SimplicialObject.Splitting.IndexSet (op a.obj) =>
-        ι ⟨A.1.unop, (SimplexCategory.len_le_of_epi A.e).trans a.property⟩ ≫
-          K.map (ObjectProperty.homMk A.e :
-            a ⟶ ⟨A.1.unop, (SimplexCategory.len_le_of_epi A.e).trans a.property⟩).op)) :
-    ExtensionData K where
-  N := N
-  ι := ι
-  iso a := IsColimit.coconePointUniqueUpToIso
-    (FormalCoproduct.isColimitCofan _ fun A : ULift.{w} (ExtensionIndex r a.obj) =>
-      N A.down.vertex) ((Cofan.isColimitEquivOfEquiv (extensionIndexEquiv a) _) (hc a))
-  fac a A := IsColimit.comp_coconePointUniqueUpToIso_hom
-    (FormalCoproduct.isColimitCofan _ fun A : ULift.{w} (ExtensionIndex r a.obj) =>
-      N A.down.vertex) ((Cofan.isColimitEquivOfEquiv (extensionIndexEquiv a) _) (hc a)) ⟨⟨A⟩⟩
-
 /-- A truncated simplicial object is split when it extends to a split simplicial
 object. -/
 def IsTruncatedSplit (r : ℕ)
@@ -916,9 +843,10 @@ def IsTruncatedSplit (r : ℕ)
     Nonempty L.Splitting ∧
       Nonempty (((SimplicialObject.truncation r).obj L) ≅ K)
 
-/-- Tag 0DAU, simplicial (1) iff (2), for Mathlib's `SimplicialObject.Splitting`: a simplicial
-formal coproduct has a splitting iff each component map over a surjective simplicial operator is an
-isomorphism. Tag 0DAU itself is `tfae_nonempty_subobjectSplitting`. -/
+/-- **Stacks Project, Tag 0DAU, parts (1) and (2).** A simplicial formal
+coproduct is split iff each component map over a surjective simplicial
+operator is an isomorphism. -/
+@[stacks 0DAU "simplicial: (1) iff (2)"]
 theorem split_iff_components_of_epi
     (K : SimplicialObject (FormalCoproduct.{w} C)) :
     Nonempty K.Splitting ↔
@@ -930,8 +858,9 @@ theorem split_iff_components_of_epi
       (fun _ => inferInstanceAs (IsIso (𝟙 _))) i,
     fun h => ⟨splittingOfIsIsoComponents K h⟩⟩
 
-/-- Tag 0DAU, simplicial (2) iff (3): it suffices to test the elementary degeneracies of a
-simplicial formal coproduct. -/
+/-- **Stacks Project, Tag 0DAU, parts (2) and (3).** It suffices to test the
+elementary degeneracies of a simplicial formal coproduct. -/
+@[stacks 0DAU "simplicial: (2) iff (3)"]
 theorem components_of_epi_iff_components_of_degeneracy
     (K : SimplicialObject (FormalCoproduct.{w} C)) :
     (∀ {m n : SimplexCategory} (φ : m ⟶ n) [Epi φ]
@@ -961,22 +890,8 @@ theorem components_of_epi_iff_components_of_degeneracy
           rw [hφ]
           exact isIso_φ_map_comp K _ ψ i (ih i ψ) (h d j _)
 
-/-- Extension data exhibit a truncated simplicial formal coproduct as the truncation of a split
-simplicial object. -/
-private lemma isTruncatedSplit_of_extensionData {r : ℕ}
-    {K : SimplicialObject.Truncated (FormalCoproduct.{w} C) r} (d : ExtensionData K) :
-    IsTruncatedSplit r K := by
-  refine ⟨extensionFunctor d, ?_, ⟨extensionTruncationIso d⟩⟩
-  apply (split_iff_components_of_epi _).mpr
-  intro m n e he i
-  change IsIso ((extensionMap d e).φ i)
-  rw [extensionMap_epi]
-  change IsIso (𝟙 _)
-  infer_instance
-
-/-- Tag 0DAU, truncated (1) iff (2), with (1) phrased as admitting a split simplicial extension;
-`isTruncatedSplit_iff_nonempty_subobjectSplitting` identifies this with the truncated splitting of
-Tag 017P, and Tag 0DAU itself is `tfae_nonempty_truncated_subobjectSplitting`. -/
+/-- **Stacks Project, Tag 0DAU, truncated parts (1) and (2).** -/
+@[stacks 0DAU "truncated: (1) iff (2)"]
 theorem truncated_split_iff_components_of_epi (r : ℕ)
     (K : SimplicialObject.Truncated (FormalCoproduct.{w} C) r) :
     IsTruncatedSplit r K ↔
@@ -988,10 +903,18 @@ theorem truncated_split_iff_components_of_epi (r : ℕ)
     have : Epi φ.hom := SimplexCategory.epi_iff_surjective.2 (truncated_epi_hom_surjective φ)
     exact isIso_φ_of_comm (e.hom.app (op n)) (e.hom.app (op m)) (f := L.map φ.hom.op)
       (e.hom.naturality φ.op).symm ((split_iff_components_of_epi L).mp ⟨s⟩ φ.hom) i
-  · exact fun h => isTruncatedSplit_of_extensionData (truncatedExtensionData K h)
+  · intro h
+    let d := truncatedExtensionData K h
+    refine ⟨extensionFunctor d, ?_, ⟨extensionTruncationIso d⟩⟩
+    apply (split_iff_components_of_epi _).mpr
+    intro m n e he i
+    change IsIso ((extensionMap d e).φ i)
+    rw [extensionMap_epi]
+    change IsIso (𝟙 _)
+    infer_instance
 
-/-- Tag 0DAU, truncated (2) iff (3): it suffices to test the elementary degeneracies of a
-truncated simplicial formal coproduct. -/
+/-- **Stacks Project, Tag 0DAU, truncated parts (2) and (3).** -/
+@[stacks 0DAU "truncated: (2) iff (3)"]
 theorem truncated_components_of_epi_iff_components_of_degeneracy (r : ℕ)
     (K : SimplicialObject.Truncated (FormalCoproduct.{w} C) r) :
     (∀ {m n : SimplexCategory.Truncated r} (φ : m ⟶ n) [Epi φ]
@@ -1015,41 +938,6 @@ theorem truncated_components_of_epi_iff_components_of_degeneracy (r : ℕ)
     cases mobj using SimplexCategory.rec with
     | mk d =>
       exact truncated_epi_components_of_degeneracies K h d hm n φ hφ i
-
-/-- Tag 0DAU, simplicial (2) iff (1) in the form of Tag 017P: the surjections of simplices act by
-componentwise isomorphisms exactly when there is a splitting whose summand inclusions are
-monomorphisms. -/
-theorem components_of_epi_iff_exists_splitting_mono
-    (K : SimplicialObject (FormalCoproduct.{w} C)) :
-    (∀ {m n : SimplexCategory} (φ : m ⟶ n) [Epi φ] (i : (K.obj (op n)).I),
-      IsIso ((K.map φ.op).φ i)) ↔ ∃ s : K.Splitting, ∀ n, Mono (s.ι n) :=
-  ⟨fun h => ⟨splittingOfIsIsoComponents K h, fun n => by
-      change Mono (nondegInclusion K n)
-      exact mono_nondegInclusion K n⟩,
-    fun ⟨s, _⟩ => (split_iff_components_of_epi K).1 ⟨s⟩⟩
-
-/-- Tag 0DAU, truncated (2) iff (1) in the form of Tag 017P: the surjections of truncated simplices
-act by componentwise isomorphisms exactly when there are subobjects `N a ⟶ K_a` in every degree
-`a ≤ r` whose images under the surjections out of `a` form a coproduct decomposition of `K_a`. -/
-theorem truncated_components_of_epi_iff_exists_isColimit (r : ℕ)
-    (K : SimplicialObject.Truncated (FormalCoproduct.{w} C) r) :
-    (∀ {m n : SimplexCategory.Truncated r} (φ : m ⟶ n) [Epi φ] (i : (K.obj (op n)).I),
-      IsIso ((K.map φ.op).φ i)) ↔
-    ∃ (N : SimplexCategory.Truncated r → FormalCoproduct.{w} C) (ι : ∀ a, N a ⟶ K.obj (op a)),
-      (∀ a, Mono (ι a)) ∧ ∀ a : SimplexCategory.Truncated r, Nonempty (IsColimit
-        (Cofan.mk (K.obj (op a)) fun A : SimplicialObject.Splitting.IndexSet (op a.obj) =>
-          ι ⟨A.1.unop, (SimplexCategory.len_le_of_epi A.e).trans a.property⟩ ≫
-            K.map (ObjectProperty.homMk A.e :
-              a ⟶ ⟨A.1.unop, (SimplexCategory.len_le_of_epi A.e).trans a.property⟩).op)) := by
-  constructor
-  · intro h
-    exact ⟨truncatedSummands K, truncatedSummandInclusion K,
-      fun a => mono_truncatedNondegInclusion K a.obj.len a.property,
-      fun a => ⟨(Cofan.isColimitEquivOfEquiv (extensionIndexEquiv a).symm _)
-        (extensionDataIsColimit (truncatedExtensionData K h) a)⟩⟩
-  · rintro ⟨N, ι, -, hc⟩
-    exact (truncated_split_iff_components_of_epi r K).1
-      (isTruncatedSplit_of_extensionData (extensionDataOfIsColimit N ι fun a => (hc a).some))
 
 end Stacks.CategoryTheory.Hypercovering
 

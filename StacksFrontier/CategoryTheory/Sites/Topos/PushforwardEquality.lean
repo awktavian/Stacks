@@ -38,9 +38,8 @@ variable (J : GrothendieckTopology C) (K : GrothendieckTopology D)
 variable (A : Type u₃) [Category.{v₃} A]
 
 /-- If `u_*(f) = u_*(g)`, then `f` and `g` agree after restriction along any arrow
-`u.obj U ⟶ V`, by naturality applied to a `congrArg` on objects of the form `u.obj U`.
-This is the step of the proof of Stacks 04D9 that uses the sheaf condition on `u.obj U`; the
-lemma itself is registered on the reflection theorems below. -/
+`u.obj U ⟶ V`, by naturality applied to a `congrArg` on objects of the form `u.obj U`. -/
+@[stacks 04D9]
 lemma val_app_comp_eq_on_image_arrow
     [u.IsContinuous J K] {X Y : Sheaf K A} (f g : X ⟶ Y)
     (h : (u.sheafPushforwardContinuous A J K).map f =
@@ -78,10 +77,7 @@ lemma sheafPushforwardContinuous_faithful_of_isCoverDense
 /-- **Stacks 04D9.** If `u : C ⥤ D` is a continuous functor between sites
 which is also cover dense (i.e. every object of `D` is covered by
 images of objects of `C` under `u`), then the pushforward functor on
-sheaves `f_* : Sheaf K A ⥤ Sheaf J A` reflects monomorphisms. For sheaves of sets these are
-the injections (Stacks 00WN); the componentwise form is
-`injective_app_of_injective_sheafPushforwardContinuous_map`. -/
-@[stacks 04D9 "f_* reflects injections (monomorphisms of sheaves)"]
+sheaves `f_* : Sheaf K A ⥤ Sheaf J A` reflects monomorphisms. -/
 theorem sheafPushforwardContinuous_reflectsMonomorphisms_of_isCoverDense
     [u.IsContinuous J K] [u.IsCoverDense K] :
     (u.sheafPushforwardContinuous A J K).ReflectsMonomorphisms :=
@@ -91,10 +87,7 @@ theorem sheafPushforwardContinuous_reflectsMonomorphisms_of_isCoverDense
 /-- **Stacks 04D9.** If `u : C ⥤ D` is a continuous functor between sites
 which is also cover dense (i.e. every object of `D` is covered by
 images of objects of `C` under `u`), then the pushforward functor on
-sheaves `f_* : Sheaf K A ⥤ Sheaf J A` reflects epimorphisms. For sheaves of sets these are
-the surjections (Stacks 00WN); the local form is
-`isLocallySurjective_of_isLocallySurjective_sheafPushforwardContinuous_map`. -/
-@[stacks 04D9 "f_* reflects surjections (epimorphisms of sheaves)"]
+sheaves `f_* : Sheaf K A ⥤ Sheaf J A` reflects epimorphisms. -/
 theorem sheafPushforwardContinuous_reflectsEpimorphisms_of_isCoverDense
     [u.IsContinuous J K] [u.IsCoverDense K] :
     (u.sheafPushforwardContinuous A J K).ReflectsEpimorphisms :=

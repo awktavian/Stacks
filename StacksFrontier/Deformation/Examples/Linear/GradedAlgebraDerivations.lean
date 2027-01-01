@@ -31,10 +31,6 @@ addition of derivations.
   `Deformation.Examples.ProjectiveGradedAlgebra`: the infinitesimal automorphism group of the
   deformation category of a graded algebra is the group of degree-preserving derivations under
   addition.
-* `exists_infinitesimalAutomorphismGroupMulEquiv_pushforward_eq_smul`, in the same namespace:
-  the identification `id + εD ↦ D` carries pushforward along a rescaling `ε ↦ cε` of the dual
-  numbers to multiplication by `c`, so it is `k`-linear for the natural vector-space structure
-  of the infinitesimal automorphisms.
 
 ## Implementation notes
 
@@ -989,7 +985,7 @@ public noncomputable def infinitesimalAutomorphismGroupEquivDegreeZeroDerivation
       Multiplicative (degreeZeroDerivations grading) := by
   classical
   exact Classical.choice <| by
-    obtain ⟨E, c, hs, hm, hr, -, -⟩ := coordinates_of_lift P grading g e hpair i hi
+    obtain ⟨E, c, hs, hm, hr⟩ := coordinates_of_lift P grading g e hpair i hi
     have htop := infinitesimalAutomorphisms_eq_top
       (isDeformationCategory_deformationCategory P grading).predeformation
       x₀ xε g e hpair i hi

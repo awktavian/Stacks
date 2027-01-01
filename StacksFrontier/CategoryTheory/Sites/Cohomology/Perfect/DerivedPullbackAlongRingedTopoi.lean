@@ -37,8 +37,7 @@ what travels; it is `HasStrictlyPerfectModel` below.
   (`Stacks.Cohomology.DerivedPullbackOnRingedTopoi.derivedPullbackObjIsoOfFlat`), the degreewise
   pullback is strictly perfect by Stacks 08H3, and the target is identified with
   `(Lf^* E)|_{u(W)}` by the derived localization square
-  (`AlgebraicGeometry.RingedSite.Hom.nonempty_derivedPullbackLocalizedIso_of_noFiniteLimits`),
-  which needs no finite limits on either site.
+  (`AlgebraicGeometry.RingedSite.Hom.nonempty_derivedPullbackLocalizedIso`).
 * Carrying a strictly perfect derived model along an arrow `V ⟶ u(W)` of `C` costs nothing:
   restriction to a smaller slice is exact, so it preserves strict perfectness and carries the
   isomorphism to an isomorphism. This is what makes the covering produced in the second step
@@ -50,10 +49,7 @@ assertion of Stacks 08H6 asks for none.
 
 ## Main results
 
-* `AlgebraicGeometry.RingedSite.Hom.isPerfect_derivedPullback_of_isPerfect`: **Stacks 08H6**,
-  for any morphism of ringed sites; no finite limits are assumed on either site.
-* `AlgebraicGeometry.RingedSite.Hom.isPerfect_derivedPullback`: the same, stated for sites with
-  finite limits and a finite-limit-preserving `u`.
+* `AlgebraicGeometry.RingedSite.Hom.isPerfect_derivedPullback`: **Stacks 08H6.**
 
 ## References
 
@@ -129,7 +125,7 @@ variable {X Y : RingedSite.{0, 0, 0}} (f : RingedSite.Hom X Y)
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{0} RingCat.{0})]
   [HasSheafify X.J AddCommGrpCat.{0}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{0}]
   [HasSheafify Y.J AddCommGrpCat.{0}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{0}]
-  [hXlim : HasFiniteLimits X.C] [hYlim : HasFiniteLimits Y.C] [hulim : PreservesFiniteLimits f.u]
+  [HasFiniteLimits X.C] [HasFiniteLimits Y.C] [PreservesFiniteLimits f.u]
   [∀ U : X.C, HasSheafify (X.J.over U) AddCommGrpCat.{0}]
   [∀ U : X.C, (X.J.over U).WEqualsLocallyBijective AddCommGrpCat.{0}]
   [∀ U : Y.C, HasSheafify (Y.J.over U) AddCommGrpCat.{0}]
@@ -245,7 +241,7 @@ private theorem hasStrictlyPerfectModel_image
         ((SheafOfModules.overFunctor.{0}
           (Stacks.SheafOfModules.Tensor.ringSheaf Y.O) W).mapDerivedCategory.obj E) ≅
       DerivedCategory.Q.obj (X.restrictComplex K' (f.u.obj W)) :=
-    (f.nonempty_derivedPullbackLocalizedIso_of_noFiniteLimits W E).some ≪≫
+    (f.nonempty_derivedPullbackLocalizedIso W E).some ≪≫
       (restrictComplexIsoOfIso X e' (f.u.obj W)).symm
   exact ⟨(pullbackComplex (f.localized W).toRingedToposSiteHom).obj P₀, hSP,
     ⟨eFlat.symm ≪≫
@@ -266,14 +262,11 @@ Stacks 08H2 makes the objects `u(W)` cover the final object of `Sh(C)`, and
 `CategoryTheory.GrothendieckTopology.coversTop_obj_subtype` refines that covering to the `u(W)`
 over which `K` carries a strictly perfect derived model. Over such an object the pullback of the
 model is a strictly perfect derived model of `(Lf^* E)|_{u(W)}`
-(`hasStrictlyPerfectModel_image`, through the derived localization square
-`AlgebraicGeometry.RingedSite.Hom.nonempty_derivedPullbackLocalizedIso_of_noFiniteLimits`), and
-it descends along any arrow into `u(W)` by exactness of restriction
-(`hasStrictlyPerfectModel_of_hom`), which is what the arrows of that covering supply; Stacks
-08G6 (1) assembles. -/
-@[stacks 08H6 "for a morphism of ringed sites in the sense of 00X1, with no finite limits on
-  either site"]
-theorem Hom.isPerfect_derivedPullback_of_isPerfect
+(`hasStrictlyPerfectModel_image`), and it descends along any arrow into `u(W)` by exactness of
+restriction (`hasStrictlyPerfectModel_of_hom`), which is what the arrows of that covering
+supply; Stacks 08G6 (1) assembles. -/
+@[stacks 08H6]
+theorem Hom.isPerfect_derivedPullback
     (E : DerivedCategory
       (SheafOfModules.{0} (Stacks.SheafOfModules.Tensor.ringSheaf (ringedTopos Y).O)))
     (hE : Y.IsPerfect E) :

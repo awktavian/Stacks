@@ -21,7 +21,7 @@ It is proved for every morphism by
 `Stacks.EtaleCohomology.pullbackPreservesLocallyFiniteTorDimension` of
 the sibling module `ConstructibleComplexes.PullbackFiniteTorStalkwise`,
 where Tag 0963 is registered on
-`Stacks.EtaleCohomology.isConstructible_and_locallyHasFiniteTorDimension_derivedPullback`.
+`Stacks.EtaleCohomology.constructibleFiniteTorDerivedCategoryPullback_unconditional`.
 
 ## Main definitions
 
@@ -35,7 +35,7 @@ where Tag 0963 is registered on
   category of modules.
 * `Stacks.EtaleCohomology.constructibleFiniteTorDerivedCategoryPullback`: the statement of
   Tag 0963 with its finite-Tor-dimension half taken as a hypothesis; the tag itself is registered
-  on `Stacks.EtaleCohomology.isConstructible_and_locallyHasFiniteTorDimension_derivedPullback`.
+  on `Stacks.EtaleCohomology.constructibleFiniteTorDerivedCategoryPullback_unconditional`.
 
 Part (1) of Tag 0962 is the same statement at an étale morphism; it is
 `Stacks.EtaleCohomology.constructibleFiniteTorDerivedCategoryEtalePullback_unconditional` of

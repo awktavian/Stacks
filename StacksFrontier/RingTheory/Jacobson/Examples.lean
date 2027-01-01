@@ -65,7 +65,6 @@ spectrum to the generic point of `Spec ℤ`, which is not closed.
 * `nonempty_ringEquiv_rat`: `ℤ_{(2)}[1/2] ≃+* ℚ`.
 * `comap_closedPoint_eq_genericPoint`: `Spec ℚ ⟶ Spec ℤ_{(2)}[1/2] ⟶ Spec ℤ_{(2)}` sends the closed
   point to the generic point.
-* `comap_closedPoint_not_isClosed`: that image is not closed in `Spec ℤ_{(2)}`.
 * `specMapZQ_specQPoint_eq_genericPoint`: `Spec ℚ ⟶ Spec ℤ` sends the point of `Spec ℚ` to the
   generic point.
 * `specMapLoc_specLocPoint_not_isClosed`: the image of the closed point of `Spec ((ℤ ∖ {0})⁻¹ ℤ)`
@@ -267,28 +266,6 @@ theorem isField_of_isDomain_finite_maximalIdeal
   rw [hjac] at hp_mem
   exact hp_ne (Ideal.mem_bot.mp hp_mem)
 
-/-- A local ring with at least two prime ideals is not a Jacobson ring: in a local ring the
-Jacobson radical of every proper ideal is the maximal ideal, so a Jacobson local ring has the
-maximal ideal as its only prime. -/
-@[stacks 00G5 "local ring with at least two prime ideals"]
-theorem not_isJacobsonRing_of_isLocalRing_of_isPrime_ne
-    {R : Type*} [CommRing R] [IsLocalRing R] {p q : Ideal R} [p.IsPrime] [q.IsPrime]
-    (hpq : p ≠ q) : ¬ IsJacobsonRing R := by
-  intro hR
-  have hp := isJacobsonRing_iff_prime_eq.mp hR p inferInstance
-  have hq := isJacobsonRing_iff_prime_eq.mp hR q inferInstance
-  rw [IsLocalRing.jacobson_eq_maximalIdeal p ‹p.IsPrime›.ne_top] at hp
-  rw [IsLocalRing.jacobson_eq_maximalIdeal q ‹q.IsPrime›.ne_top] at hq
-  exact hpq (hp.symm.trans hq)
-
-/-- A discrete valuation ring is not a Jacobson ring: its prime ideals `(0)` and the maximal
-ideal are distinct. -/
-@[stacks 00G5 "discrete valuation ring"]
-theorem not_isJacobsonRing_of_isDiscreteValuationRing
-    {R : Type*} [CommRing R] [IsDomain R] [IsDiscreteValuationRing R] : ¬ IsJacobsonRing R :=
-  not_isJacobsonRing_of_isLocalRing_of_isPrime_ne (p := ⊥) (q := IsLocalRing.maximalIdeal R)
-    (IsDiscreteValuationRing.not_a_field R).symm
-
 end
 
 @[expose] public section
@@ -392,14 +369,13 @@ instance isFractionRing_stacksR_at_2 : IsFractionRing ℤ StacksR_at_2 := by
       (mem_nonZeroDivisors_iff_ne_zero.mp hx)⟩
 
 /-- `ℤ_{(2)}[1/2]` is isomorphic to `ℚ` as a ring. -/
-@[stacks 00G7 "R_2 ≅ ℚ"]
+@[stacks 00G7]
 theorem nonempty_ringEquiv_rat : Nonempty (StacksR_at_2 ≃+* ℚ) :=
   ⟨(IsLocalization.algEquiv (nonZeroDivisors ℤ) StacksR_at_2 ℚ).toRingEquiv⟩
 
 /-- For any ring isomorphism `e : ℤ_{(2)}[1/2] ≃+* ℚ`, the composite
 `Spec ℚ → Spec ℤ_{(2)}[1/2] → Spec ℤ_{(2)}` sends the closed point of `Spec ℚ` to the generic point
 `⟨⊥, _⟩` of `Spec ℤ_{(2)}`. -/
-@[stacks 00G7 "R → R_2 maps the closed point of Spec(ℚ) to the generic point of Spec(R)"]
 theorem comap_closedPoint_eq_genericPoint (e : StacksR_at_2 ≃+* ℚ) :
     PrimeSpectrum.comap (algebraMap StacksZ2loc StacksR_at_2)
       (PrimeSpectrum.comap (e : StacksR_at_2 →+* ℚ) (IsLocalRing.closedPoint ℚ)) =

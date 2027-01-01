@@ -48,19 +48,18 @@ Let `X` be a topological space.
    surjective (resp. injective) maps of sheaves, and are exactly those maps which are
    surjective (resp. injective) on all the stalks.
 
-The words are those of Stacks tag 007U: a map of presheaves of sets is injective
-(resp. surjective) if it is injective (resp. surjective) on every open set (007U (2), (3));
-a map of sheaves of sets is injective if it is injective on every open set (007U (4)), and
-surjective if every section is locally in the image (007U (5)), which is
-`TopCat.Presheaf.IsLocallySurjective` (see
-`SheafInjectiveSurjective.isLocallySurjective_iff_exists_cover`).
+Here a "surjective map of presheaves" means a map that is surjective on every open
+set (equivalently, the underlying natural transformation is componentwise surjective),
+and similarly for injective.  For sheaves, the canonical Stacks Project notion of a
+"surjective map of sheaves" is one whose induced maps on all stalks are surjective
+(see Stacks tag 008Q); the Stacks notion of "injective map of sheaves" is one whose
+induced maps on every open set are injective, which by part (2) below is equivalent to
+injectivity on all stalks.
 
 The formalization below works with sheaves and presheaves of types on a bundled
 topological space `X : TopCat.{u}`.
 
-The complete statement is `presheaf_sheaf_epi_mono_iff_surjective_injective`, which carries
-the tag; `StacksDefinitionInjective` is the earlier bundle without the clause "epimorphisms
-of sheaves are the surjective maps of sheaves".
+The four iff statements are bundled at the end as `StacksDefinitionInjective`.
 -/
 
 @[expose] public section
@@ -131,15 +130,14 @@ Let `X : TopCat`.
      iff `f` is injective on every stalk;
    - `f` is an epimorphism iff `f` is surjective on every stalk.
 
-The Stacks notion of "injective map of sheaves" is "injective on every open set"
-(Stacks 007U (4)), so the third conjunct says the monomorphisms of sheaves are the injective
-maps of sheaves.  The Stacks notion of "surjective map of sheaves" is "locally surjective"
-(Stacks 007U (5)), not "surjective on every stalk"; the clause that the epimorphisms of
-sheaves are the surjective maps of sheaves is not among these conjuncts.  The complete
-statement of Stacks 0H7H, with that clause, is
-`presheaf_sheaf_epi_mono_iff_surjective_injective`.
+The Stacks notion of "injective map of sheaves" is "injective on every open set", and the
+Stacks notion of "surjective map of sheaves" is "surjective on every stalk"
+(cf. Stacks tag 008Q).  With those Stacks definitions, the two parts above show that
+in `Sh(X)` the epimorphisms are exactly the surjective maps of sheaves and the
+monomorphisms are exactly the injective maps of sheaves.
 -/
-@[sga "4 IV 6.4.3" "sheaves on a space",
+@[stacks 0H7H,
+  sga "4 IV 6.4.3" "sheaves on a space",
   sga "3 I 1.2" "special case",
   sga "4 IV 8.4.1" "fourth conjunct"]
 theorem StacksDefinitionInjective :

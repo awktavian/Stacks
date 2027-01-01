@@ -79,9 +79,6 @@ stable under composition in a tower.
   `IsDiscreteValuationRing`: the three permanence properties of unramified extensions with
   respect to `A`.
 * `IsDiscreteValuationRing.isUnramifiedIn_comp`: unramifiedness over a prime composes in a tower.
-* `IsDiscreteValuationRing.isUnramifiedWithRespectTo_trans`: if `L/K` is unramified with respect
-  to `A` and `M/L` is unramified with respect to every localization `B_𝔪` of the integral closure
-  `B` of `A` in `L` at a maximal ideal, then `M/K` is unramified with respect to `A`.
 
 ## Implementation notes
 
@@ -97,12 +94,11 @@ and total predicates are transparent abbreviations of `Stacks.KummerExtension.Is
 `Stacks.KummerExtension.IsTotallyRamified`. Containment of field extensions is represented by
   compatible
 algebra structures and scalar towers; the common overextension is not required to be a specified
-compositum, in accordance with the source. Unramifiedness in a tower is proved in two forms: for
-an arbitrary tower of commutative rings and a prime of the base (`isUnramifiedIn_comp`), and in the
-source's terms (`isUnramifiedWithRespectTo_trans`), where `B_𝔪` is `Localization.AtPrime 𝔪`,
-made a subring of `L` by `localizationAtPrimeAlgebra`. The latter goes through formal
-unramifiedness of the integral closures, using that the localization of the integral closure of
-`A` in `M` at `B ∖ 𝔪` is the integral closure of `B_𝔪` in `M`.
+compositum, in accordance with the source. Unramifiedness in a tower is stated for an arbitrary
+tower of commutative rings and a prime of the base: applying it to the integral closures and the
+maximal ideal of `A` gives the source statement, since
+`Algebra.isUnramifiedAt_iff_map_eq` identifies the local condition in `Algebra.IsUnramifiedIn`
+with ramification index one together with separability of the residue field extension.
 
 ## References
 
@@ -867,10 +863,8 @@ theorem isUnramifiedWithRespectTo_of_tower_and_exists_isGalois_and_common_extens
 /-! ### Unramifiedness in a tower -/
 
 /-- If `p` is unramified in `B` and `C` is unramified over every prime of `B` lying over `p`,
-then `p` is unramified in `C`. This is the transitivity of unramifiedness over a prime for an
-arbitrary tower of commutative rings, stated with `Algebra.IsUnramifiedIn`; the statement of
-Stacks 0EXS in terms of `IsUnramifiedWithRespectTo` is `isUnramifiedWithRespectTo_trans`. -/
-@[sga "1 I 10.4" "(ii) transitivity"]
+then `p` is unramified in `C`. -/
+@[stacks 0EXS, sga "1 I 10.4" "(ii) transitivity"]
 theorem isUnramifiedIn_comp
     (A B C : Type*) [CommRing A] [CommRing B] [CommRing C]
     [Algebra A B] [Algebra B C] [Algebra A C] [IsScalarTower A B C]

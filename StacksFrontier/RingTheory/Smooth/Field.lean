@@ -77,12 +77,11 @@ reducedness (Lemmas 00TT, 04KN, 030W, 00TV and 00TG); identifying `S_{(0)}` with
 the base change `S ⊗_R K`, the passage to a nonzero `g ∈ S`, and the reduction to finite
 presentation (Lemma 00FG).
 
-For the formal-smoothness form two hypotheses of Lemma 07ND are not used, both because Lemma 0321
-is an equivalence for an arbitrary field extension. `Algebra.FiniteType R S` is not needed there:
-finite generation of `L/K` plays no role once separability is characterized by formal smoothness
-rather than by the existence of a separating transcendence basis; it is used for Definition 00TB,
-through Lemma 00FG. `IsDomain R` is not needed either, being implied by `IsFractionRing R K` with
-`K` a field. Both are kept, matching the statement of Stacks 07ND.
+Two hypotheses of Lemma 07ND are not used, both because Lemma 0321 is an equivalence for an
+arbitrary field extension. `Algebra.FiniteType R S` is not needed: finite generation of `L/K` plays
+no role once separability is characterized by formal smoothness rather than by the existence of a
+separating transcendence basis. `IsDomain R` is not needed either, being implied by
+`IsFractionRing R K` with `K` a field. Both are kept, matching the statement of Stacks 07ND.
 
 The fraction fields are abstract: `K` and `L` are any fields with `IsFractionRing R K` and
 `IsFractionRing S L`, rather than the models `FractionRing R` and `FractionRing S`, and the

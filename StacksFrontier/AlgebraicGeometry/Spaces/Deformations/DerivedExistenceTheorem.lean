@@ -21,24 +21,19 @@ This file states that property and reads it off the maps `τₙ : Ljₙ^* K ⟶ 
 
 ## Main definitions
 
-* `SeparatedDerivedExistenceSystem.IsPseudoCoherentOnLimit`: pseudo-coherence, in the sense of
-  Stacks 08FT,
+* `DerivedExistenceSystem.IsPseudoCoherentOnLimit`: pseudo-coherence, in the sense of Stacks 08FT,
   of an object of `D(𝒪_X)`.
-* `SeparatedDerivedExistenceSystem.IsCompatibleRestriction`: a family of maps `Ljₙ^* K ⟶ Kₙ`
-  satisfies
+* `DerivedExistenceSystem.IsCompatibleRestriction`: a family of maps `Ljₙ^* K ⟶ Kₙ` satisfies
   `ψₙ = (Ljₙ^* ≅ Liₙ^* Ljₙ₊₁^*) ≫ Liₙ^* ψₙ₊₁ ≫ φₙ` for every `n`.
 
 ## Main results
 
-* `SeparatedDerivedExistenceSystem.isCompatibleRestriction_coheratorLimitPullbackMap`: the maps `τₙ`
-  are
+* `DerivedExistenceSystem.isCompatibleRestriction_coheratorLimitPullbackMap`: the maps `τₙ` are
   compatible with the `φₙ`, given that the composition isomorphism of derived pullbacks is
   conjugate to the composition isomorphism of the tower.
-* `SeparatedDerivedExistenceSystem.exists_iso_isCompatibleRestriction_of_isIso`: if moreover every
-  `τₙ` is
+* `DerivedExistenceSystem.exists_iso_isCompatibleRestriction_of_isIso`: if moreover every `τₙ` is
   invertible, then `Kₙ = K ⊗^L 𝒪_{Xₙ}` compatibly with the `φₙ`.
-* `SeparatedDerivedExistenceSystem.exists_isPseudoCoherent_of_isIso`: if moreover `K` is
-  pseudo-coherent,
+* `DerivedExistenceSystem.exists_isPseudoCoherent_of_isIso`: if moreover `K` is pseudo-coherent,
   the conclusion of Stacks 0DIQ holds.
 
 ## References
@@ -60,7 +55,7 @@ namespace AlgebraicGeometry.Space
 
 namespace SeparatedDerivedExistenceSystem
 
-variable (D : SeparatedDerivedExistenceSystem.{u})
+variable (D : DerivedExistenceSystem.{u})
 
 /-- **Pseudo-coherence on `X`**, in the sense of Stacks 08FT, of an object of `D(𝒪_X)`: the
 counterpart on `X` of `AlgebraicGeometry.Space.IsPseudoCoherentOn` on the `Xₙ`, at the same

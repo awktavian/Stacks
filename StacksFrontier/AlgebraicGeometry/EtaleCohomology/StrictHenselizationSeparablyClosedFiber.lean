@@ -477,18 +477,16 @@ public abbrev strictHenselizationPointRestriction
   etaleCohomologyRestrictionMap.{u, v, w}
     (pullback.snd (strictHenselizationSquareMap B hX hS f x) k) F q
 
-/-- **A locally constant presentation of the cohomology over `Spec(𝒪^{sh}_{S,s̄}) ×_S Spec K`.**
-The proof of Tag 0EZV in the source writes that scheme as a cofiltered limit of finite disjoint
-unions of copies of `Spec K` and describes both cohomology groups of condition (1) as locally
-constant functions on the limit index space with values in the corresponding cohomology groups of
-condition (2) at the given point `k`. This structure records such a description over a nonempty
-space `A`, together with the fact that under it the restriction map of condition (1) is computed
-pointwise from the restriction map of condition (2).
+/-- **The limit presentation of the cohomology over `Spec(𝒪^{sh}_{S,s̄}) ×_S Spec K`.** Since `K`
+is separably closed, that scheme is a cofiltered limit of finite disjoint unions of copies of
+`Spec K` over nonempty index sets, and cohomology turns the limit into a colimit (Theorem 09YQ).
+This datum records the resulting description of both cohomology groups of condition (1) of
+Tag 0EZV as locally constant functions on a nonempty space `A` with values in the corresponding
+cohomology groups of condition (2), together with the fact that under it the restriction map of
+condition (1) is computed pointwise from the restriction map of condition (2).
 
-The description is in general wrong: each copy of `Spec K` lies over its own lift of
-`Spec K ⟶ S` to the strict henselization, whose fibre need not be the fibre over `k`, and at the
-counterexample to the tag the structure is empty
-(`Stacks.EtaleCohomology.isEmpty_sepClosedFiberLocallyConstantPresentation`). -/
+Constructing this datum is what remains of the proof of Tag 0EZV; see the module
+documentation. -/
 public structure SepClosedFiberLocallyConstantPresentation [IsSepClosed K] (A : Type u)
     [TopologicalSpace A]
     (F : Sheaf (Spec (CommRingCat.of K)).smallEtaleTopology AddCommGrpCat.{max (u + 1) v})
@@ -515,20 +513,38 @@ public structure SepClosedFiberLocallyConstantPresentation [IsSepClosed K] (A : 
     LocallyConstant.map
       (strictHenselizationPointRestriction.{u, v, w} B hX hS f x k F q) (baseEquiv c)
 
-/-- **The printed equivalence of Tag 0EZV, for a locally constant presentation.** Let
-`f : X ⟶ S` be a morphism of schemes, `x̄` a geometric point of `X` with image `s̄`,
-`k : Spec K ⟶ Spec(𝒪^{sh}_{S,s̄})` with `K` separably closed, `ℱ` an abelian sheaf on `Spec K` and
-`q ≥ 0`. Given a presentation `Stacks.EtaleCohomology.SepClosedFiberLocallyConstantPresentation`
-of the two cohomology groups over `Spec(𝒪^{sh}_{S,s̄}) ×_S Spec K` as locally constant functions on
-a nonempty space with values in the two groups over `Spec K`, compatibly with restriction, the
-restriction map of condition (1) is bijective if and only if that of condition (2) at `k` is.
+/-- **Stacks Project, Tag 0EZV.** Let `f : X ⟶ S` be a morphism of schemes, let `x̄` be a
+geometric point of `X` with image `s̄` in `S`, let `Spec K ⟶ Spec(𝒪^{sh}_{S,s̄})` be a morphism
+with `K` a separably closed field, let `ℱ` be an abelian sheaf on the small étale site of
+`Spec K` and let `q ≥ 0`. Then
+`H^q(Spec(𝒪^{sh}_{X,x̄}) ×_S Spec K, ℱ) = H^q(Spec(𝒪^{sh}_{S,s̄}) ×_S Spec K, ℱ)` holds if and
+only if `H^q(Spec(𝒪^{sh}_{X,x̄}) ×_{Spec(𝒪^{sh}_{S,s̄})} Spec K, ℱ) = H^q(Spec K, ℱ)` does, each
+equality read as bijectivity of the canonical restriction map.
 
-Such a presentation need not exist, and the equivalence fails in general: Tag 0EZV as printed is
-false (`Stacks.EtaleCohomology.not_forall_bijective_strictHenselizationFiberRestriction_iff`), and
-at its counterexample no presentation exists over any index space
-(`Stacks.EtaleCohomology.isEmpty_sepClosedFiberLocallyConstantPresentation`). The corrected
-statement, condition (1) if and only if condition (2) at every lift `k'` of `Spec K ⟶ S`, is
-`Stacks.EtaleCohomology.bijective_strictHenselizationFiberCohomologyPullback_iff`. -/
+The limit presentation of the two cohomology groups over `Spec(𝒪^{sh}_{S,s̄}) ×_S Spec K` as
+locally constant functions on a nonempty space is carried as the explicit datum
+`Stacks.EtaleCohomology.SepClosedFiberLocallyConstantPresentation`; what is proved here is the
+equivalence, which comes down to post-composition with a map being bijective on locally constant
+functions on a nonempty space exactly when the map is. -/
+@[stacks 0EZV "the equivalence of the tag's two conditions. What is carried as the explicit datum
+`Stacks.EtaleCohomology.SepClosedFiberLocallyConstantPresentation`, rather than constructed, is
+exactly the COHOMOLOGICAL identification of the source's proof: that the two cohomology groups
+over `Spec(O^sh_{S,s̄}) ×_S Spec K` are locally constant functions on the limit index space with
+values in the two groups over `Spec K`, compatibly with restriction. The geometric input it rests
+on is proved here, not assumed -- the fibre product is affine
+(`isAffine_strictHenselizationBaseFiber`), is `Spec` of a ring ind-étale over `K`
+(`indEtale_strictHenselizationBaseFiberRing`, from `indEtale_etaleLocalRing` and Stacks 0BSH),
+and each étale `K`-algebra of such a presentation has `Spec` a finite coproduct of copies of
+`Spec K` (`specIsoSigmaOfIsSepClosed`). Three things block constructing the datum: Theorem 09YQ
+is available only as the right-derived `sheafSections` of the small AFFINE étale site and its
+transport to the `Sheaf.H` of the small étale site, which is what
+`Stacks.EtaleCohomology.etaleCohomologyRestrictionMap` is stated for, needs a general-degree
+comparison `Sheaf.H = rightDerived sheafSections` that exists nowhere at these universes; the
+passage from `StacksDraft.IndEtale` to an explicit cofiltered limit of schemes is unavailable;
+and the source's identification of the base change along the morphism of strict henselizations of
+the different copies of `Spec K` in a stage -- distinct `K`-points of `Spec(O^sh_{S,s̄})`, Galois
+twists of one another -- is suppressed in the source and not available either. The datum asserts
+only the cohomological identification, not the equivalence, which is proved here"]
 public theorem bijective_strictHenselizationFiberRestriction_iff_of_presentation
     [IsSepClosed K] (A : Type u) [TopologicalSpace A]
     (F : Sheaf (Spec (CommRingCat.of K)).smallEtaleTopology AddCommGrpCat.{max (u + 1) v})

@@ -2,8 +2,6 @@ module
 
 public import StacksFrontier.RingTheory.LocalIso.IdentifiesLocalRings
 public import Mathlib.RingTheory.LocalIso
-public import Mathlib.AlgebraicGeometry.OpenImmersion
-public import Mathlib.AlgebraicGeometry.GammaSpecAdjunction
 public import Mathlib.RingTheory.Localization.AtPrime.Basic
 public import StacksCore.Tactic.StacksAttribute
 

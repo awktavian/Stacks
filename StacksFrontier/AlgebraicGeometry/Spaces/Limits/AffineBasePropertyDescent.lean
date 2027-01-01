@@ -21,15 +21,13 @@ This file proves that flatness and a bound on the relative dimension descend fro
 `AlgebraicGeometry.Space.ChartsBounded` hypothesis.
 
 The two statements are the affine-base forms of the last sentence of Stacks 08K0 and of
-Stacks 0D4K. Both tags are already registered on the statements for a system of algebraic
-spaces: Stacks 08K0 on `AlgebraicGeometry.Space.MorphismDescentSystem.exists_isFlat_mapAt`, and
-Stacks 0D4K, under the chapter's convention of Section 70.2 (tag 07SD) with no bound on the
-index, on
-`MorphismDescentSituation.exists_hasRelativeDimensionLE_mapAt_of_siteContainsBaseChangeLimits`
-in `AlgebraicGeometry.Space`. The declarations here are a different, incomparable reading of the
-same two tags (the base system is a system of affine objects of the site rather than a system of
-algebraic spaces, but the index category is unrestricted), so they carry no `@[stacks]`
-attribute of their own.
+Stacks 0D4K. Both tags are already registered, in the bounded
+`AlgebraicGeometry.Space.MorphismDescentSystemOfChartsBounded` form, on
+`AlgebraicGeometry.Space.MorphismDescentSystemOfChartsBounded.exists_isFlat_mapAt` and
+`AlgebraicGeometry.Space.MorphismDescentSystemOfChartsBounded.exists_hasRelativeDimensionLE_mapAt`;
+the declarations here are a different, incomparable reading of the same two tags (the base system
+is a system of affine objects of the site rather than a system of algebraic spaces, but the index
+category is unrestricted), so they carry no `@[stacks]` attribute of their own.
 
 ## Main results
 

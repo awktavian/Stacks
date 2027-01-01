@@ -400,13 +400,11 @@ immersion into affine space of [Stacks, Tag 04II], and the affine case it calls 
 `AffineChartFlatteningCentreUnderSourceHypotheses.of_compactSpace`, itself proved from
 [Stacks, Tag 0811]. -/
 @[stacks 081R "the conclusion in full -- the strict transform flat AND of finite presentation -- \
-under exactly the source's hypotheses (1) and (2). The affine case of the flatness assertion of \
-[Stacks, Tag 0815] is proved inside, from hypothesis (2), by \
-`AlgebraicGeometry.AffineChartFlatteningCentre.of_affineCase` (through the immersion into affine \
-space of [Stacks, Tag 04II] and \
-`AlgebraicGeometry.AffineChartFlatteningCentreUnderSourceHypotheses.of_compactSpace`, proved from \
-[Stacks, Tag 0811]); the finite-presentation clause comes from the flatness clause by \
-[Stacks, Tag 081N]"]
+under exactly the source's hypotheses (1) and (2): the affine case of the \
+flatness assertion of [Stacks, Tag 0815] that the proof consumes is \
+`AlgebraicGeometry.AffineChartFlatteningCentreUnderSourceHypotheses.of_compactSpace`, \
+itself proved from \
+[Stacks, Tag 0811]"]
 theorem exists_isAdmissibleBlowup_flat_finitePresentation_strictTransform_of_affineCase
     [CompactSpace S] [QuasiSeparatedSpace S] [LocallyOfFiniteType f] [QuasiCompact f]
     [QuasiSeparated f] (U : S.Opens) (hU : IsCompact (U : Set S)) (hflat : Flat (f ∣_ U))

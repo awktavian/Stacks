@@ -35,9 +35,7 @@ it below. When `A` is a field the numerical assertions are vacuous, since `𝔪_
 nonzero element, and `B` has `(0)` for its only maximal ideal.
 
 The numerical assertions rest on two further results of the source, both of them already proved
-in this repository. Stacks 02MJ is
-`finite_maximalSpectrum_and_ordInt_norm_eq_finsum_inertiaDeg_mul_ordInt` at the end of this file,
-whose norm formula is `ord_norm_eq_sum_inertiaDeg_mul_ord` in
+in this repository. Stacks 02MJ is `ord_norm_eq_sum_inertiaDeg_mul_ord` in
 `StacksFrontier/RingTheory/OrderOfVanishing/Norm.lean`: for `A ⊆ B` a finite extension of domains,
 `ord_A(Nm_{L/K}(y)) = ∑_𝔪 [κ(𝔪) : κ(𝔪_A)] ord_{B_𝔪}(y)`. Stacks 00QB is
 `quasiFinite_exists_finite_subalgebra` in `StacksFrontier/RingTheory/ZariskisMainTheorem.lean`,
@@ -835,10 +833,6 @@ points", and each missing point contributes a positive term to the exact count f
 * `Ring.finite_maximalSpectrum_and_sum_inertiaDeg_mul_ord_le_and_eq_iff_finite`: the three
   assertions of the tag — `B` is semi-local, the inequality above, and equality if and only if
   `A → B` is finite.
-* `finite_maximalSpectrum_and_ordInt_norm_eq_finsum_inertiaDeg_mul_ordInt` (Stacks 02MJ): for
-  `A ⊆ B` a finite extension of domains, `B` is semi-local and
-  `ord_A(Nm_{L/K}(y)) = ∑ᵢ [κ(𝔪ᵢ) : κ(𝔪_A)] · ord_{B_{𝔪ᵢ}}(y)`, under the source's hypotheses
-  only.
 
 ## Implementation notes
 
@@ -903,7 +897,6 @@ against the left side `2`, and `A → B'` is not finite.
 ## References
 
 * [StackProject 02MM](https://stacks.math.columbia.edu/tag/02MM)
-* [StackProject 02MJ](https://stacks.math.columbia.edu/tag/02MJ)
 -/
 
 @[expose] public section

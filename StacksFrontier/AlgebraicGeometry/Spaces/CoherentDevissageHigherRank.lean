@@ -58,9 +58,7 @@ All of that is carried out here, as
 * `AlgebraicGeometry.Space.forall_property_idealPushforward`, the Noetherian induction itself,
   run over the closed subsets of `|X|` — a Noetherian topological space because `X` is a
   Noetherian algebraic space — and indexed by the support of `i_*I`.
-* `AlgebraicGeometry.Space.property_of_integralWitness_and_twoOutOfThree`, the dévissage of
-  Stacks 08AN over three carried inputs.  Stacks 08AN itself is
-  `AlgebraicGeometry.Space.property_of_isCoherent_of_integralWitness`.
+* `AlgebraicGeometry.Space.property_of_integralWitness_and_twoOutOfThree`, **Stacks 08AN**.
 
 Stacks 08AN is therefore not a specialization of Stacks 07US: it is a genuine strengthening of
 it, in that hypothesis (2) of 07US is *concluded* from the weaker (2) and (3) above by an
@@ -146,8 +144,7 @@ the support of a direct image along a closed immersion is the image of the suppo
   proof, the comparison of two quasi-coherent sheaves of ideals on `Z` through their meet.
 * `AlgebraicGeometry.Space.existsIdealInjectionDevissageStep`: **Stacks 07UQ** in the shape the
   minimal-subspace step consumes.
-* `AlgebraicGeometry.Space.property_of_integralWitness_and_twoOutOfThree` is the dévissage of
-  Stacks 08AN over three carried inputs.
+* `AlgebraicGeometry.Space.property_of_integralWitness_and_twoOutOfThree` is **Stacks 08AN**.
 
 ## References
 
@@ -840,8 +837,7 @@ theorem forall_property_idealPushforward (hZtop : B.Contains (⊤_ Scheme.{u}))
 
 /-! ### Stacks 08AN -/
 
-/-- **The dévissage of Stacks 08AN, over three carried inputs.**  Let `X` be a Noetherian
-algebraic space over a scheme `S`
+/-- **Stacks Project, Tag 08AN.**  Let `X` be a Noetherian algebraic space over a scheme `S`
 and let `P` be a property of coherent `𝒪_X`-modules such that
 
 1. for a short exact sequence of coherent modules, if two out of three terms have `P` then so
@@ -876,6 +872,12 @@ The hypothesis `hzero` is not in the source's list and cannot be dropped, for th
 recorded at the library's Stacks 07US: on an algebraic space with no points the property
 `fun _ => False` satisfies the source's three conditions while the zero module is coherent and
 does not have it. -/
+@[stacks 08AN "the dévissage principle in its higher-rank form: the Noetherian induction, the \
+minimal-subspace step, the support of a nonzero ideal direct image, the ideal-intersection \
+paragraph and 07UQ in the shape the step consumes, from 07US, 07UR and 07UQ, carrying the \
+conclusion of 07UR, the coherence clause of 07UH for the direct image of a quasi-coherent \
+sheaf of ideals, and 07UQ's own two inputs: 07U0's module on the support and the surjectivity \
+half of 07UM"]
 theorem property_of_integralWitness_and_twoOutOfThree (hZtop : B.Contains (⊤_ Scheme.{u}))
     (X : AlgebraicSpaces B S hS) (hX : IsNoetherian B S hS hZtop X.obj)
     (hdev : ∀ M : Modules.{u, u} B S hS X.obj X.property, IsCoherent B S hS X.obj X.property M →

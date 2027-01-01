@@ -12,12 +12,10 @@ public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.ToposPushforwardMo
 
 A morphism of ringed topoi `(f, f^♯) : (Sh(C), O_C) ⟶ (Sh(D), O_D)` is a morphism of topoi
 `f` together with a map of sheaves of rings `f^♯ : O_D ⟶ f_* O_C` (equivalently, by
-adjunction, `f⁻¹ O_D ⟶ O_C`); that notion is `AlgebraicGeometry.RingedToposHom`
-(Stacks 01D3). `AlgebraicGeometry.RingedToposSiteHom` below is a site-level variant: its
-geometric datum is only a continuous functor `u : D.C ⥤ C.C` between the underlying sites,
-with no exactness condition on `u_s`, so on its own it is neither a morphism of ringed topoi nor
-a morphism of ringed sites. `toToposHom` produces the underlying morphism of topoi only under
-the additional hypothesis that `u` is a morphism of sites (Stacks 00XC).
+adjunction, `f⁻¹ O_D ⟶ O_C`). `AlgebraicGeometry.RingedToposSiteHom` below presents the
+geometric morphism by a continuous functor `u : D.C ⥤ C.C` between the underlying sites,
+which is the `Stacks 01D3`-morphism of the associated *ringed sites*; `toToposHom` produces
+the underlying morphism of topoi once `u` is a morphism of sites.
 
 For such a morphism the pushforward and the pullback of sheaves of modules
 (`Stacks 03D6`) are Mathlib's `SheafOfModules.pushforward` and `SheafOfModules.pullback`
@@ -28,12 +26,10 @@ with the sheafification of the presheaf-level extension of scalars
 
 ## Main definitions
 
-* `AlgebraicGeometry.RingedToposSiteHom`: a site-level variant of a morphism of ringed topoi:
-  a continuous functor between the underlying sites together with the structure map
-  `O_D ⟶ f_* O_C`.
-* `AlgebraicGeometry.RingedToposSiteHom.comp`: composition of such site-level morphisms.
-* `AlgebraicGeometry.RingedToposSiteHom.toToposHom`: the underlying morphism of topoi, given
-  that the continuous functor is a morphism of sites.
+* `AlgebraicGeometry.RingedToposSiteHom`: a morphism of ringed topoi, presented by a continuous
+  functor between the underlying sites together with the structure map `O_D ⟶ f_* O_C`.
+* `AlgebraicGeometry.RingedToposSiteHom.comp`: composition of morphisms of ringed topoi.
+* `AlgebraicGeometry.RingedToposSiteHom.toToposHom`: the underlying morphism of topoi.
 * `AlgebraicGeometry.RingedToposSiteHom.pushforwardTopos`: pushforward of sheaves of modules.
 * `AlgebraicGeometry.RingedToposSiteHom.pullbackTopos`: pullback of sheaves of modules.
 
@@ -97,11 +93,11 @@ namespace RingedToposSiteHom
 variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w}}
   {Z : RingedSite.{u'', v'', w}}
 
-/-- Composition of site-level morphisms of ringed topoi, following the rule of Stacks 01D3 (3):
-the underlying continuous functors compose, and the structure map is
+/-- **Stacks 01D3, part (3).** Composition of morphisms of ringed topoi: the underlying
+continuous functors compose, and the structure map is
 `O_Z ⟶ g_* O_Y ⟶ g_* f_* O_X = (g ∘ f)_* O_X`, the last identification being the canonical
-one of `CategoryTheory.Functor.sheafPushforwardContinuousComp`. The composition of morphisms
-of ringed topoi of Stacks 01D3 (3) is `AlgebraicGeometry.RingedToposHom.comp`. -/
+one of `CategoryTheory.Functor.sheafPushforwardContinuousComp`. -/
+@[stacks 01D3 "part (3): composition of morphisms of ringed topoi"]
 def comp (g : RingedToposSiteHom Y Z) (f : RingedToposSiteHom X Y) : RingedToposSiteHom X Z where
   u := g.u ⋙ f.u
   isContinuous := Functor.isContinuous_comp g.u f.u Z.J Y.J X.J
@@ -213,9 +209,8 @@ def pullbackToposIso (f : RingedToposSiteHom X Y) :
     (R := Stacks.SheafOfModules.Tensor.ringSheaf X.O)
     (S := Stacks.SheafOfModules.Tensor.ringSheaf Y.O) f.fSharpRing
 
-/-- The morphism of topoi underlying a site-level morphism of ringed topoi, under the
-additional hypothesis that the underlying continuous functor is a morphism of sites
-(Stacks 00XC); without it no morphism of topoi is produced. -/
+/-- The morphism of topoi underlying a morphism of ringed topoi, given that the underlying
+continuous functor is a morphism of sites (Stacks 00XC). -/
 def toToposHom (f : RingedToposSiteHom X Y) (h : f.u.IsMorphismOfSites Y.J X.J) :
     MorphismOfTopoi X.Topos Y.Topos :=
   h.morphismOfTopoi

@@ -28,9 +28,8 @@ Fourier-Mukai kernel of a relative equivalence from `X_i` to `Y_i` over `S_i`. T
 
 ## Main results
 
-* `AlgebraicGeometry.exists_isRelativeEquivalenceKernel_of_descentSituation` — the assembly of
-  [Stacks, Tag 0G0L] from its four inputs; the tag itself is
-  `AlgebraicGeometry.exists_isRelativeEquivalenceKernel_of_limit`.
+* `AlgebraicGeometry.exists_isRelativeEquivalenceKernel_of_descentSituation` —
+  **[Stacks, Tag 0G0L]**.
 
 ## Implementation notes
 
@@ -60,19 +59,34 @@ which imports this module, and the theorem with the four discharged is
 `AlgebraicGeometry.exists_isRelativeEquivalenceKernel_of_limit`, [Stacks, Tag 0G0L].
 
 * `h09RFobj` and `h09RFiso` are the two halves of [Stacks, Tag 09RF], essential surjectivity and
-  the descent of an isomorphism, read along the tower of fibre products `X_i ×_{S_i} Y_i`. The
-  tower is a situation of [Stacks, Tag 09RD] (`AlgebraicGeometry.towerSituation`), and the two
-  halves are `AlgebraicGeometry.perfectDescendsAlongBaseChangedTower` and
-  `AlgebraicGeometry.perfectIsoDescendsAlongBaseChangedTower`, for index sets in the universe of
-  the schemes.
+  the descent of an isomorphism, read along the tower of fibre products. The tower *is* a
+  situation of [Stacks, Tag 09RD]: its transitions are affine and its stages quasi-compact and
+  quasi-separated, both by base change, and its limit is `X ×_S Y`, which is
+  `AlgebraicGeometry.Scheme.isLimitBaseChangeCone`
+  (`StacksFrontier/AlgebraicGeometry/Limits/FinitePresentationDescent.lean:243`), packaged as
+  `AlgebraicGeometry.directedBaseChangeDescentSituation`
+  (`StacksFrontier/AlgebraicGeometry/Flatness/PureModules/PurityLimitStageDirected.lean:191`). What
+  is missing is the colimit property itself: the module
+  `StacksFrontier/AlgebraicGeometry/Perfect/LimitPerfectObjects.lean` proves only that the
+  comparison functors `D_perf(𝒪_{S_i}) ⥤ D_perf(𝒪_S)` exist and cohere, and its own clause
+  labels (lines 142, 154, 246, 286) record that neither full faithfulness nor essential
+  surjectivity is included.
 * `hbc` is the pair of base-change isomorphisms that the source's proof of [Stacks, Tag 0G0K]
-  establishes: the diagonal kernel of [Stacks, Tag 0FYV] and the convolution kernel of
-  [Stacks, Tag 0FYS] both commute with base change. It is
-  `AlgebraicGeometry.diagonalKernelAndConvolutionBaseChange`.
-* `hperf` is the perfectness of those same two objects, which the source takes from
-  [Stacks, Tag 0FDP] with [Stacks, Tag 0B6G] for the diagonal kernel and from
-  [Stacks, Tag 0B91] for the convolution kernel. It is
-  `AlgebraicGeometry.diagonalKernelAndConvolutionPerfect`.
+  establishes: that the diagonal kernel of [Stacks, Tag 0FYV] and the convolution kernel of
+  [Stacks, Tag 0FYS] both commute with base change. They are proved in
+`StacksFrontier/AlgebraicGeometry/DerivedVarieties/FourierMukai/RelativeEquivalenceBaseChange.lean`
+  as `diagonalKernelBaseChangeIso` (line 404) and `convolutionBaseChangeIso` (line 427), but both
+  are `private` there, and only their combination
+  `AlgebraicGeometry.isRelativeEquivalenceKernel_derivedPullback` (line 518, the public
+  [Stacks, Tag 0G0K]) is exported; that combination transports the kernel property from a base to
+  a base change, which is the direction opposite to the one the proof below needs.
+* `hperf` is the perfectness of those same two objects: for the diagonal kernel this is
+  [Stacks, Tag 0FDP] together with [Stacks, Tag 0B6G], and for the convolution kernel it is
+  [Stacks, Tag 0B91]. This tree's [Stacks, Tag 0B6G]
+  (`StacksFrontier/AlgebraicGeometry/MoreMorphisms/PerfectMorphism/ProperDirectImage.lean:190`)
+  grants the finite-Tor-dimension half of its own input, and its [Stacks, Tag 0B91]
+  (`StacksFrontier/AlgebraicGeometry/Perfect/ProperFlatPushforwardBaseChange.lean:263`) proves only
+  the base-change half of that lemma's conclusion, in tensor form, and not the perfectness half.
 
 *Why the conclusion is an existential over the index.* The source asserts the existence of
 *some* `i ≥ 0` carrying a kernel; the index produced below is obtained twice from the descent of
@@ -525,13 +539,23 @@ and `K'_i` at a common stage `i` by [Stacks, Tag 09RF]; both displayed isomorphi
 the diagonal kernel and the convolution kernel commute with base change, so by
 [Stacks, Tag 09RF] again the first of them already holds at some stage `j ≥ i`, and, after
 transporting `K_i` and `K'_i` to `j`, the second at some stage `k ≥ j`. Transporting the first
-isomorphism from `j` to `k` puts both at the stage `k`.
-
-The two halves of [Stacks, Tag 09RF] along the tower, the base change of the diagonal and
-convolution kernels, and their perfectness enter as the hypotheses `h09RFobj`, `h09RFiso`, `hbc`
-and `hperf`. All four are proved, and the theorem with them discharged is
-`AlgebraicGeometry.exists_isRelativeEquivalenceKernel_of_limit`, which carries
-[Stacks, Tag 0G0L]. -/
+isomorphism from `j` to `k` puts both at the stage `k`. -/
+@[stacks 0G0L "the existence of a relative-equivalence kernel at SOME stage i >= 0 of a directed \
+inverse system of qcqs schemes with affine transitions, given one over the limit. GRANTED, each \
+an input the source's own proof cites and this tree lacks in applicable form: h09RFobj and \
+h09RFiso, the two halves of Tag 09RF read along the tower of fibre products (the tree has only \
+the coherent cocone); hbc, the two \
+base-change isomorphisms established inside the proof of Tag 0G0K but private there \
+(RelativeEquivalenceBaseChange.lean:404 and :427, exported only in the opposite direction as \
+:518); hperf, perfectness of the diagonal kernel (Tag 0FDP with Tag 0B6G, whose tree form \
+the proper direct image theorem grants its own Tor-dimension input) and of the convolution kernel \
+(Tag 0B91, whose tree form \
+StacksFrontier/AlgebraicGeometry/Perfect/ProperFlatPushforwardBaseChange.lean:263 proves \
+only the base-change \
+half in tensor form). No hypothesis mentions relative equivalences, so nothing of the conclusion \
+is assumed; the affineness of the transitions and the qcqs hypothesis on every stage enter \
+through DescentSituation, and smoothness and properness of X_0 -> S_0 and Y_0 -> S_0 are \
+instance hypotheses"]
 theorem exists_isRelativeEquivalenceKernel_of_descentSituation
     (h09RFobj : PerfectDescendsAlongBaseChangedTower.{v, u})
     (h09RFiso : PerfectIsoDescendsAlongBaseChangedTower.{v, u})

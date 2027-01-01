@@ -32,8 +32,8 @@ part (2) are in `Basic`.
 ## Main results
 
 * `tag02O6` — the proposition `Tag02O6` is a theorem.
-* `moduleFinite_gradedCohomologySum` — part (1) of [Stacks, Tag 0897] read off a given base
-  change.
+* `moduleFinite_gradedCohomologySum` — **[Stacks, Tag 0897] part (1)**, granted the base change
+  alone.
 -/
 
 @[expose] public noncomputable section
@@ -103,6 +103,8 @@ Given the base change, the content is that [Stacks, Tag 02O6] applies to `f'` wi
 `B` is Noetherian because it is a finitely generated algebra over the Noetherian ring `A`, and
 `F'` is coherent, so `H^p(X', F')` is a finite `B`-module and `cmp` carries that finiteness back
 to `⨁ₙ H^p(X, Fₙ)`. -/
+@[stacks 0897 "part (1), with the base change X' = Spec(B) ×_Spec(A) X, the graded B-action \
+on the graded cohomology and its comparison with H^p(X', F') (089W) as hypotheses"]
 theorem moduleFinite_gradedCohomologySum {X : Scheme.{u}}
     {𝓑 : _root_.SheafOfModules.GradedAlgebra.{u, u} X.ringCatSheaf}
     (A : Type u) [CommRing A] [IsNoetherianRing A] {B : Type u} [CommRing B] [Algebra A B]

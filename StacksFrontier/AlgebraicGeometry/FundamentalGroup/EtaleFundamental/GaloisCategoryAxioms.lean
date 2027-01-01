@@ -118,7 +118,6 @@ functor preserving colimits — which is what keeps that proof clear of the miss
 * [Stacks Project, Tag 0BNB](https://stacks.math.columbia.edu/tag/0BNB)
 * [Stacks Project, Tag 0BN9](https://stacks.math.columbia.edu/tag/0BN9)
 * [Stacks Project, Tag 0BNA](https://stacks.math.columbia.edu/tag/0BNA)
-* [Stacks Project, Tag 0BN8](https://stacks.math.columbia.edu/tag/0BN8)
 -/
 
 @[expose] public noncomputable section
@@ -128,7 +127,7 @@ namespace AlgebraicGeometry
 
 /-- Taking the relative spectrum sends a finite étale `K`-algebra to a finite étale cover of
 `Spec K`, contravariantly. -/
-noncomputable def finiteEtaleSpecPoint (K : Type u) [CommRing K] :
+private noncomputable def finiteEtaleSpecPoint (K : Type u) [CommRing K] :
     (CommAlgCat.FiniteEtale.{u} K)ᵒᵖ ⥤ FiniteEtaleOver (Spec (.of K)) where
   obj B := MorphismProperty.Over.mk ⊤
     (Spec.map (CommRingCat.ofHom (algebraMap K B.unop.obj)))
@@ -211,9 +210,7 @@ private lemma finiteEtaleSpecPoint_essSurj (K : Type u) [CommRing K] :
   change X.left.isoSpec.inv ≫ X.hom = Spec.map φ
   rw [Spec.map_preimage]
 
-/-- The relative spectrum functor from finite étale `K`-algebras (opposite category) to finite
-étale covers of `Spec K` is an equivalence. -/
-lemma finiteEtaleSpecPoint_isEquivalence (K : Type u) [CommRing K] :
+private lemma finiteEtaleSpecPoint_isEquivalence (K : Type u) [CommRing K] :
     (finiteEtaleSpecPoint K).IsEquivalence := by
   have := finiteEtaleSpecPoint_faithful K
   have := finiteEtaleSpecPoint_full K
@@ -250,14 +247,7 @@ private lemma finite_hom_over_point (K : Type u) [Field K] [IsSepClosed K]
   exact Finite.of_injective (fun f => E.inverse.map f)
     (fun _ _ h => E.inverse.map_injective h)
 
-/-- For a separably closed field `K`, the category `FÉt_{Spec K}` of schemes finite étale over
-`Spec K` is equivalent to the category of finite sets. It is the composite of the relative
-spectrum equivalence `FÉt_{Spec K} ≌ (finite étale K-algebras)ᵒᵖ` with Mathlib's
-`CommAlgCat.FiniteEtale.equivOfIsSepClosed`. -/
-@[stacks 0BN8 "Stated for `k` separably closed, the general case of the example; an algebraically
-closed field is separably closed. The scheme-level category `FÉt_{Spec k}` is
-`FiniteEtaleOver (Spec k)`."]
-noncomputable def finiteEtaleOverSpecEquivOfIsSepClosed (K : Type u) [Field K] [IsSepClosed K] :
+private noncomputable def pointEquivFin (K : Type u) [Field K] [IsSepClosed K] :
     FiniteEtaleOver (Spec (.of K)) ≌ FintypeCat.{u} :=
   letI : (finiteEtaleSpecPoint K).IsEquivalence := finiteEtaleSpecPoint_isEquivalence K
   (finiteEtaleSpecPoint K).asEquivalence.symm.trans
@@ -284,8 +274,8 @@ private def coyonedaFiniteTerminalIso (T : FintypeCat.{u}) [Unique T] :
 
 private noncomputable def pointCoyonedaIso (K : Type u) [Field K] [IsSepClosed K] :
     coyoneda.obj (Opposite.op (finiteEtalePointId K)) ≅
-      (finiteEtaleOverSpecEquivOfIsSepClosed K).functor ⋙ FintypeCat.incl := by
-  let E := finiteEtaleOverSpecEquivOfIsSepClosed K
+      (pointEquivFin K).functor ⋙ FintypeCat.incl := by
+  let E := pointEquivFin K
   let I := finiteEtalePointId K
   let hI : IsTerminal I := finiteEtalePointId_terminal K
   let hEI : IsTerminal (E.functor.obj I) := hI.isTerminalObj E.functor
@@ -302,7 +292,7 @@ private noncomputable def pointCoyonedaIso (K : Type u) [Field K] [IsSepClosed K
 
 private lemma pointCoyoneda_preservesFiniteColimits (K : Type u) [Field K] [IsSepClosed K] :
     PreservesFiniteColimits (coyoneda.obj (Opposite.op (finiteEtalePointId K))) := by
-  let E := finiteEtaleOverSpecEquivOfIsSepClosed K
+  let E := pointEquivFin K
   let : E.functor.IsEquivalence := E.isEquivalence_functor
   let : PreservesFiniteColimits E.functor := by infer_instance
   let : PreservesFiniteColimits (E.functor ⋙ FintypeCat.incl) := by infer_instance
@@ -381,7 +371,7 @@ private lemma baseChange_isIso_of_fiber_isIso {X : Scheme.{u}} (x : GeometricPoi
     {A B : FiniteEtaleOver X} (f : A ⟶ B)
     [IsIso ((finiteEtaleFiberFunctor x).map f)] :
     IsIso ((finiteEtaleBaseChange x.hom).map f) := by
-  let E := finiteEtaleOverSpecEquivOfIsSepClosed x.residueField
+  let E := pointEquivFin x.residueField
   let : E.functor.IsEquivalence := E.isEquivalence_functor
   have : (E.functor ⋙ FintypeCat.incl).ReflectsIsomorphisms := inferInstance
   let : (coyoneda.obj (Opposite.op (finiteEtalePointId x.residueField))).ReflectsIsomorphisms :=

@@ -27,8 +27,6 @@ algebraic spaces.
   on a represented algebraic space preserves epimorphisms.
 * `AlgebraicGeometry.Space.RelativeProjSituation.epi_restrictHom_app`: the restriction of `ψ` to a
   scheme point of `X` is an epimorphism in every degree in which `ψ` is surjective.
-* `AlgebraicGeometry.Space.RelativeProjSituation.isIso_restrictHom_app`: it is an isomorphism in
-  every degree in which `ψ` is an isomorphism.
 * `AlgebraicGeometry.Space.RelativeProjSituation.relativeMapSubfunctor_homPoints_eq_top` and
   `AlgebraicGeometry.Space.RelativeProjSituation.isClosedImmersion_relativeMapSpaceHom_homPoints`:
   the first two assertions of Stacks 085H for `ψ`.
@@ -121,15 +119,6 @@ theorem epi_zariskiReading_map (T : BigFppfOver B S hS)
     (isIso_zariskiReadingAdjunction_counit_app T N₁ h₁)
     (isIso_zariskiReadingAdjunction_counit_app T N₂ h₂)
     (isQuasicoherent_zariskiReading_piece T N₁ h₁) (isQuasicoherent_zariskiReading_piece T N₂ h₂)
-
-/-- The Zariski reading of modules on a represented algebraic space carries an isomorphism to an
-isomorphism, being a functor. -/
-theorem isIso_zariskiReading_map (T : BigFppfOver B S hS)
-    {N₁ N₂ : Modules.{u, u} B S hS (yoneda.obj T) (isAlgebraicSpace_yoneda B S hS T)}
-    (g : N₁ ⟶ N₂) (hg : IsIso g) :
-    IsIso ((SheafOfModules.pushforward.{u} (selfOpensStructureMap B S hS T)).map g) := by
-  let e : N₁ ≅ N₂ := @asIso _ _ _ _ g hg
-  exact ((SheafOfModules.pushforward.{u} (selfOpensStructureMap B S hS T)).mapIso e).isIso_hom
 
 namespace RelativeProjSituation
 

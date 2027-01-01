@@ -51,7 +51,7 @@ centre.
   `Stacks.Chow.exists_isEffectiveCartierDivisor_fibreIdealAtInfinity_eq` — `E ⊆ W_∞`, the fibre
   at infinity is an effective Cartier divisor on `W`, and `W_∞ = D + E` for a third effective
   Cartier divisor `D`.
-* `Stacks.Chow.lineToBlowupAtInfinity_comp` — assertion (8), the triangle: the composite of
+* `Stacks.Chow.lineToBlowupAtInfinity_comp` — the first half of assertion (8): the composite of
   `𝐏¹_Z ⟶ W` with `b` is the inclusion `𝐏¹_Z ⟶ 𝐏¹_X`.
 * `Stacks.Chow.isIso_blowupAtInfinityToLine_restrict` — assertion (1): `b` is an isomorphism
   over `𝐀¹_X ∪ 𝐏¹_{X ∖ Z}`.

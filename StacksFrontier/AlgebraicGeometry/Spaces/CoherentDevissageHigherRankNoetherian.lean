@@ -42,13 +42,11 @@ and concludes that `P` holds for every coherent module on `X`.
   zero modules and satisfying (1), (2) and (3), `P` holds for every `i_*I`, which is hypothesis
   (2) of Stacks 07US.
 * `AlgebraicGeometry.Space.property_of_integralWitness_and_twoOutOfThree_of_isNoetherian`:
-  the dévissage of Stacks 08AN for a property which holds on zero modules.
+  **Stacks 08AN**, for a property which holds on zero modules.
 * `AlgebraicGeometry.Space.forall_isZero_property_of_nonempty`: on an `X` with a point, (1) and
   (3) force `P` on every zero module.
 * `AlgebraicGeometry.Space.property_of_integralWitness_and_twoOutOfThree_of_nonempty`: Stacks
   08AN for an `X` with a point, with no hypothesis on zero modules.
-* `AlgebraicGeometry.Space.property_of_isCoherent_of_integralWitness`: **Stacks 08AN**, with the
-  errata's correction: `|X|` nonempty or `P` holding on zero modules.
 * `AlgebraicGeometry.Space.not_forall_false_of_isEmpty_points`: on an `X` with no points the
   property `fun _ => False` satisfies (1), (2) and (3) and fails on a coherent module.
 
@@ -204,9 +202,8 @@ theorem forall_property_idealPushforward_of_isNoetherian (hZtop : B.Contains (�
 
 /-! ### Stacks 08AN -/
 
-/-- **The dévissage of Stacks 08AN for a property holding on zero modules.**  Let `X` be a
-Noetherian algebraic space over a scheme `S` and let `P` be a property of coherent
-`𝒪_X`-modules, holding on zero modules, such that
+/-- **Stacks Project, Tag 08AN.**  Let `X` be a Noetherian algebraic space over a scheme `S`
+and let `P` be a property of coherent `𝒪_X`-modules, holding on zero modules, such that
 
 1. for a short exact sequence of coherent modules, if two out of three terms have `P` then so
    does the third;
@@ -221,6 +218,8 @@ The hypothesis `hzero` is not in the source's list, and the source's statement i
 it when `X` has no points (`AlgebraicGeometry.Space.not_forall_false_of_isEmpty_points`); when
 `X` has a point it follows from (1) and (3), which is
 `AlgebraicGeometry.Space.property_of_integralWitness_and_twoOutOfThree_of_nonempty`. -/
+@[stacks 08AN "for a property which holds on zero modules: the source's statement fails for an \
+X with no points, and for X with a point that hypothesis follows from (1) and (3)"]
 theorem property_of_integralWitness_and_twoOutOfThree_of_isNoetherian
     (hZtop : B.Contains (⊤_ Scheme.{u}))
     (X : AlgebraicSpaces B S hS) (hX : IsNoetherian B S hS hZtop X.obj)

@@ -53,9 +53,9 @@ theorem _root_.CategoryTheory.Functor.isIso_map_mor₁_of_isZero_map_obj₃
     IsIso (F.map T.mor₁) :=
   (Triangle.isZero₃_iff_isIso₁ _ (F.map_distinguished T hT)).1 h
 
-namespace SeparatedDerivedExistenceSystem
+namespace DerivedExistenceSystem
 
-variable (D : SeparatedDerivedExistenceSystem.{u})
+variable (D : DerivedExistenceSystem.{u})
 
 /-- `Xₙ ⟶ X` is quasi-compact, being a closed immersion. -/
 theorem isQuasiCompact_spaceProjection (n : ℕ) :
@@ -71,14 +71,13 @@ theorem isQuasiSeparated_spaceProjection (n : ℕ) :
     IsQuasiSeparated D.B (limitBase D.system) D.containsLimitBase
       (spaceProjection D.system D.B D.containsLimitBase D.containsBaseAt D.X n).hom :=
   isQuasiSeparated_of_isClosedImmersion D.B (limitBase D.system) D.containsLimitBase
-    ((isClosedImmersion_spaceProjection D.system D.B D.containsLimitBase D.containsBaseAt D.X
-      D.transition_surjective n))
+    (D.toDerivedExistenceSituation.closedSpaceProjection n)
 
-end SeparatedDerivedExistenceSystem
+end DerivedExistenceSystem
 
-namespace SeparatedDerivedExistenceSystem
+namespace DerivedExistenceSystem
 
-variable (D : SeparatedDerivedExistenceSystem.{u})
+variable (D : DerivedExistenceSystem.{u})
   (DQ : spaceDerivedCategory D.B (limitBase D.system) D.containsLimitBase D.X.left ⥤
     (spaceQuasicoherentProp D.B (limitBase D.system) D.containsLimitBase D.X.left).FullSubcategory)
   (adj : (spaceQuasicoherentProp D.B (limitBase D.system) D.containsLimitBase D.X.left).ι ⊣ DQ)
@@ -118,6 +117,6 @@ theorem isQuasicoherent_cone_coheratorLimitPullbackMap (n : ℕ)
   · rw [h₂]
     exact fun q => D.isQuasicoherentOnSite_homology_K n q
 
-end SeparatedDerivedExistenceSystem
+end DerivedExistenceSystem
 
 end AlgebraicGeometry.Space

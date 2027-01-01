@@ -391,9 +391,9 @@ whole stalk, and it is the statement that the identification of Tag 03Q9 is a ma
 @[stacks 03ST "Galois equivariance of the Theorem 03Q9 comparison in degree zero: \
 unconditional in `α`, in the sheaf and in the algebraically closed extension, stated on the \
 germ at an arbitrary étale neighbourhood of the geometric point. That the comparison is an \
-isomorphism is Tag 03Q9, in this library as `AlgebraicGeometry.stalkHigherDirectImageIso`, \
-not identified here with this comparison, and the equivariance in degree j > 0 needs \
-transitivity of restriction of sections in the scheme over the base; neither is assumed here"]
+isomorphism is Tag 03Q9, available in this library only over a strictly henselian base, and \
+the equivariance in degree j > 0 needs transitivity of restriction of sections in the scheme \
+over the base; neither is assumed here"]
 public theorem fibreComparison_galoisStalkAction (σ : K ≃ₐ[k] K)
     (W : (Spec (.of k)).Etale)
     (u : (Scheme.pointSmallEtale (specAlgebraMap k K)).fiber.obj W) :

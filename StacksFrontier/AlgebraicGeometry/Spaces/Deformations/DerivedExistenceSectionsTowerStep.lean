@@ -14,8 +14,8 @@ the small étale spelling.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.SeparatedDerivedExistenceSystem.stageRingHom_comp`.
-* `SeparatedDerivedExistenceSystem.stageToposDerivedPushforward_map_homEquiv_eq`:
+* `AlgebraicGeometry.Space.DerivedExistenceSystem.stageRingHom_comp`.
+* `AlgebraicGeometry.Space.DerivedExistenceSystem.stageToposDerivedPushforward_map_homEquiv_eq`:
   the middle factor of `towerMap_eq` in the small étale spelling.
 
 ## References
@@ -34,9 +34,9 @@ namespace AlgebraicGeometry.Space
 
 attribute [local instance] HasDerivedCategory.standard
 
-namespace SeparatedDerivedExistenceSystem
+namespace DerivedExistenceSystem
 
-variable (D : SeparatedDerivedExistenceSystem.{u})
+variable (D : DerivedExistenceSystem.{u})
 
 /-- The ring maps `A → Aₙ₊₁ → Aₙ` compose to `A → Aₙ`. -/
 theorem stageRingHom_comp (n : ℕ) :
@@ -64,7 +64,7 @@ theorem stageToposDerivedPushforward_map_homEquiv_eq (n : ℕ) :
           (D.K (n + 1)) (D.K n) (D.φ n)) :=
   rfl
 
-end SeparatedDerivedExistenceSystem
+end DerivedExistenceSystem
 
 end AlgebraicGeometry.Space
 

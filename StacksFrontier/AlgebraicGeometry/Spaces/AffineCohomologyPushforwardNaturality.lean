@@ -105,7 +105,7 @@ def cohomologyPushforwardLinearIsoOfIsAffineHom (f : X ⟶ Y) (haff : IsAffineHo
   have := hasInjectiveResolutions_modules B S hS X.obj X.property
   have := enoughInjectives_modules B S hS Y.obj Y.property
   ((derivedGlobalSectionsPushforwardIso B S hS f i).app F).symm ≪≫
-    cohomologyCollapseIsoOfIsAffineHomOfChartwise B S hS f haff F
+    cohomologyCollapseIsoOfIsAffineHom B S hS f haff F
       (fun n hn => chartwiseIsZeroHigherDirectImage_of_isAffineHom B S hS f haff
         (relativelyRepresentable_of_isAffineHom B S hS f haff) F hF n hn)
       (acyclicPushforwardOfInjective B S hS f) i

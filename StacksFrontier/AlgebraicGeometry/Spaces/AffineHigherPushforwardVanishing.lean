@@ -15,16 +15,15 @@ representable, so Equation 69.3.0.1 (Stacks 071Z) identifies the restriction `(R
 an étale scheme chart `V` of `Y` with `R^i f'_*(𝓕|_U)` for the base change `f' : U ⟶ V`; and
 `U = V ×_Y X` is then affine over the scheme `V`, so that higher direct image vanishes.
 
-This file supplies the first step: the reduction of the vanishing of `R^n f_*𝓕` to the
-vanishing over the chart base changes of `f`, phrased with the chartwise condition `h03DW`.
-Stacks 073H itself, with no hypothesis beyond the source's, is
-`AlgebraicGeometry.Space.isZero_rightDerived_modulePushforward_isAffineHom`
-(`StacksFrontier/AlgebraicGeometry/Spaces/AffineHigherPushforwardVanishingUnconditional.lean`), and
-for an affine `f` and a quasi-coherent `𝓕` the condition `h03DW` is discharged by
-`AlgebraicGeometry.Space.chartwiseIsZeroHigherDirectImage_of_isAffineHom`
-(`StacksFrontier/AlgebraicGeometry/Spaces/AffineMorphismCohomologyIso.lean`).  The declarations
-here are kept because many consumers apply the reduction to morphisms and modules other than
-the source's.
+This file supplies the first step in full and reduces Stacks 073H to the second, which is
+carried as the explicit named hypothesis `h03DW`.  The `@[stacks 073H]` attribute below is
+therefore **qualified**: it claims the reduction, not the affine case, and Stacks 073H without
+any qualifier is exactly the conclusion below with `h03DW` discharged.  The arrangement, and the
+naming of the hypothesis, follow
+`AlgebraicGeometry.Space.moduleHigherPushforwardEtaleBaseChangeIso_of_preservesInjectives`
+(`StacksFrontier/AlgebraicGeometry/Spaces/ModuleHigherPushforwardEtaleBaseChange.lean`), which
+names its carried input `h03F3` in the same way — there the input has since been proved, and the
+`@[stacks 03LX]` attribute sits on the unqualified form.
 
 ## Main definitions
 
@@ -41,9 +40,9 @@ the source's.
 * `AlgebraicGeometry.Space.relativelyRepresentable_of_isAffineHom`: the first sentence of the
   source's proof — an affine morphism of algebraic spaces is representable.
 * `AlgebraicGeometry.Space.isZero_rightDerived_modulePushforward_of_chartwise` and
-  `AlgebraicGeometry.Space.isZero_rightDerived_modulePushforward_of_isAffineHom`: the vanishing
-  of `R^n f_*𝓕` from the chartwise condition `h03DW`, for a representable and for an affine
-  morphism respectively.
+  `AlgebraicGeometry.Space.isZero_rightDerived_modulePushforward_of_isAffineHom`: **Stacks 073H
+  with `h03DW` carried**, for a representable and for an affine morphism respectively.  The
+  second carries the qualified `@[stacks 073H]` attribute.
 
 ## Implementation notes
 
@@ -70,7 +69,7 @@ transports along `CategoryTheory.Limits.IsZero.of_iso` for an arbitrary isomorph
 canonical about the comparison is used, and no caveat is inherited.
 
 *Quasi-coherence is not a hypothesis.*  The source states Stacks 073H for a quasi-coherent
-`𝓕`, and quasi-coherence is what discharges `h03DW`; the reduction itself uses none of it,
+`𝓕`, and quasi-coherence is what would discharge `h03DW`; the reduction itself uses none of it,
 so the statements below quantify over an arbitrary `𝒪_X`-module.  The degree runs over `ℕ` in
 the injective-resolution convention `CategoryTheory.Functor.rightDerived`, as in Stacks 071Z.
 
@@ -185,15 +184,14 @@ theorem relativelyRepresentable_of_isAffineHom {X Y : AlgebraicSpaces B S hS} (f
     (hf : IsAffineHom B S hS f.hom) : yoneda.relativelyRepresentable f.hom :=
   (presheaf_isAffineHom_of_isAffineHom_of_isAlgebraicSpace B S hS X.property Y.property hf).1
 
-/-! ### The reduction to the chart base changes -/
+/-! ### Stacks 073H, reduced to the affine case on the small étale site -/
 
 /-- The hypothesis `h03DW` of the two theorems below: for every étale scheme chart `V` of `Y`
 the base change `f' : V ×_Y X ⟶ V` of a representable `f` has vanishing degree-`n` higher
 direct image on the restriction `𝓕|_{V ×_Y X}`.
 
-For an affine `f` and a quasi-coherent `𝓕` and `n > 0` it holds, by
-`AlgebraicGeometry.Space.chartwiseIsZeroHigherDirectImage_of_isAffineHom`; see the implementation
-notes of this file. -/
+For an affine `f` and a quasi-coherent `𝓕` this is the étale-site analogue of Stacks 01XC, that
+is Stacks 03DW; see the implementation notes of this file. -/
 def ChartwiseIsZeroHigherDirectImage {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom)
     (F : Modules.{u, u} B S hS X.obj X.property) (n : ℕ) : Prop :=
@@ -207,7 +205,7 @@ def ChartwiseIsZeroHigherDirectImage {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y
           (chartToSpace B S hS X ((smallBaseChange B S hS f hf).obj V))
           (isEtale_chartToSpace B S hS X ((smallBaseChange B S hS f hf).obj V))).obj F))
 
-/-- **The vanishing of `R^n f_*𝓕` from the chartwise condition, for a representable morphism.**
+/-- **Stacks 073H for a representable morphism, with the affine case carried as `h03DW`.**
 
 If `f : X ⟶ Y` is a representable morphism of algebraic spaces over `S` whose chart base
 changes have vanishing degree-`n` higher direct images, then `R^n f_* 𝓕 = 0`.
@@ -231,15 +229,18 @@ theorem isZero_rightDerived_modulePushforward_of_chartwise {X Y : AlgebraicSpace
     (chartSpace B S hS X ((smallBaseChange B S hS f hf).obj V)).property
   exact (h03DW V).of_iso ((moduleHigherPushforwardChartBaseChangeIso B S hS f hf V n).app F).symm
 
-/-- **The vanishing of `R^n f_*𝓕` from the chartwise condition, for an affine morphism.**
+/-- **Stacks 073H with the affine case carried as `h03DW`.**
 
 If `f : X ⟶ Y` is an affine morphism of algebraic spaces over `S` whose chart base changes have
 vanishing degree-`n` higher direct images, then `R^n f_* 𝓕 = 0`.
 
 This is the previous theorem with representability supplied by
-`AlgebraicGeometry.Space.relativelyRepresentable_of_isAffineHom`; neither a restriction on `n`
-nor on `𝓕` is used.  Stacks 073H, for `n > 0` and a quasi-coherent `𝓕` with no further
-hypothesis, is `AlgebraicGeometry.Space.isZero_rightDerived_modulePushforward_isAffineHom`. -/
+`AlgebraicGeometry.Space.relativelyRepresentable_of_isAffineHom`.  The source's statement is
+this one for `n > 0` and quasi-coherent `𝓕` with `h03DW` discharged; neither restriction on `n`
+nor on `𝓕` is used by the reduction, and `h03DW` is not available in this repository. -/
+@[stacks 073H "the reduction of the source's statement along étale scheme charts, by Stacks 071Z;
+the affine case of the source's proof — the étale-site analogue of Stacks 01XC, that is
+Stacks 03DW — is carried as the hypothesis `h03DW` and is not proved"]
 theorem isZero_rightDerived_modulePushforward_of_isAffineHom {X Y : AlgebraicSpaces B S hS}
     (f : X ⟶ Y) (hf : IsAffineHom B S hS f.hom)
     (F : Modules.{u, u} B S hS X.obj X.property) (n : ℕ)

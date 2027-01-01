@@ -20,13 +20,10 @@ asserts that the second is the inverse image of the first,
 Its proof has exactly two inputs: the comparison `(φ^* F)_u ⊗_{𝒪_{U, u}} 𝒪_{X, x̄} = F_{x̄}` of
 Stacks 05VP, and faithful flatness of the ring map that comparison base changes along.  The
 second is available here as
-`AlgebraicGeometry.Space.faithfullyFlat_chartLocalRingToEtaleLocalRing`.  The first is proved
-for a quasi-coherent module in
-`StacksFrontier/AlgebraicGeometry/Spaces/ChartStalkTensorIsomorphism.lean`, not imported here;
-so the support equality is proved here for every module for which the comparison holds,
-and Stacks 07TY itself, for a quasi-coherent module, is
-`AlgebraicGeometry.Space.supp_restrictToChart_eq_preimage_supportOfSheaf_of_isQuasicoherent` in
-`StacksFrontier/AlgebraicGeometry/Spaces/SupportGeometricStalkCriterion.lean`.
+`AlgebraicGeometry.Space.faithfullyFlat_chartLocalRingToEtaleLocalRing`; the first is not
+available in this development — see the implementation notes — and is carried as a hypothesis
+by the main result.  Everything else is supplied below with no hypotheses beyond those of
+Stacks 07TY.
 
 ## Main definitions
 
@@ -56,10 +53,9 @@ and Stacks 07TY itself, for a quasi-coherent module, is
 * `AlgebraicGeometry.Space.nontrivial_chartStalkTensorEtaleLocalRing_iff_mem_supp`: the two
   previous results combined — the left-hand side of Stacks 05VP is nonzero exactly when the
   chart point lies in the support of the chart restriction.
-* `AlgebraicGeometry.Space.supp_restrictToChart_eq_preimage_supportOfSheaf`: the equality of
-  the Zariski support of the chart restriction with the inverse image of the support on the
-  space, for a module satisfying the comparison isomorphism of Stacks 05VP; Stacks 07TY follows
-  from it once that comparison is proved for quasi-coherent modules.
+* `AlgebraicGeometry.Space.supp_restrictToChart_eq_preimage_supportOfSheaf`: **Stacks 07TY**,
+  the equality of the Zariski support of the chart restriction with the inverse image of the
+  support on the space, given the comparison isomorphism of Stacks 05VP.
 
 ## Implementation notes
 
@@ -69,15 +65,22 @@ is stated for a sheaf of modules whose sections, coefficient rings and space sha
 `Modules.{u, m}`, so taking `m = u` is what makes the ordinary support of the restriction
 expressible at all.
 
-**The comparison hypothesis.**  The hypothesis of
-`AlgebraicGeometry.Space.supp_restrictToChart_eq_preimage_supportOfSheaf` is the isomorphism
-`(φ^* F)_u ⊗_{𝒪_{U, u}} 𝒪_{X, x̄} ≅ F_{x̄}` of Stacks 05VP, a lemma of a different chapter whose
-statement mentions no support at all.  Both of its sides are constructed here,
-`AlgebraicGeometry.Space.chartStalkTensorEtaleLocalRing` and
-`AlgebraicGeometry.Space.geometricModuleStalk`.  For a quasi-coherent `F` the isomorphism is
-`AlgebraicGeometry.Space.isIso_chartStalkTensorComparison`, in a module not imported here;
-quasi-coherence of `F` enters the proof of Stacks 07TY only through it, so stating the
-equality under the comparison makes it apply to every module for which the comparison holds.
+**What is carried, and why it is upstream.**  The hypothesis of
+`AlgebraicGeometry.Space.supp_restrictToChart_eq_preimage_supportOfSheaf` is Stacks 05VP, the
+isomorphism `(φ^* F)_u ⊗_{𝒪_{U, u}} 𝒪_{X, x̄} ≅ F_{x̄}` of modules over the étale local ring.  It
+is a different Stacks lemma in a different chapter — Properties of Spaces, Lemma 66.29.4 — and
+its statement mentions no support at all, so it is not the conclusion restated.  Both of its
+sides are already constructed here, `AlgebraicGeometry.Space.chartStalkTensorEtaleLocalRing` and
+`AlgebraicGeometry.Space.geometricModuleStalk`, precisely so that the equation is well formed as
+it stands; what is missing is only the isomorphism between them, whose proof needs Stacks 03LZ
+(quasi-coherence of the chart restriction in the form identifying the restriction to a
+refinement with a base change), which this development does not have.  Nothing in the library
+discharges it: no declaration in the library carries Stacks 05VP beyond the pieces
+in `StacksFrontier/AlgebraicGeometry/Spaces/GeometricStalkBaseChange.lean`, whose own
+implementation notes record that no isomorphism is stated there, and Stacks 03LZ and 03M3 have
+no carriers at all.  Quasi-coherence of `F`, the hypothesis of Stacks 07TY, enters only through
+this comparison, so it does not appear separately in the statement; taking the comparison as the
+hypothesis makes the result apply to every module for which it holds.
 
 The support of Stacks 04KA is nonvanishing of a *geometric* stalk, which
 `AlgebraicGeometry.Space.mem_supportOfSheaf_iff_nontrivial_geometricModuleStalk` expresses as
@@ -319,7 +322,7 @@ theorem chartPoint_ofChartGeometricPoint
       pointsToScheme B S hS ((SmallEtale.toOver B S hS X.obj).obj U) y.image :=
   rfl
 
-/-! ### The support equality of Stacks 07TY under the comparison of Stacks 05VP -/
+/-! ### Stacks 07TY -/
 
 /-- **The support of a chart restriction is the inverse image of the support, given the
 comparison of Stacks 05VP.** Let `X` be an algebraic space over `S`, let `F` be an `𝒪_X`-module
@@ -329,19 +332,17 @@ scheme, that is, an object of the small étale site of
 `|φ|` of the support of `F` on `X`:
 `Supp(φ^* F) = |φ|^{-1}(Supp(F))`.
 
-The hypothesis `hcomp` is the comparison of Stacks 05VP,
-`(φ^* F)_u ⊗_{𝒪_{U, u}} 𝒪_{X, x̄} ≅ F_{x̄}`.  It holds for a quasi-coherent `F`
-(`AlgebraicGeometry.Space.isIso_chartStalkTensorComparison`), and Stacks 07TY in exactly its
-own hypotheses is
-`AlgebraicGeometry.Space.supp_restrictToChart_eq_preimage_supportOfSheaf_of_isQuasicoherent`,
-which is this result with the comparison supplied.  Beyond the comparison the proof uses:
-faithful flatness of the base change, which turns the comparison into the equivalence of the
-two vanishings
+The hypothesis `h05VP` is the comparison of Stacks 05VP,
+`(φ^* F)_u ⊗_{𝒪_{U, u}} 𝒪_{X, x̄} ≅ F_{x̄}`, which this development does not prove; it holds for
+a quasi-coherent `F`, which is the hypothesis Stacks 07TY carries, and it is the only place
+quasi-coherence is used in the proof.  Everything else is unconditional: faithful flatness of
+the base change turns the comparison into the equivalence of the two vanishings
 (`AlgebraicGeometry.Space.nontrivial_chartStalkTensorEtaleLocalRing_iff_mem_supp`), a geometric
-representative of a point of the chart for one inclusion
+representative of a point of the chart gives one inclusion
 (`AlgebraicGeometry.Space.exists_geometricRepresentative`), and the étale lift of a geometric
-point, Stacks 05VN, for the other
+point, Stacks 05VN, gives the other
 (`AlgebraicGeometry.Space.exists_geometricPoint_lift_of_isEtale`). -/
+@[stacks 07TY "the support equality, given the comparison isomorphism of Stacks 05VP"]
 theorem supp_restrictToChart_eq_preimage_supportOfSheaf
     (F : Modules.{u, u} B S hS X.obj X.property)
     (hcomp : ∀ (x : GeometricPoint B S hS X.obj) (V : SmallEtaleNeighborhood x),
@@ -362,7 +363,7 @@ theorem supp_restrictToChart_eq_preimage_supportOfSheaf
       (nontrivial_chartStalkTensorEtaleLocalRing_iff_mem_supp B S hS X.obj X.property
         (SmallEtaleNeighborhood.ofChartGeometricPoint B S hS X U y) F)
     exact (Equiv.ofBijective _ (ConcreteCategory.bijective_of_isIso
-      (hcomp (geometricPointMap U.obj.hom y)
+      (h05VP (geometricPointMap U.obj.hom y)
           (SmallEtaleNeighborhood.ofChartGeometricPoint B S hS X U y)).some.hom)
       ).nontrivial_congr.symm
   ext u

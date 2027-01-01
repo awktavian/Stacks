@@ -4,15 +4,14 @@ public import Mathlib.RingTheory.Etale.Finite
 public import StacksCore.Tactic.StacksAttribute
 
 /-!
-# Finite étale algebras over a separably closed field
+# Finite étale covers of a geometric point
 
-Over a separably closed field `k`, the opposite of the category of finite étale `k`-algebras is
-equivalent to finite sets.
+Over a separably closed field, finite étale covers of its spectrum are equivalent to finite sets.
 
 ## Main definitions
 
-* `CommAlgCat.FiniteEtale.equivOfIsSepClosed` (Mathlib) is the equivalence
-  `(CommAlgCat.FiniteEtale k)ᵒᵖ ≌ FintypeCat` for `k` separably closed.
+* `CommAlgCat.FiniteEtale.equivOfIsSepClosed` is the equivalence between finite étale covers of
+  the spectrum of a separably closed field and finite sets.
 
 ## Implementation notes
 
@@ -31,6 +30,7 @@ spectrum with Mathlib's equivalence; the tag is registered there.
 
 @[expose] public section
 
+add_to_stacks 0BN8 CommAlgCat.FiniteEtale.equivOfIsSepClosed
 add_to_sga "1 IX 1.8" "special case" CommAlgCat.FiniteEtale.equivOfIsSepClosed
 add_to_sga "1 IX 1.9" "special case" CommAlgCat.FiniteEtale.equivOfIsSepClosed
 add_to_sga "4 VIII 3.2" "partial" CommAlgCat.FiniteEtale.equivOfIsSepClosed

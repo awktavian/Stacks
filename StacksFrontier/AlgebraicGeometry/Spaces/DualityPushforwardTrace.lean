@@ -16,8 +16,7 @@ be the right adjoint of `Rf_* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)`. For `L` in `
 
 `Rf_*R𝓗om_{𝒪_X}(L, a(K)) ⟶ R𝓗om_{𝒪_Y}(Rf_*L, Rf_*a(K)) ⟶ R𝓗om_{𝒪_Y}(Rf_*L, K)`,
 
-the canonical map `Rf_*R𝓗om(L, M) ⟶ R𝓗om(Rf_*L, Rf_*M)` of [Stacks, Tag 0B6D] followed by the
-counit `Rf_*a(K) ⟶ K` (Equation 86.3.2.1 of [Stacks, Tag 0E57]).
+the canonical map `Rf_*R𝓗om(L, M) ⟶ R𝓗om(Rf_*L, Rf_*M)` followed by the counit `Rf_*a(K) ⟶ K`.
 It becomes an isomorphism after applying a right adjoint `DQ_Y` of the inclusion
 `D_QCoh(𝒪_Y) ⟶ D(𝒪_Y)`.
 
@@ -26,7 +25,7 @@ It becomes an isomorphism after applying a right adjoint `DQ_Y` of the inclusion
 * `AlgebraicGeometry.Space.smallEtaleDerivedSheafHomPushforwardMap`: the canonical map
   `Rf_*R𝓗om(L, M) ⟶ R𝓗om(Rf_*L, Rf_*M)`.
 * `AlgebraicGeometry.Space.smallEtalePushforwardTrace`: the trace map
-  `Rf_*R𝓗om(L, a(K)) ⟶ R𝓗om(Rf_*L, K)`, Equation 86.3.2.1 of [Stacks, Tag 0E57].
+  `Rf_*R𝓗om(L, a(K)) ⟶ R𝓗om(Rf_*L, K)`.
 
 ## Main results
 

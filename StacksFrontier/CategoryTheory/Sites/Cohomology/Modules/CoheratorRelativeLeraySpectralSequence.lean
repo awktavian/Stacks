@@ -112,13 +112,11 @@ any form; the fibre-product reading of [Stacks, Tag 075G] that would supply it i
 derived-presheaf form formalized at
 `StacksFrontier/AlgebraicGeometry/Stacks/Sheaves/HigherDirectImage.lean`.
 
-**[Stacks, Tag 077A] is not used here.**  That proposition constructs `f_{QCoh,*}` as a right
-adjoint of quasi-coherent pullback for a quasi-compact quasi-separated morphism and shows the
-`R^i f_{QCoh,*}` form a `δ`-functor; the library proves it for algebraic stacks, as
-`AlgebraicGeometry.Stack.AlgebraicStacks.quasicoherentHigherDirectImageDeltaFunctor`, which does
-not apply to the ringed topoi of this file, and the quasi-compactness and quasi-separatedness
-of `f` and `g` enter 0783 only through it.  What is used here is only its *definition* of
-`R^i (-)_{QCoh,*}` as `Q ∘ R^i (-)_* ∘ i`, reproduced as
+**[Stacks, Tag 077A] is not proved here**, and is absent from the library.  That proposition
+constructs `f_{QCoh,*}` as a right adjoint of quasi-coherent pullback for a quasi-compact
+quasi-separated morphism and shows the `R^i f_{QCoh,*}` form a `δ`-functor; the
+quasi-compactness and quasi-separatedness of `f` and `g` enter 0783 only through it.  What is
+used here is only its *definition* of `R^i (-)_{QCoh,*}` as `Q ∘ R^i (-)_* ∘ i`, reproduced as
 `Stacks.Cohomology.Leray.quasicoherentHigherDirectImage` for the inner factor and as
 `Stacks.Cohomology.Leray.quasicoherentRelativeHigherDirectImage` for the outer one.
 

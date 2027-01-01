@@ -63,10 +63,6 @@ projectivity of a finite module descends along a flat local homomorphism.
 * `Stacks.FiniteFlatNotProjective.quotientModule_flat`: `M` is a flat `R`-module.
 * `Stacks.FiniteFlatNotProjective.quotientModule_not_projective`: `M` is not a projective
   `R`-module.
-* `Stacks.FiniteFlatNotProjective.quotientModule_isLocalization`: `M` is the localization `R_m`
-  of `R` at the maximal ideal `m` of functions vanishing at `0`.
-* `Stacks.FiniteFlatNotProjective.quotientModule_isLocalization_finite_flat_not_projective`:
-  Remark 00NY, all of the above together with finiteness of `M`.
 * `finite_projective_iff_baseChange`: for a flat local homomorphism `R → S` of local rings and a
   finite `R`-module `M`, `M` is finite projective over `R` if and only if `S ⊗[R] M` is finite
   projective over `S`.
@@ -214,6 +210,7 @@ theorem vanishNearZero_ne_top : vanishNearZero ≠ ⊤ := fun h ↦
   vanishAtZero_isMaximal.ne_top (top_le_iff.mp (h ▸ vanishNearZero_lt_vanishAtZero).le)
 
 /-- `M = R/I` is not a projective `R`-module, although it is finite and flat. -/
+@[stacks 00NY]
 theorem quotientModule_not_projective : ¬ Module.Projective SmoothFunReal QuotientModule := by
   intro hproj
   have hidem : IsIdempotentElem vanishNearZero := Ideal.isIdempotentElem_of_pure vanishNearZero

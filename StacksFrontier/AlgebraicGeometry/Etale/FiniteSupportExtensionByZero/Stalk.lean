@@ -226,7 +226,7 @@ private theorem etaleFiniteSupportStalkMap_graph_ne
     (etaleFiniteSupportStalkMap B X hX U s F
       (etaleGerm B X hX s ((etaleFiniteSupportPresheaf B X hX U).obj F)
         ((smallEtalePostcompose B X hX U).obj W) (liftedPoint B X hX U s x W q)
-        (graphSectionToFiniteSupport.{u, u} B X hX U F W a))) y = 0 := by
+        (graphSectionToFiniteSupport B X hX U F W a))) y = 0 := by
   classical
   by_cases h : ∃ (V : (geometricPointFiber B U.obj.left.obj U.obj.left.property
       (y.toGeometricPoint B U.obj.hom s)).Elements)

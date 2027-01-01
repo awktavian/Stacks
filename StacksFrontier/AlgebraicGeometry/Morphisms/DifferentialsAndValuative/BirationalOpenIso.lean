@@ -5,25 +5,25 @@ public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.AlgebraicGeometry.Morphisms.Birational.GenericStalkCriterion
 
 /-!
-# Isomorphisms of dense opens of irreducible schemes
+# Birationality of irreducible schemes
 
-The library's `AlgebraicGeometry.Scheme.Birational` is the existence of an isomorphism between
-dense open subschemes. For irreducible schemes a nonempty open is dense, so this is the same as
-an isomorphism between nonempty open subschemes; this file records that reformulation.
+Two irreducible schemes are birational precisely when they contain isomorphic nonempty open
+subschemes. A nonempty open of an irreducible space is dense, so a partial isomorphism is the
+same datum as an isomorphism between nonempty opens.
 
 ## Main results
 
-* `AlgebraicGeometry.birational_iff_exists_nonempty_open_iso`: the reformulation.
+* `AlgebraicGeometry.birational_iff_exists_nonempty_open_iso`: the absolute characterization.
 
 ## Implementation notes
 
-This reformulation is not [Stacks, Tag 0BAA]: there, birationality is isomorphism in the
-category of irreducible schemes and dominant rational maps ([Stacks, Tag 0A20]). That notion is
-`AlgebraicGeometry.Scheme.DominantBirational`, and Tag 0BAA is
-`AlgebraicGeometry.Scheme.dominantBirational_iff_exists_nonempty_open_iso` together with
-`AlgebraicGeometry.Scheme.dominantBirationalOver_iff_exists_nonempty_open_iso`, both in
-`StacksFrontier.AlgebraicGeometry.Morphisms.Birational.DominantRationalMaps`, whose proofs use it.
-The relative reformulation is `AlgebraicGeometry.birationalOver_iff_exists_nonempty_open_iso`.
+The relative characterization, with the isomorphism required to commute with the structure maps,
+is `AlgebraicGeometry.birationalOver_iff_exists_nonempty_open_iso`, which takes no
+finite-presentation hypotheses; it is registered for the tag with `add_to_stacks`.
+
+## References
+
+* [Stacks Project, Tag 0BAA](https://stacks.math.columbia.edu/tag/0BAA)
 -/
 
 @[expose] public section
@@ -34,8 +34,9 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- Two irreducible schemes admit an isomorphism of dense open subschemes
-(`Scheme.Birational`) if and only if they have isomorphic nonempty open subschemes. -/
+/-- Two irreducible schemes are birational if and only if they have isomorphic
+nonempty open subschemes. -/
+@[stacks 0BAA "part (1)"]
 public theorem birational_iff_exists_nonempty_open_iso
     {X Y : Scheme.{u}} [IrreducibleSpace X] [IrreducibleSpace Y] :
     Scheme.Birational X Y ↔
@@ -44,6 +45,8 @@ public theorem birational_iff_exists_nonempty_open_iso
           Nonempty (U.toScheme ≅ V.toScheme) :=
   ⟨fun ⟨f⟩ => ⟨f.source, f.target, f.dense_source.nonempty, f.dense_target.nonempty, ⟨f.iso⟩⟩,
     fun ⟨U, V, h, k, ⟨e⟩⟩ => ⟨⟨U, U.is_open'.dense h, V, V.is_open'.dense k, e⟩⟩⟩
+
+add_to_stacks 0BAA "part (2)" AlgebraicGeometry.birationalOver_iff_exists_nonempty_open_iso
 
 end AlgebraicGeometry
 

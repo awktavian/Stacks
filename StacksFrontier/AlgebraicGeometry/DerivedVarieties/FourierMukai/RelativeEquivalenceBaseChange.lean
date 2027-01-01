@@ -6,6 +6,7 @@ public import StacksFrontier.AlgebraicGeometry.MoreMorphisms.PseudoCoherentThree
 public import StacksFrontier.AlgebraicGeometry.Perfect.PerfectApproximation.Affine
 public import StacksFrontier.Topology.Sheaves.Cohomology.PerfectComplexes.PerfectDerivedPullback
 public import StacksFrontier.Topology.Sheaves.Cohomology.TorAmplitude.BoundedFlatRepresentative
+import StacksCore.Tactic.StacksAttribute
 
 /-!
 # Base change of the Fourier-Mukai kernel of a relative equivalence
@@ -31,9 +32,7 @@ the registration of [Stacks, Tag 0G0K].
 
 ## Main results
 
-* `AlgebraicGeometry.isRelativeEquivalenceKernel_derivedPullback` — [Stacks, Tag 0G0K] as a
-  function of the proposition `AlgebraicGeometry.DerivedBaseChangeIsIsoOnQuasicoherent`
-  ([Stacks, Tag 08IB]).
+* `AlgebraicGeometry.isRelativeEquivalenceKernel_derivedPullback` — **[Stacks, Tag 0G0K]**.
 
 ## Implementation notes
 
@@ -51,16 +50,16 @@ quasi-separatedness (all implied by proper). So the result proved here is more g
 source's, not less. The morphism `s : S₁ ⟶ S` carries **no** hypothesis at all — in particular
 neither flatness nor Tor independence — exactly as the source states it.
 
-*The argument `h08IB`.* `h08IB` is the statement of [Stacks, Tag 08IB], the assertion that the
-derived base-change map of [Stacks, Tag 08HY] is invertible on complexes with quasi-coherent
-cohomology over a Tor-independent cartesian square of schemes with quasi-compact
-quasi-separated right-hand morphism, in the spelling
-`AlgebraicGeometry.DerivedBaseChangeIsIsoOnQuasicoherent` of
-`StacksFrontier/AlgebraicGeometry/DerivedVarieties/FourierMukai/Composition.lean`. That proposition
-is proved, as `AlgebraicGeometry.derivedBaseChangeIsIsoOnQuasicoherent` in
-`StacksFrontier/AlgebraicGeometry/BaseChange/TorIndependence/BaseChangeUnitSingle.lean`, a module
-this one does not import; the composite is
-`AlgebraicGeometry.isRelativeEquivalenceKernel_baseChange`.
+*The one granted input, and why.* `h08IB` is the conclusion of [Stacks, Tag 08IB], the
+assertion that the derived base-change map of [Stacks, Tag 08HY] is invertible on complexes
+with quasi-coherent cohomology over a Tor-independent cartesian square of schemes with
+quasi-compact quasi-separated right-hand morphism. It is carried as an explicit hypothesis, in
+exactly the spelling `AlgebraicGeometry.DerivedBaseChangeIsIsoOnQuasicoherent` that
+`StacksFrontier/AlgebraicGeometry/DerivedVarieties/FourierMukai/Composition.lean` already carries
+for [Stacks, Tag 0FYS]: this tree has the map
+(`Stacks.Cohomology.DerivedBaseChange.derivedBaseChangeMap`) and the Tor-independence input on
+a cartesian affine-open chart, but not the globalization of the latter to the former, which is
+[Stacks, Tag 0DJ9]. Nothing else is granted.
 
 *Where the source uses [Stacks, Tag 0B91] this proof uses [Stacks, Tag 08IB].* The source
 reduces the convolution half to a base-change statement for `R pr_{13,*}` and quotes
@@ -96,6 +95,7 @@ the two morphisms.
 * [Stacks Project, Tag 0FYV](https://stacks.math.columbia.edu/tag/0FYV)
 * [Stacks Project, Tag 08IB](https://stacks.math.columbia.edu/tag/08IB)
 * [Stacks Project, Tag 08HY](https://stacks.math.columbia.edu/tag/08HY)
+* [Stacks Project, Tag 0DJ9](https://stacks.math.columbia.edu/tag/0DJ9)
 * [Stacks Project, Tag 0B91](https://stacks.math.columbia.edu/tag/0B91)
 * [Stacks Project, Tag 0CTA](https://stacks.math.columbia.edu/tag/0CTA)
 * [Stacks Project, Tag 09UA](https://stacks.math.columbia.edu/tag/09UA)
@@ -423,9 +423,12 @@ kernel. Perfectness transports by [Stacks, Tag 09UA].
 
 Where the source uses smooth proper `f` and `g`, only flatness, separatedness and
 quasi-compactness/quasi-separatedness are used here, so the hypotheses are weaker than the
-source's; and `s` is arbitrary, as the source demands. [Stacks, Tag 08IB] enters as the
-argument `h08IB`, which `AlgebraicGeometry.derivedBaseChangeIsIsoOnQuasicoherent` proves; the
-composite is `AlgebraicGeometry.isRelativeEquivalenceKernel_baseChange`. -/
+source's; and `s` is arbitrary, as the source demands. The one granted input is `h08IB`. -/
+@[stacks 0G0K "stability of relative-equivalence kernels under an ARBITRARY base change S1 -> S; \
+f and g are only flat, separated and qcqs, all implied by the source's ambient smooth proper \
+hypotheses. GRANTED: h08IB, the conclusion of Tag 08IB, which this tree lacks (it has the map of \
+Tag 08HY and the affine input, not the globalization Tag 0DJ9) -- the same carry Tag 0FYS makes. \
+All else (Tag 0CTA, Tag 09UA, flatness of pr13, Lp^*O_X[0] iso O_X1[0]) is proved here"]
 theorem isRelativeEquivalenceKernel_derivedPullback
     (h08IB : DerivedBaseChangeIsIsoOnQuasicoherent.{u})
     {S X Y S₁ : Scheme.{u}} (f : X ⟶ S) (g : Y ⟶ S) (s : S₁ ⟶ S)

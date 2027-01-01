@@ -17,25 +17,19 @@ Mathlib's `IsLocalization.AtPrime.ringKrullDim_eq_height`. The two localizations
 appearing in the source are the same localization, because localizing at `p` inverts the image
 of `A \ p`, the complement of `p/q`.
 
-A Noetherian ring is *catenary* in the sense of the source when relative heights are additive
-along chains `p₁ ≤ p₂ ≤ p₃` of primes; this is `Ring.IsHeightCatenary`, stated with Mathlib's
-`Ideal.height` of the images `p.map (Ideal.Quotient.mk q)`. The chain form of catenarity,
-Stacks' other definition, is `Ring.IsCatenary`; the two agree for Noetherian rings
-(`Ring.isHeightCatenary_iff_isCatenary`), which is the exercise following the definition in the
-source. A topological space is catenary when saturated chains of irreducible closed subsets
-between two of them exist and all have the same length; this is
-`TopologicalSpace.IsTopologicallyCatenary`.
-
-The comparison goes through the order `Set.Ici q` of primes containing `q`: the height of `p/q`
-in `A/q` is the height of `p` in `Set.Ici q` (`Ideal.height_map_mk_eq_height_Ici`), and the
-height of `p` there is the supremum of the lengths of the chains of primes from `q` to `p`.
+A Noetherian ring, or a topological space, is *catenary* when relative heights are additive
+along chains of inclusions. The predicates recorded here state this by equality of lengths of
+saturated chains, between prime ideals for `Ring.IsCatenary` and between irreducible closed
+subsets for `TopologicalSpace.IsTopologicallyCatenary`. For a Noetherian ring that is the
+additivity of the relative height in the source: the height of `p/q` is the supremum of the
+lengths of the chains from `q` to `p`, and saturated chains from `p₁` to `p₂` and from `p₂` to
+`p₃` concatenate to one from `p₁` to `p₃`. No separate relative-height function is needed; the
+height of the image `p.map (Ideal.Quotient.mk q)` is Mathlib's `Ideal.height`.
 
 ## Main results
 
 * `Ideal.ringKrullDim_quotient_localization_eq_height_map`: the Krull dimension of `Aₚ/qAₚ` is
   the height of `p/q`.
-* `Ring.IsHeightCatenary`: catenarity of a ring by additivity of relative heights.
-* `Ring.isHeightCatenary_iff_isCatenary`: for a Noetherian ring this is `Ring.IsCatenary`.
 
 ## References
 
@@ -47,6 +41,7 @@ height of `p` there is the supremum of the lengths of the chains of primes from 
 add_to_stacks 027O "relative_height" IsLocalization.AtPrime.ringKrullDim_eq_height
 add_to_ega "0 16.1.3" "dim(A_p) = ht(p)" IsLocalization.AtPrime.ringKrullDim_eq_height
 add_to_ega "0 16.3.1" "more general" IsLocalization.AtPrime.ringKrullDim_eq_height
+add_to_stacks 027O "ring_catenary" Ring.IsCatenary
 add_to_stacks 027O "space_catenary" TopologicalSpace.IsTopologicallyCatenary
 
 namespace Ideal

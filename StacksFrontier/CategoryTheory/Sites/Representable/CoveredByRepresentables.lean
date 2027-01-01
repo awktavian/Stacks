@@ -163,15 +163,21 @@ noncomputable def π (E : Set C) (F00WS : Sheaf J (Type max v u)) :
     F00WS₀ J E F00WS ⟶ F00WS :=
   ((sheafificationAdjunction J (Type max v u)).homEquiv _ F00WS).symm (πPre J E F00WS)
 
-/-- The first step of the proof of Stacks 00WS (the full statement is
-`exists_isColimit_cofork_sigma_sheafifiedYoneda`). Let `J` be a Grothendieck topology on `C`,
-let `E ⊆ Ob(C)` be a covering subset of the site (Definition `IsCoveringSubset`), and let
-`F00WS` be a sheaf of sets on `C`.
+/-- **Stacks 00WS** (narrowed to the substantive first step of the Stacks
+proof). Let `J` be a Grothendieck topology on `C`, let `E ⊆ Ob(C)` be a
+covering subset of the site (Definition `IsCoveringSubset`), and let `F00WS` be a
+sheaf of sets on `C`.
 
 Then the canonical map
 `π : F00WS₀ := a(∐_{(U, s) : E × F00WS(U)} y(U)) ⟶ F00WS`
-into `F00WS` is locally surjective, equivalently an epimorphism in
-`Sheaf J (Type max v u)`, where `a` denotes sheafification. -/
+into `F00WS` is an *epimorphism* in `Sheaf J (Type max v u)`, where `a` denotes
+sheafification. Equivalently, `π` is locally surjective.
+
+The full Stacks 00WS statement — that `F00WS` is a coequalizer
+`F00WS₁ ⇉ F00WS₀ → F00WS` of two such coproducts — follows by combining this lemma with
+Stacks 086K applied to `π` (existence of `F00WS₁`) and to the analogous epimorphism
+onto the kernel pair `F00WS₀ ×_F F00WS₀` (faithfulness of the coequalizer cofork). -/
+@[stacks 00WS]
 theorem isLocallySurjective_π {E : Set C} (hE : IsCoveringSubset J E)
     (F00WS : Sheaf J (Type max v u)) :
     Sheaf.IsLocallySurjective (π J E F00WS) := by
@@ -210,3 +216,4 @@ theorem isLocallySurjective_π {E : Set C} (hE : IsCoveringSubset J E)
   exact (Sheaf.isLocallySurjective_iff_epi _).mpr hCompEpi
 
 end Stacks.Sites.CoveredByRepresentables
+

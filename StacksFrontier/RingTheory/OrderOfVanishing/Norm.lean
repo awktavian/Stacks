@@ -2750,6 +2750,7 @@ ring of Krull dimension at most `1`, carries an algebra structure to `L` compati
 `B → L`, the `IsScalarTower` hypothesis pinning it down as the canonical localization map, and
 is a fraction ring of `L`. These say exactly that each `B_{mᵢ}` is a one-dimensional Noetherian
 local domain with fraction field `L`. -/
+@[stacks 02MJ]
 theorem ord_norm_eq_sum_inertiaDeg_mul_ord
     (A B : Type*) [CommRing A] [CommRing B] [IsDomain A] [IsDomain B]
     [Algebra A B] [Module.Finite A B]

@@ -167,12 +167,12 @@ theorem sourceTarget_eq_diagonal_of_loop (G : GroupoidInAlgebraicSpaces C S hS B
     refine Types.ext_of_isPullback (IsPullback.of_hasPullback _ _) ?_ ?_
     · rw [pullback_fst_pullbackObjIso_hom_apply _ _ T ((sourceTarget G).hom.app T a),
         pullback_fst_pullbackObjIso_hom_apply _ _ T ((diagonal G).hom.app T x)]
-      change ((sourceTarget G).hom ≫ (objectPairsTarget G).hom).app T a =
+      show ((sourceTarget G).hom ≫ (objectPairsTarget G).hom).app T a =
         ((diagonal G).hom ≫ (objectPairsTarget G).hom).app T x
       rwa [sourceTarget_target_projection, diagonal_target_projection]
     · rw [pullback_snd_pullbackObjIso_hom_apply _ _ T ((sourceTarget G).hom.app T a),
         pullback_snd_pullbackObjIso_hom_apply _ _ T ((diagonal G).hom.app T x)]
-      change ((sourceTarget G).hom ≫ (objectPairsSource G).hom).app T a =
+      show ((sourceTarget G).hom ≫ (objectPairsSource G).hom).app T a =
         ((diagonal G).hom ≫ (objectPairsSource G).hom).app T x
       rwa [sourceTarget_source_projection, diagonal_source_projection]
   exact e.toEquiv.injective he
@@ -231,20 +231,21 @@ noncomputable def stabilizerElementsEquiv (G : GroupoidInAlgebraicSpaces C S hS 
       (stabilizerExplicitPullbackIso_inv_fst G T _)
       (stabilizerExplicitPullbackIso_inv_snd G T _)
   right_inv e := by
-    obtain @⟨x, a⟩ := e
+    rcases e with @⟨x, a⟩
     let q : Types.PullbackObj ((sourceTarget G).hom.app T) ((diagonal G).hom.app T) :=
       ⟨(a.val, x), sourceTarget_eq_diagonal_of_loop G T a.val x a.property.1 a.property.2⟩
     have hx : (stabilizer G).hom.app T ((stabilizerExplicitPullbackIso G T).inv q) = x :=
       stabilizerExplicitPullbackIso_inv_snd G T q
-    have key : ∀ {y z : (G.toGroupoidInFunctors.loopConjugationFunctor T).Elements},
-        y.obj = z.obj → y.val ≍ z.val → y = z := by
-      rintro ⟨y⟩ ⟨z⟩ (rfl : _ = _) h
-      cases eq_of_heq h
+    have key : ∀ {y} (hy : y = x)
+        (b' : (G.toGroupoidInFunctors.loopConjugationFunctor T).obj y), b' ≍ a →
+        Functor.elementsMk _ y b' = Functor.elementsMk _ x a := by
+      rintro y rfl b' hb'
+      cases eq_of_heq hb'
       rfl
-    refine key hx ?_
+    refine key hx _ ?_
     let b : G.toGroupoidInFunctors.pointwiseLoops T
         ((stabilizer G).hom.app T ((stabilizerExplicitPullbackIso G T).inv q)) :=
-      (stabilizerToElements G T (elementsToStabilizer G T ⟨a⟩)).val
+      (stabilizerToElements G T (elementsToStabilizer G T (Functor.elementsMk _ x a))).val
     change b ≍ a
     have hcast : b = cast (congrArg (G.toGroupoidInFunctors.pointwiseLoops T) hx.symm) a :=
       Subtype.ext ((stabilizerExplicitPullbackIso_inv_fst G T q).trans

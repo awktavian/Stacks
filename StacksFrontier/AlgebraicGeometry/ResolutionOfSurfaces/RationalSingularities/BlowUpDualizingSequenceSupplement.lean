@@ -24,7 +24,7 @@ public import StacksFrontier.AlgebraicGeometry.ResolutionOfSurfaces.RationalSing
 # Further results on `BlowUpDualizingSequence`
 
 Results about the objects of the module `BlowUpDualizingSequence` (in
-`StacksDraft.AlgebraicGeometry.ResolutionOfSurfaces.RationalSingularities`)
+`StacksFrontier.AlgebraicGeometry.ResolutionOfSurfaces.RationalSingularities`)
 that need imports beyond those of that module.
 
 ## Main results

@@ -81,7 +81,7 @@ section, and `CrystalFamilyTransport.lean` turns the transition half into the co
 * [Stacks Project, Tag 077Z](https://stacks.math.columbia.edu/tag/077Z)
 * [Stacks Project, Tag 077L](https://stacks.math.columbia.edu/tag/077L)
 * [Stacks Project, Tag 077N](https://stacks.math.columbia.edu/tag/077N)
-* [Stacks Project, Section 000H](https://stacks.math.columbia.edu/tag/000H)
+* [Stacks Project, Tag 000I](https://stacks.math.columbia.edu/tag/000I)
 -/
 
 @[expose] public noncomputable section

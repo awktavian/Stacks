@@ -103,11 +103,10 @@ theorem shiftedIsColim_baseChangeSystem_unit_of_isQuasicoherentOnSite
   shiftedIsColim_baseChangeSystem_unit_of_representedAffine (D := D) hI g hV L hL
     fun Sys hring hid p N => Sys.isColim_unitObj_derivedAssociated hid hring p N
 
-/-- **Stacks 09RI along an arbitrary derived tensor product.**  In Situation 09RH, let `E₀` and
-`K₀` be objects of `D(𝒪_{X₀})`, put `E_i = Lf_{i0}^*E₀`, `K_i = Lf_{i0}^*K₀` for `i ≥ 0` and
-`E = Lf_0^*E₀`, `K = Lf_0^*K₀`.  If either `E₀` is perfect and `K₀` lies in `D_QCoh(𝒪_{X₀})`, or
-`E₀` is pseudo-coherent and `K₀` lies in `D_QCoh(𝒪_{X₀})` and has finite Tor dimension with
-respect to the derived tensor product `T`, then
+/-- **Stacks 09RI.**  In Situation 09RH, let `E₀` and `K₀` be objects of `D(𝒪_{X₀})`, put
+`E_i = Lf_{i0}^*E₀`, `K_i = Lf_{i0}^*K₀` for `i ≥ 0` and `E = Lf_0^*E₀`, `K = Lf_0^*K₀`.  If
+either `E₀` is perfect and `K₀` lies in `D_QCoh(𝒪_{X₀})`, or `E₀` is pseudo-coherent and `K₀`
+lies in `D_QCoh(𝒪_{X₀})` and has finite Tor dimension, then
 
 `colim_{i ≥ 0} Hom_{D(𝒪_{X_i})}(E_i, K_i) ⟶ Hom_{D(𝒪_X)}(E, K)`
 

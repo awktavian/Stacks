@@ -24,9 +24,7 @@ This file supplies the right-hand side of that identification over an arbitrary 
 conditions of Stacks 082M read there, and the pairs themselves — and proves the identification
 in the case where `T` is a scheme of the site.  That case is the base of the source's induction:
 the source's proof chooses a scheme `U` with a surjective étale morphism `U ⟶ T` and descends
-the pair obtained over `U`, so the pair over a scheme is what it descends *from*.  The
-identification for an arbitrary algebraic space `T`, for both sheaves, is proved in
-`StacksFrontier/AlgebraicGeometry/Quot/QuotientFunctorSpaceDescent.lean`.
+the pair obtained over `U`, so the pair over a scheme is what it descends *from*.
 
 ## Main definitions
 
@@ -55,8 +53,7 @@ identification for an arbitrary algebraic space `T`, for both sheaves, is proved
   algebraic space are the same fibre product, so the two descriptions agree with no transport.
 * `AlgebraicGeometry.Space.QuotientSituation.morEquivSpaceQuotient`: **Stacks 0D3U for a
   representable algebraic space.**  The morphisms from a scheme of the site into `Q_{F/X/Y}` are
-  the pairs `(h, Q)` over it.  The general case is in
-  `StacksFrontier/AlgebraicGeometry/Quot/QuotientFunctorSpaceDescent.lean`.
+  the pairs `(h, Q)` over it.
 
 ## Implementation notes
 
@@ -335,11 +332,10 @@ def totalQuotientEquivSpaceFinitePresentationQuotient {U : BigFppfOver B S hS} :
   left_inv _ := rfl
   right_inv _ := rfl
 
-/-- **Stacks 0D3U for a representable algebraic space.**  For any proof `hc` of the
-pseudofunctoriality of inverse images, the morphisms of sheaves on the big fppf site of `S` from a
-scheme `U` of the site into `Q_{F/X/Y}` are the pairs `(h, Q)` consisting of a morphism
-`h : U ⟶ Y` of algebraic spaces and a quotient of `F_U`, quasi-coherent and flat over `U`, where
-`F_U` is the pullback of `F` to `X ×_{Y, h} U`.
+/-- **Stacks 0D3U for a representable algebraic space.**  The morphisms of sheaves on the big
+fppf site of `S` from a scheme `U` of the site into `Q_{F/X/Y}` are the pairs `(h, Q)`
+consisting of a morphism `h : U ⟶ Y` of algebraic spaces and a quotient of `F_U`, quasi-coherent
+and flat over `U`, where `F_U` is the pullback of `F` to `X ×_{Y, h} U`.
 
 This is the source's displayed identification in the case where the algebraic space `T` is a
 scheme of the site, and is the Yoneda lemma for the sheaf of Stacks 082P, whose value at `U` is

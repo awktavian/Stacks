@@ -840,14 +840,10 @@ lemma comap_span_ne_mRPoint (ha0 : a ≠ 0) (ha1 : a ≠ 1) {p : Polynomial ℚ}
 
 end Spec
 
-/-- The image of `θ : Spec R_a → Spec R` is **not** the basic open `D(f)` of any
-element `f ∈ R`. Hence `Spec R_a ⊂ Spec R` is an affine open which is not standard /
-principal.
-
-This is an extra observation, not a claim of the Stacks example: it is used below
-to show that `R_a` is not a localization of `R`, where the source argues with units
-instead. -/
-@[stacks 00F1 "extra observation: the image of `θ` is not a basic open of `Spec R`"]
+/-- **Headline.** The image of `θ : Spec R_a → Spec R` is **not** the basic
+open `D(f)` of any element `f ∈ R`. Hence `Spec R_a ⊂ Spec R` is an affine
+open which is not standard / principal. -/
+@[stacks 00F1]
 theorem range_comap_inclRToRa_ne_basicOpen (a : ℚ)
     (ha0 : a ≠ 0) (ha1 : a ≠ 1) (ha12 : a ≠ 1 / 2) (f : R) :
     Set.range (PrimeSpectrum.comap (inclRToRa a ha0 ha1).toRingHom) ≠

@@ -5,15 +5,14 @@ public import StacksFrontier.RingTheory.DiscreteValuationRing.PurelyInseparable
 public import StacksFrontier.RingTheory.LocalRing.ResidueSection
 public import StacksFrontier.RingTheory.DiscreteValuationRing.ExtensionLevel.LevelDefinition
 public import StacksFrontier.RingTheory.DiscreteValuationRing.ExtensionLevel.NonfieldKummer
-public import StacksFrontier.RingTheory.DiscreteValuationRing.ExtensionLevel.GaloisTotallyRamified
 
 open Stacks.DiscreteValuationRing.AdjoinPthRoot
 
 /-!
 # Making a degree-`p` extension have finite level
 
-The finite Galois, totally ramified base extension which is either a weak solution or makes a
-Galois degree-`p` extension have finite level (Stacks Tag 09F4).
+The finite, totally ramified base extension which is either a weak solution or makes a Galois
+degree-`p` extension have finite level (Stacks Tag 09F4).
 -/
 
 @[expose] public noncomputable section
@@ -853,12 +852,8 @@ private lemma exists_isWeakSolution_self_of_isWeaklyUnramified
 /-- In mixed characteristic, a weakly unramified tower followed by a Galois extension of
 prime degree admits a finite, totally ramified base extension. This base extension
 is either a weak solution for the full tower or makes the canonical tensor-product
-extension a degree-`p` extension of finite level.
-
-This is the statement of Stacks Tag 09F4 without the assertion that `K₁ / K` is Galois: the base
-extension used is `K(π ^ (1 / p))`, as in the proof of Stacks, which need not be Galois over `K`.
-The complete statement, with `K₁ / K` Galois, is
-`exists_totallyRamified_isGalois_isWeakSolution_or_finiteLevel`. -/
+extension a degree-`p` extension of finite level. -/
+@[stacks 09F4]
 theorem exists_totallyRamified_galoisExtension_isWeakSolution_or_finiteLevel
     (A B C K L M : Type u)
     [CommRing A] [CommRing B] [CommRing C]

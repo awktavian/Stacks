@@ -45,8 +45,8 @@ one by `topologicalKrullDim_supp_inter_pullback_le`.
 
 ## References
 
-* [Stacks Project, Lemma 43.21.1 (Tag 0B0Y)](https://stacks.math.columbia.edu/tag/0B0Y)
-* [Stacks Project, Lemma 43.21.2 (Tag 0B0Z)](https://stacks.math.columbia.edu/tag/0B0Z)
+* [Stacks Project, Lemma 43.20.1 (Tag 0B0Y)](https://stacks.math.columbia.edu/tag/0B0Y)
+* [Stacks Project, Lemma 43.20.2 (Tag 0B0Z)](https://stacks.math.columbia.edu/tag/0B0Z)
 * [Stacks Project, Lemma 43.19.4 (Tag 0B0W)](https://stacks.math.columbia.edu/tag/0B0W)
 -/
 

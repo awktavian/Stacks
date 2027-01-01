@@ -952,15 +952,11 @@ theorem full_restrictScalars_of_epi [Epi α] :
     · exact SheafOfModules.hom_ext (PresheafOfModules.hom_ext fun _ ↦
         ModuleCat.hom_ext (LinearMap.ext fun _ ↦ rfl))
 
-/-- Restriction of scalars along an epimorphism `α : R ⟶ R'` of sheaves of not necessarily
-commutative rings on a site is fully faithful. Equivalently, for any two sheaves of `R'`-modules
-every morphism of their restrictions to `R` is uniquely `R'`-linear. The site is assumed small
-relative to the universe of the sections of the rings (`Small.{u} C`, `LocallySmall.{u} C`).
-
-This is the noncommutative variant of [Stacks, Tag 0930]: the epimorphism is asked for in the
-category of sheaves of rings, `Sheaf J RingCat`. Stacks' own statement, where the rings are
-commutative and the epimorphism is one of sheaves of commutative rings, is
-`AlgebraicGeometry.RingedSite.restrictScalars_fullyFaithful_of_epi`. -/
+/-- Restriction of scalars along an epimorphism `α : R ⟶ R'` of sheaves of rings on a site is
+fully faithful. Equivalently, for any two sheaves of `R'`-modules every morphism of their
+restrictions to `R` is uniquely `R'`-linear. The site is assumed small relative to the universe
+of the sections of the rings (`Small.{u} C`, `LocallySmall.{u} C`). -/
+@[stacks 0930]
 theorem restrictScalars_fullyFaithful_of_epi [Epi α] :
     Nonempty (SheafOfModules.restrictScalars.{v} α).FullyFaithful :=
   have := full_restrictScalars_of_epi.{v} α

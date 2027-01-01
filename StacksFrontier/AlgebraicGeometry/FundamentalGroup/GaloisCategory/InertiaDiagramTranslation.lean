@@ -46,9 +46,7 @@ I → D → Gal(K^sep/K)
 that both vertical arrows are surjective, that the kernel of the left one is `I`, and that the
 kernel of the right one is the smallest closed normal subgroup of `Gal(K^sep/K)` containing `I`.
 
-The full statement, every object and arrow of the diagram included, is
-`Stacks.RamificationTheory.inertiaDiagram_translation`, assembled in the last section from the
-pieces below:
+This file provides the two **vertical arrows** and their fibrewise information:
 
 * the left vertical arrow `D → Gal(κ(𝔪^sh)/κ)` is built, shown surjective, and its kernel is
   identified with the inertia group `I` — so the sequence `1 → I → D → Gal(κ(𝔪^sh)/κ) → 1` is
@@ -62,9 +60,6 @@ pieces below:
   henselian local ring with residue field `κ`;
 * the top row is identified: the images of `π₁(U^sh)` and `π₁(U^h)` in `π₁(U) = Gal(K^sep/K)`
   are the inertia group `I` and the decomposition group `D`.
-* the left vertical arrow `π₁(U^h) → π₁(X^h)` is identified with `D → Gal(κ(𝔪^sh)/κ)` through an
-  isomorphism `Gal(κ(𝔪^sh)/κ) ≅ π₁(X^h)`, and then the bottom arrow `π₁(X^h) → π₁(X)` is the
-  bottom arrow of the square.
 
 ## Main definitions
 
@@ -74,11 +69,6 @@ pieces below:
 
 ## Main results
 
-* `Stacks.RamificationTheory.inertiaDiagram_translation` — **Stacks Tag 0BSW**: the diagram of
-  Tag 0BSV translates into the Galois diagram, objects and arrows alike.
-* `Stacks.RamificationTheory.surjective_and_comap_ker_etaleFundamentalGroupMap_henselization` —
-  `π₁(U^h) → π₁(X^h)` is surjective, and its kernel, read in `Gal(K^sep/K^h)`, is the preimage of
-  `I`.
 * `Stacks.RamificationTheory.surjective_decompositionResidueHom` — the left vertical arrow is
   surjective.
 * `Stacks.RamificationTheory.ker_decompositionResidueHom` — its kernel is the inertia group `I`,
@@ -161,14 +151,6 @@ which is `IsIntegralClosure.exists_algHom_fieldRange_eq_fixedField_stabilizer`, 
 the naturality of Tag 0BNE. The embedding `K^h ⊆ K^sep` is data here, as it is in the source,
 where it is induced by the chosen `κ`-embedding `κ(𝔪^sh) → κ(𝔪^sep)`; the hypothesis pinning it
 down is that it comes from the canonical local map `A^h → (A^sep)_{𝔪^sep}`.
-
-The identification of the left vertical arrow `π₁(U^h) → π₁(X^h)` rests on the local exact
-sequence of Tag 0BSM for the normal local domain `A^h` (Tag 06DI): the strict henselization
-`((A^sep)_{𝔪^sep})^I` of `A` is ind-étale over `A^h` (Tag 08HS), hence a strict henselization of
-`A^h`, and its fraction field `(K^sep)^I` has fixing subgroup in `Gal(K^sep/K^h)` the preimage of
-`I`. So `π₁(U^h) → π₁(X^h)` and `D → Gal(κ(𝔪^sh)/κ)` are surjections with the same kernel `I`,
-and the isomorphism `Gal(κ(𝔪^sh)/κ) ≅ π₁(X^h)` they induce is an isomorphism of groups. The square
-then commutes by Tag 0BSV and the naturality of Tag 0BNE.
 
 The identification `π₁(U^sh) = I` is the same naturality applied to the fixed field
 `(K^sep)^I`, whose fixing subgroup is `I` by
@@ -285,12 +267,12 @@ theorem decompositionResidueHom_eq :
         (IsFractionRing.stabilizerHom Gal(Ksep/K) (maximalIdeal A) msep κ κmsep) :=
   rfl
 
-/-- **Part of Stacks Project, Tag 0BSW.** The left vertical arrow `D → Gal(κ(𝔪^sh)/κ)` of the
-diagram is surjective. The full statement of Stacks Tag 0BSW is
-`Stacks.RamificationTheory.inertiaDiagram_translation`.
+/-- **Stacks Project, Tag 0BSW.** The left vertical arrow `D → Gal(κ(𝔪^sh)/κ)` of the diagram is
+surjective.
 
 The decomposition group surjects onto `Aut(κ(𝔪^sep)/κ)` by Stacks Tag 0BRK, and restriction
 `Aut(κ(𝔪^sep)/κ) → Gal(κ(𝔪^sh)/κ)` is surjective because `κ(𝔪^sep)/κ` is normal. -/
+@[stacks 0BSW "surjectivity of the left vertical arrow D → Gal(κ(𝔪^sh)/κ)"]
 theorem surjective_decompositionResidueHom :
     letI := galAction A K Ksep Asep
     letI := galSMulCommClass A K Ksep Asep
@@ -303,13 +285,12 @@ theorem surjective_decompositionResidueHom :
   have : Normal κ κmsep := hnormal
   exact (bijective_restrictNormalHom_sepClosure κ κmsh κmsep).2.comp hsurj
 
-/-- **Part of Stacks Project, Tag 0BSW.** The kernel of the left vertical arrow
-`D → Gal(κ(𝔪^sh)/κ)` is the inertia group `I`, viewed as a subgroup of the decomposition group
-`D`. The full statement of Stacks Tag 0BSW is
-`Stacks.RamificationTheory.inertiaDiagram_translation`.
+/-- **Stacks Project, Tag 0BSW.** The kernel of the left vertical arrow `D → Gal(κ(𝔪^sh)/κ)` is
+the inertia group `I`, viewed as a subgroup of the decomposition group `D`.
 
 The residue action of `D` has kernel `I` by Mathlib's `IsFractionRing.ker_stabilizerHom`, and
 restriction to `κ(𝔪^sh)` is injective because `κ(𝔪^sep)/κ(𝔪^sh)` is purely inseparable. -/
+@[stacks 0BSW "the kernel of the left vertical arrow is the inertia group I"]
 theorem ker_decompositionResidueHom :
     letI := galAction A K Ksep Asep
     letI := galSMulCommClass A K Ksep Asep
@@ -326,10 +307,11 @@ theorem ker_decompositionResidueHom :
     MonoidHom.ker_comp_of_injective _ _ (injective_restrictNormalHom_sepClosure κ κmsh κmsep),
     IsFractionRing.ker_stabilizerHom]
 
-/-- **Part of Stacks Project, Tag 0BSW.** The kernel of the left vertical arrow, pushed forward
-into `Gal(K^sep/K)`, is the inertia group `I` as the source defines it — a subgroup of
-`Gal(K^sep/K)`. The full statement of Stacks Tag 0BSW is
-`Stacks.RamificationTheory.inertiaDiagram_translation`. -/
+/-- **Stacks Project, Tag 0BSW.** The kernel of the left vertical arrow, pushed forward into
+`Gal(K^sep/K)`, is the inertia group `I` as the source defines it — a subgroup of
+`Gal(K^sep/K)`. -/
+@[stacks 0BSW "the kernel of the left vertical arrow is the inertia group I, as a subgroup of \
+Gal(K^sep/K)"]
 theorem map_ker_decompositionResidueHom :
     letI := galAction A K Ksep Asep
     letI := galSMulCommClass A K Ksep Asep
@@ -342,9 +324,9 @@ theorem map_ker_decompositionResidueHom :
     AddSubgroup.inertia_map_subtype,
     inf_eq_left.2 (Ideal.inertia_le_stabilizer (M := Gal(Ksep/K)) msep)]
 
-/-- **Part of Stacks Project, Tag 0BSW.** The diagonal arrow of the diagram, from the inertia
-group `I` to `Gal(κ(𝔪^sh)/κ)`, is trivial — the arrow labelled `1` in the source. The full statement
-of Stacks Tag 0BSW is `Stacks.RamificationTheory.inertiaDiagram_translation`. -/
+/-- **Stacks Project, Tag 0BSW.** The diagonal arrow of the diagram, from the inertia group `I`
+to `Gal(κ(𝔪^sh)/κ)`, is trivial — the arrow labelled `1` in the source. -/
+@[stacks 0BSW "triviality of the diagonal arrow I → Gal(κ(𝔪^sh)/κ) labelled 1 in the diagram"]
 theorem decompositionResidueHom_comp_inertia_subtype :
     letI := galAction A K Ksep Asep
     letI := galSMulCommClass A K Ksep Asep
@@ -372,19 +354,12 @@ respect to `X` — that is, `Gal(K^sep/M)`.
 Both come from Stacks Tag 0BQM, where the arrow is identified with restriction to `M`
 (`AlgebraicGeometry.fundamentalGroupIsoGalMaximalEtaleExtension_apply`) and `M/K` is shown to be
 Galois (`AlgebraicGeometry.normal_maximalEtaleExtension`): restriction onto a normal
-subextension is surjective with kernel its fixing subgroup.
-
-This is the lower right corner `π₁(X) = Gal(M/K)` of the translated diagram, with the right
-vertical arrow read as restriction to `M`; the rest of the lemma — every other object and arrow,
-the square, and both kernels — is `Stacks.RamificationTheory.inertiaDiagram_translation`, which
-also shows that for `X = Spec A` its right vertical arrow agrees with the one here
-(`exists_absoluteGaloisToFundamentalGroup_eq_etaleFundamentalGroupMap`). -/
-@[stacks 0BSW "the lower right corner π₁(X) = Gal(M/K) of the translated diagram, M the maximal \
-subextension unramified with respect to X: the right vertical arrow, from the absolute Galois \
-group of the function field, is surjective with kernel Gal(K^sep/M), for a general integral \
-normal X. The other objects and arrows of the diagram, the square and the kernels are \
-Stacks.RamificationTheory.inertiaDiagram_translation, which also proves that its right vertical \
-arrow, for X = Spec A, is this one"]
+subextension is surjective with kernel its fixing subgroup. -/
+@[stacks 0BSW "surjectivity of the right vertical arrow π₁(U) → π₁(X) and the identification of \
+its kernel with Gal(K^sep/M), for a general integral normal X; that this kernel is the smallest \
+closed normal subgroup of Gal(K^sep/K) containing I is \
+Stacks.RamificationTheory.comap_ker_etaleFundamentalGroupMap_eq_normalClosure_inertia, for \
+X = Spec A"]
 theorem surjective_and_ker_absoluteGaloisToFundamentalGroup
     [IsIntegral X] [IsNormal X]
     (hs : GeometricPoint.IsAlgebraic sbar)
@@ -431,8 +406,8 @@ section InertiaKernel
 
 open scoped Pointwise
 
-/-- **Part of Stacks Project, Tag 0BSW.** The kernel of the right vertical arrow `π₁(U) → π₁(X)`
-of the diagram, read inside `Gal(K^sep/K)` through the identification of Stacks Tag 0BNE, is the
+/-- **Stacks Project, Tag 0BSW.** The kernel of the right vertical arrow `π₁(U) → π₁(X)` of the
+diagram, read inside `Gal(K^sep/K)` through the identification of Stacks Tag 0BNE, is the
 smallest closed normal subgroup containing the inertia group `I` at `𝔪^sep`.
 
 Here `A` is a normal local domain with fraction field `K`, `L = K^sep` is a separable closure of
@@ -441,13 +416,15 @@ maximal ideal, `U = Spec K` and `X = Spec A`. "Smallest closed normal subgroup c
 written, as in `Stacks.FundamentalGroup.IsExactSequence`, as the topological closure of the
 normal subgroup generated by `I`;
 `Stacks.RamificationTheory.isLeast_ker_etaleFundamentalGroupMap_inertia` records the minimality
-itself. The full statement of Stacks Tag 0BSW is
-`Stacks.RamificationTheory.inertiaDiagram_translation`.
+itself.
 
 The strict henselization `A^sh = ((A^sep)_{𝔪^sep})^I` has `(K^sep)^I` as its fraction field, so
 the local exact sequence of Stacks Tag 0BSM describes the kernel as the closed normal subgroup
 generated by the image of `π₁(Spec (K^sep)^I)`; by naturality of Stacks Tag 0BNE that image is
 the subgroup of `Gal(K^sep/K)` fixing `(K^sep)^I`, which is `I`. -/
+@[stacks 0BSW "the kernel of the right vertical arrow π₁(U) → π₁(X) is the smallest closed \
+normal subgroup of Gal(K^sep/K) containing the inertia group I, the kernel being read inside \
+Gal(K^sep/K) through the identification of Tag 0BNE"]
 theorem comap_ker_etaleFundamentalGroupMap_eq_normalClosure_inertia
     (A K L Ω : Type u) [CommRing A] [IsDomain A] [IsIntegrallyClosed A] [IsLocalRing A]
     [Field K] [Field L] [Field Ω]
@@ -487,11 +464,12 @@ theorem comap_ker_etaleFundamentalGroupMap_eq_normalClosure_inertia
     (algebraicClosureGeometricPoint
       (IsIntegralClosure.inertiaFixedField A K L q : Type u) Ω)).2.2
 
-/-- **Part of Stacks Project, Tag 0BSW.** The kernel of the right vertical arrow
-`π₁(U) → π₁(X)`, read inside `Gal(K^sep/K)`, is the least closed normal subgroup containing the
-inertia group `I` — the minimality assertion of the source, read off from
-`Stacks.RamificationTheory.comap_ker_etaleFundamentalGroupMap_eq_normalClosure_inertia`.
-The full statement of Stacks Tag 0BSW is `Stacks.RamificationTheory.inertiaDiagram_translation`. -/
+/-- **Stacks Project, Tag 0BSW.** The kernel of the right vertical arrow `π₁(U) → π₁(X)`, read
+inside `Gal(K^sep/K)`, is the least closed normal subgroup containing the inertia group `I` —
+the minimality assertion of the source, read off from
+`Stacks.RamificationTheory.comap_ker_etaleFundamentalGroupMap_eq_normalClosure_inertia`. -/
+@[stacks 0BSW "the minimality form of the previous statement: the kernel of the right vertical \
+arrow is the least closed normal subgroup of Gal(K^sep/K) containing the inertia group I"]
 theorem isLeast_ker_etaleFundamentalGroupMap_inertia
     (A K L Ω : Type u) [CommRing A] [IsDomain A] [IsIntegrallyClosed A] [IsLocalRing A]
     [Field K] [Field L] [Field Ω]
@@ -526,8 +504,8 @@ section Square
 
 open scoped Pointwise
 
-/-- **Part of Stacks Project, Tag 0BSW: the square of the diagram commutes.** With `A` a normal
-local domain with fraction field `K`, `L = K^sep` a separable closure of `K` inside an algebraically
+/-- **Stacks Project, Tag 0BSW: the square of the diagram commutes.** With `A` a normal local
+domain with fraction field `K`, `L = K^sep` a separable closure of `K` inside an algebraically
 closed algebraic extension `Ω`, `q = 𝔪^sep` a maximal ideal of the integral closure `A^sep` of
 `A` in `K^sep` lying over `𝔪`, `U = Spec K` and `X = Spec A`, there is exactly one homomorphism
 `Gal(κ(𝔪^sh)/κ) → π₁(X)` making the square
@@ -553,8 +531,11 @@ Existence and uniqueness are the exactness of `1 → I → D → Gal(κ(𝔪^sh)
 `π₁(X)`, which is
 `Stacks.RamificationTheory.comap_ker_etaleFundamentalGroupMap_eq_normalClosure_inertia`. So the
 bottom arrow of the source's diagram exists, is determined by the square, and the square is the
-one the source draws. That the bottom arrow is the one induced by `Spec A^h → Spec A` is part of
-`Stacks.RamificationTheory.inertiaDiagram_translation`, the full statement of Stacks Tag 0BSW. -/
+one the source draws. -/
+@[stacks 0BSW "commutativity of the square of the diagram: the bottom arrow \
+Gal(κ(𝔪^sh)/κ) → π₁(X) exists and is unique, the right vertical arrow being the map induced by \
+Spec K → Spec A read in Gal(K^sep/K) through the identification of Tag 0BNE and the lower right \
+corner being π₁(X), which is Gal(M/K) by Tag 0BQM"]
 theorem existsUnique_bottomArrow_square
     (A K L Ω : Type u) [CommRing A] [IsDomain A] [IsIntegrallyClosed A] [IsLocalRing A]
     [Field K] [Field L] [Field Ω]
@@ -624,11 +605,11 @@ end Square
 
 section Henselian
 
-/-- **`π₁(X^h) = Gal(κ(𝔪^sh)/κ)`, from Stacks Tag 09ZS, as used in the proof of Tag 0BSW.** For a
-henselian local ring `A^h` with residue field `κ` and a separable algebraic closure `κ(𝔪^sh)` of `κ`
-inside an algebraically closed algebraic extension `Ω`, the étale fundamental group of
-`X^h = Spec A^h` at the geometric point coming from `Ω` is `Gal(κ(𝔪^sh)/κ)`, by the canonical map
-induced by the closed immersion `Spec κ → Spec A^h`.
+/-- **Stacks Project, Tag 0BSW: `π₁(X^h) = Gal(κ(𝔪^sh)/κ)`.** For a henselian local ring `A^h`
+with residue field `κ` and a separable algebraic closure `κ(𝔪^sh)` of `κ` inside an algebraically
+closed algebraic extension `Ω`, the étale fundamental group of `X^h = Spec A^h` at the geometric
+point coming from `Ω` is `Gal(κ(𝔪^sh)/κ)`, by the canonical map induced by the closed immersion
+`Spec κ → Spec A^h`.
 
 This is the identification the source quotes from Stacks Tag 09ZS: base change along
 `Spec κ → Spec A^h` is an equivalence on finite étale schemes for the henselian pair
@@ -644,10 +625,11 @@ whose residue field is `κ` itself — that is a defining condition on
 field of a strict henselization, is a separable algebraic closure of `κ`; so this is the
 statement the source makes about the lower left corner of its diagram. The identification is
 recorded with the side condition that the underlying map is the canonical one, so that the
-statement is not merely an abstract isomorphism of two groups. The identification at the generic
-geometric point, compatible with the left vertical arrows of the two diagrams, is part of
-`Stacks.RamificationTheory.inertiaDiagram_translation`, the full statement of Stacks Tag 0BSW. -/
-@[sga "3 X 4.0" "Recall 4.0, special case"]
+statement is not merely an abstract isomorphism of two groups. -/
+@[stacks 0BSW "the identification π₁(X^h) = Gal(κ(𝔪^sh)/κ) of the lower left corner of the \
+diagram, stated for the spectrum of an arbitrary henselian local ring and its residue field, of \
+which X^h = Spec A^h is the case of the henselization of A",
+  sga "3 X 4.0" "Recall 4.0, special case"]
 theorem exists_continuousMulEquiv_etaleFundamentalGroup_henselianLocalRing
     (Ah : Type u) [CommRing Ah] [IsLocalRing Ah] [HenselianLocalRing Ah]
     (κsh Ω : Type u) [Field κsh] [Field Ω]
@@ -684,7 +666,7 @@ section TopRow
 
 open scoped Pointwise
 
-/-- **Part of Stacks Project, Tag 0BSW: `π₁(U^h) = D`.** In the situation of the source, with
+/-- **Stacks Project, Tag 0BSW: `π₁(U^h) = D`.** In the situation of the source, with
 `U^h = Spec K^h` for `K^h` the fraction field of a henselization `A^h` of `A` and
 `K^h ⊆ K^sep` the embedding induced by the chosen local map `A^h → (A^sep)_{𝔪^sep}`, the image of
 `π₁(U^h)` in `π₁(U) = Gal(K^sep/K)` is exactly the decomposition group
@@ -701,8 +683,11 @@ The embedding `K^h → K^sep` is data, as it is in the source, where it comes fr
 `κ`-embedding `κ(𝔪^sh) → κ(𝔪^sep)` and the resulting map `A^sh → (A^sep)_{𝔪^sep}`; the
 hypothesis `hcompat` says that it is the one induced by the canonical local map `A^h → B_q`, and
 `IsIntegralClosure.exists_algHom_fieldRange_eq_fixedField_stabilizer` provides such an
-embedding. The full statement of Stacks Tag 0BSW is
-`Stacks.RamificationTheory.inertiaDiagram_translation`. -/
+embedding. -/
+@[stacks 0BSW "the identification π₁(U^h) = D of the top row of the diagram: the image of \
+π₁(Spec K^h) in π₁(Spec K) is the decomposition group D, read in Gal(K^sep/K) through the \
+identification of Tag 0BNE, for the embedding K^h ⊆ K^sep induced by the canonical local map \
+from the henselization to (A^sep)_{𝔪^sep}"]
 theorem galoisEquiv_preimage_range_etaleFundamentalGroupMap_decomposition
     (A K L Ω : Type u) [CommRing A] [IsDomain A] [IsIntegrallyClosed A] [IsLocalRing A]
     [Field K] [Field L] [Field Ω]
@@ -745,7 +730,7 @@ theorem galoisEquiv_preimage_range_etaleFundamentalGroupMap_decomposition
     rw [map_div₀, map_div₀, h, h]
   rwa [hj]
 
-/-- **Part of Stacks Project, Tag 0BSW: `π₁(U^sh) = I`.** With `U^sh = Spec K^sh` for
+/-- **Stacks Project, Tag 0BSW: `π₁(U^sh) = I`.** With `U^sh = Spec K^sh` for
 `K^sh = (K^sep)^I` the fraction field of the strict henselization
 `A^sh = ((A^sep)_{𝔪^sep})^I`, the image of `π₁(U^sh)` in `π₁(U) = Gal(K^sep/K)` is exactly the
 inertia group `I` at `𝔪^sep`.
@@ -757,8 +742,10 @@ of Tag 0BNE. The strictly henselized fraction field is presented as the fixed fi
 strict henselization of `A` by `IsIntegralClosure.isHenselization_inertiaInvariants`; its fixing
 subgroup is `I` by `IsIntegralClosure.fixingSubgroup_inertiaFixedField`, and the naturality of
 Tag 0BNE (`AlgebraicGeometry.galoisEquiv_preimage_range_etaleFundamentalGroupMap`) turns that
-into the assertion about fundamental groups. The full statement of Stacks Tag 0BSW is
-`Stacks.RamificationTheory.inertiaDiagram_translation`. -/
+into the assertion about fundamental groups. -/
+@[stacks 0BSW "the identification π₁(U^sh) = I of the top row of the diagram: the image of \
+π₁(Spec K^sh) in π₁(Spec K) is the inertia group I, read in Gal(K^sep/K) through the \
+identification of Tag 0BNE, with K^sh presented as the fixed field (K^sep)^I"]
 theorem galoisEquiv_preimage_range_etaleFundamentalGroupMap_inertia
     (A K L Ω : Type u) [CommRing A] [IsDomain A] [IsIntegrallyClosed A] [IsLocalRing A]
     [Field K] [Field L] [Field Ω]

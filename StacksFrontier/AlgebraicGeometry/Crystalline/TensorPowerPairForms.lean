@@ -76,7 +76,6 @@ local notation "hE₀" => tensorPowerPresentationEnvelope_prime_nilpotent s g
 local notation "C₀" => polynomialEnvelopeCoordinates s (tensorPowerPresentation s g 0)
   (tensorPowerPresentation_surjective s g hg 0)
 
-omit [Fintype ι] [DecidableEq ι] in
 /-- `Ω̂_{E/A,δ}` is a module over the completed envelope `D`, as the completion of a module over
 the envelope `E`. -/
 instance moduleEnvelopeCompletionTensorPowerDifferentials :
@@ -106,7 +105,6 @@ theorem tensorPowerDerivation_eq_mapAddHom
             (T₀).object.dividedPowers) (dividedPowerDifferential_add _)) b).symm
   exact DFunLike.congr_fun h x
 
-omit [Fintype ι] [DecidableEq ι] in
 /-- Step one: `Ω̂_{E/A,δ} ≃ Ω̂¹_{E/A,δ}`. -/
 def tensorPowerOneFormsEquivAux₁ :
     letI : Algebra (s.A : Type u) (T₀).object := (T₀).structureMap.toRingHom.toAlgebra
@@ -116,14 +114,12 @@ def tensorPowerOneFormsEquivAux₁ :
   letI : Algebra (s.A : Type u) (T₀).object := (T₀).structureMap.toRingHom.toAlgebra
   (completedOneFormsEquiv s.p (s.A : Type u) (T₀).object.dividedPowers).symm
 
-omit [Fintype ι] [DecidableEq ι] in
-/-- **The two spellings of `Ω_D` agree, for any family of variables**: the completion
-`Ω̂_{E/A,δ}` of the divided power differentials of the envelope `E`
-(`Crystalline.completedTensorPowerDifferentials`), and the completed one-forms `Ω̂¹_{D/A,γ̂}` of
-the completed ring `D = Ê` itself (`Crystalline.envelopeCompletionForms`), linearly over `D`. -/
-def tensorPowerOneFormsEquivForms :
-    completedTensorPowerDifferentials s g 0 ≃ₗ[envelopeCompletion E₀ s.p hE₀]
-      envelopeCompletionForms E₀ s.p hE₀ 1 :=
+/-- **The two spellings of `Ω_D` agree**: the completion `Ω̂_{E/A,δ}` of the divided power
+differentials of the envelope `E` (`Crystalline.completedTensorPowerDifferentials`), and the
+completed one-forms `Ω̂¹_{D/A,γ̂}` of the completed ring `D = Ê` itself
+(`Crystalline.envelopeCompletionForms`), linearly over `D`. -/
+def tensorPowerOneFormsEquiv :
+    completedTensorPowerDifferentials s g 0 ≃ₗ[envelopeCompletion E₀ s.p hE₀] (C₀).forms :=
   letI : Algebra (s.A : Type u) (T₀).object := (T₀).structureMap.toRingHom.toAlgebra
   ((tensorPowerOneFormsEquivAux₁ s g).trans
     ((completedFormsOfCompletionEquiv s.p (s.A : Type u) (T₀).object.dividedPowers hE₀ 1).trans
@@ -133,14 +129,6 @@ def tensorPowerOneFormsEquivForms :
       inferInstance (algebraBaseEnvelopeCompletion E₀ s.p hE₀)
       (Algebra.algebra_ext _ _ fun _ ↦ rfl))) :
     _ ≃ₗ[AdicCompletion (pAdicIdeal (A := ((T₀).object : Type u)) s.p) (T₀).object] _)
-
-/-- **The two spellings of `Ω_D` agree**: the completion `Ω̂_{E/A,δ}` of the divided power
-differentials of the envelope `E` (`Crystalline.completedTensorPowerDifferentials`), and the
-completed one-forms `Ω̂¹_{D/A,γ̂}` of the completed ring `D = Ê` itself
-(`Crystalline.envelopeCompletionForms`), linearly over `D`. -/
-def tensorPowerOneFormsEquiv :
-    completedTensorPowerDifferentials s g 0 ≃ₗ[envelopeCompletion E₀ s.p hE₀] (C₀).forms :=
-  tensorPowerOneFormsEquivForms s g
 
 omit [Fintype ι] [DecidableEq ι] in
 /-- Step one carries the universal derivation of [Stacks, Tag 07JA] to the universal
@@ -201,7 +189,6 @@ theorem tensorPowerOneFormsEquiv_derivation (x : envelopeCompletion E₀ s.p hE�
     tensorPowerOneFormsEquiv s g hg (tensorPowerDerivation s g hg 0 x) = (C₀).diff x :=
   (tensorPowerOneFormsEquiv_apply s g hg _).trans (tensorPowerOneFormsEquivAux_derivation s g hg x)
 
-omit [Fintype ι] [DecidableEq ι] in
 /-- **The differentials `d x_i ∈ Ω̂_{E/A,δ}` of the variables** of the presentation, the
 coordinates of the pairs of [Stacks, Lemma 60.17.3, Tag 07JG]. -/
 def tensorPowerVariableDifferential (i : ι) : completedTensorPowerDifferentials s g 0 :=

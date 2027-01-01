@@ -21,15 +21,8 @@ Such a `u` is continuous, so restriction of sheaves of sets along `u` has a left
 if in addition `u` preserves the terminal object and fibre products, then `u_s` is exact, i.e.
 `u` defines a quasi-morphism of sites `D → C`.
 
-Stacks 00WZ itself is formalized for sites in Stacks' sense, which need only the fibre products
-along covering maps: `IsQuasiContinuousPrecoverage` (over `CategoryTheory.Precoverage`, with
-`[Precoverage.HasPullbacks]` and `[Precoverage.IsStableUnderBaseChange]` where needed),
-`isContinuous_of_isQuasiContinuousPrecoverage` (Lemma 00WW for quasi-continuous functors) and
-`sheafAdjunctionOfIsQuasiContinuousPrecoverage` (Lemma 00WX). The older variant
-`IsQuasiContinuous` is stated for sites presented by `CategoryTheory.Pretopology` on categories
-with all fibre products (`[HasPullbacks]`), with clause (2) via `pullbackComparison`; it agrees with
-the precoverage notion there (`isQuasiContinuousPrecoverage_toPrecoverage_iff`) and is the form
-used for the quasi-morphisms of sites of Stacks 00X8 below.
+Sites are modelled by `CategoryTheory.Pretopology`, whose definition presupposes
+`[HasPullbacks]`; that hypothesis is part of the model rather than an extra assumption.
 -/
 
 @[expose] public section
@@ -113,16 +106,14 @@ abbrev IsContinuous {C : Type u} [Category.{v} C] {D : Type u} [Category.{v} D]
    `u(T ×_V V_i) -> u(T) ×_{u(V)} u(V_i)` is an isomorphism.
 -/
 
-/-- **Definition 3 (Quasi-continuous functor), for categories with all fibre products.** Here
-sites are presented by pretopologies `PC` (on `C`) and `PD` (on `D`), which presuppose
-`[HasPullbacks C]` and `[HasPullbacks D]`; Stacks' notion for arbitrary sites, which only have
-the fibre products along coverings, is `IsQuasiContinuousPrecoverage`, and the two agree here by
-`isQuasiContinuousPrecoverage_toPrecoverage_iff`. The first clause is the relaxation
+/-- **Definition 3 (Quasi-continuous functor).** Here sites are presented by
+pretopologies `PC` (on `C`) and `PD` (on `D`). The first clause is the relaxation
 of the pretopological continuity condition: the image family need only be
 *tautologically equivalent* to a covering family of `D`, rather than itself being
 one. The second clause says `u` preserves the fibre products appearing in
 covering families, expressed via the pullback comparison morphism being an
 isomorphism. -/
+@[stacks 00WZ "the definition of quasi-continuous"]
 def IsQuasiContinuous {C : Type u} [Category.{v} C] {D : Type u} [Category.{v} D]
     [HasPullbacks C] [HasPullbacks D] (u : C ⥤ D)
     (PC : Pretopology C) (PD : Pretopology D) : Prop :=
@@ -296,16 +287,14 @@ theorem isSheafFor_iff_tautologicallyEquivalent
     Presieve.isSheafFor_iff_generate V.toPresieve, hsieve]
 
 /-- **Background Lemma A.** A quasi-continuous functor `u : C ⥤ D` is continuous, so
-restriction of sheaves of sets along `u` is defined and has a left adjoint `u_s`. This is the
-variant for pretopologies on categories with all fibre products; Stacks 00WZ for arbitrary sites
-is `isContinuous_of_isQuasiContinuousPrecoverage`.
+restriction of sheaves of sets along `u` is defined and has a left adjoint `u_s`.
 
 For a `PD`-sheaf `G` and a covering presieve `R ∈ PC X`, repackage `R` as an `ArrowFamily 𝒱`;
 quasi-continuity supplies a `PD`-covering tautologically equivalent to `u(𝒱)`, so `G` is a sheaf
 for `u(𝒱)` by `isSheafFor_iff_tautologicallyEquivalent`, and preservation of the relevant fibre
 products carries that back to `u.op ⋙ G.obj` and `𝒱` via
 `isSheafFor_image_of_pullbackComparison`. -/
-@[sga "4 III 1.6" "iii) ⇒ i)"]
+@[stacks 00WZ, sga "4 III 1.6" "iii) ⇒ i)"]
 theorem isContinuous_of_isQuasiContinuous
     {C : Type u} [SmallCategory C] {D : Type u} [SmallCategory D]
     [HasPullbacks C] [HasPullbacks D] (u : C ⥤ D)

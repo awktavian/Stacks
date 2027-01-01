@@ -152,7 +152,7 @@ theorem exists_genericPoints_subschemeι_eq_iff {X : Scheme.{u}} (I : X.IdealShe
   · rintro ⟨hxI, hmax⟩
     rw [← hrange] at hxI
     obtain ⟨ξ, hξ⟩ := hxI
-    refine ⟨⟨ξ, (hgen ξ).mpr fun ζ hζ ↦ ?_⟩, hξ⟩
+    refine ⟨⟨ξ, (mem_genericPoints_iff_no_strict_generalization ξ).mpr fun ζ hζ ↦ ?_⟩, hξ⟩
     have hspec : I.subschemeι.base ζ ⤳ I.subschemeι.base ξ := hind.specializes_iff.mpr hζ
     have hmem : I.subschemeι.base ζ ∈ (I.support : Set X) := by
       rw [← hrange]; exact ⟨ζ, rfl⟩

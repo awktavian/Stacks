@@ -100,6 +100,7 @@ public theorem rigPoint_lifts_iff_maximalIdeal_mem_specialFibre_image
     (hB : TopologicalRing.IsWeaklyAdmissible B)
     (φ : A →+* B) (hφ : Continuous φ)
     (hadic : RingHom.IsAdic φ)
+    (hft : TopologicalRing.IsTopologicallyOfFiniteType φ)
     (hflat : φ.Flat)
     (p : Ideal A) [p.IsPrime]
     (hp : Ideal.IsClosedPointAwayFrom
@@ -150,7 +151,7 @@ public theorem rigPoint_lifts_iff_maximalIdeal_mem_specialFibre_image
     have hple : p ≤ (IsLocalRing.maximalIdeal (A ⧸ p)).comap
         (Ideal.Quotient.mk p) := by
       intro x hx
-      change Ideal.Quotient.mk p x ∈ IsLocalRing.maximalIdeal (A ⧸ p)
+      show Ideal.Quotient.mk p x ∈ IsLocalRing.maximalIdeal (A ⧸ p)
       have hxzero : Ideal.Quotient.mk p x = 0 := Ideal.Quotient.eq_zero_iff_mem.mpr hx
       rw [hxzero]
       exact Ideal.zero_mem _
@@ -185,7 +186,7 @@ public theorem rigPoint_lifts_iff_maximalIdeal_mem_specialFibre_image
       apply hmaxA.1
       intro x hx
       rw [← hq₀comap]
-      change φ x ∈ q₀
+      show φ x ∈ q₀
       apply hbq₀
       exact IsTopologicallyNilpotent.mem_topologicalNilradical_iff.mpr
         ((IsTopologicallyNilpotent.mem_topologicalNilradical_iff.mp hx).map hφ)
@@ -219,7 +220,7 @@ public theorem rigPoint_lifts_iff_maximalIdeal_mem_specialFibre_image
       have hIleA : I ≤ topologicalNilradical A := isAdic_le_topologicalNilradical I hIadic
       have hIleq : I ≤ q.comap φ := le_trans hIleA haq
       have hKleq : K ≤ q := by
-        change I.map φ ≤ q
+        show I.map φ ≤ q
         exact Ideal.map_le_iff_le_comap.mpr hIleq
       have hbrad : topologicalNilradical B ≤ K.radical := fun x hx ↦
         Ideal.mem_radical_iff.mpr
@@ -258,11 +259,11 @@ public theorem rigPoint_lifts_iff_maximalIdeal_mem_specialFibre_image
       (Ideal.Quotient.mk q)
     refine ⟨hlocalA, ?_⟩
     refine ⟨r, ?_, ?_, ?_⟩
-    · change (IsLocalRing.maximalIdeal (B ⧸ q)).comap
+    · show (IsLocalRing.maximalIdeal (B ⧸ q)).comap
         (Ideal.Quotient.mk q) |>.IsPrime
       infer_instance
     · intro x hx
-      change Ideal.Quotient.mk q x ∈ IsLocalRing.maximalIdeal (B ⧸ q)
+      show Ideal.Quotient.mk q x ∈ IsLocalRing.maximalIdeal (B ⧸ q)
       obtain ⟨n, hn⟩ := exists_pow_mem_of_mem_topologicalNilradical K hKdef.1 hx
       have hradmem : Ideal.Quotient.mk q (x ^ n) ∈
           (K.map (Ideal.Quotient.mk q)).radical :=
@@ -446,7 +447,7 @@ private theorem awayQuotientMap_surjective (p : Ideal A) (f : A)
   intro x
   obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective x
   refine ⟨Ideal.Quotient.mk _ (algebraMap A (Localization.Away f) a), ?_⟩
-  change (Ideal.Quotient.lift _ (IsLocalization.Away.lift f hf) _)
+  show (Ideal.Quotient.lift _ (IsLocalization.Away.lift f hf) _)
       (Ideal.Quotient.mk _ (algebraMap A (Localization.Away f) a) :
         Localization.Away f ⧸ (p.map (algebraMap A (Localization.Away f)))) = _
   rw [Ideal.Quotient.lift_mk, IsLocalization.Away.lift_eq]
@@ -489,12 +490,12 @@ private theorem quotient_isAdicComplete (I p : Ideal A) [IsNoetherianRing A]
   isAdicComplete_of_iInf_smul_eq_bot I
     (Ideal.iInf_pow_smul_eq_bot_of_le_jacobson I (IsAdicComplete.le_jacobson I))
 
-private theorem qoutMapEquivTensorQout_mk_one
+private theorem quotMapEquivTensorQuot_mk_one
     {R S : Type u} [CommRing R] [CommRing S] [Algebra R S] (I : Ideal R) :
     Ideal.quotMapEquivTensorQuot (S := S) (I := I)
       (Ideal.Quotient.mk (I.map (algebraMap R S)) (1 : S)) =
         (1 : S) ⊗ₜ[R] Ideal.Quotient.mk I (1 : R) := by
-  change (TensorProduct.tensorQuotEquivQuotSMul S I).symm
+  show (TensorProduct.tensorQuotEquivQuotSMul S I).symm
     (((Submodule.quotEquivOfEq (I • (⊤ : Submodule R S))
         (Submodule.restrictScalars R (I.map (algebraMap R S))) (by simp)).symm)
       ((Submodule.Quotient.restrictScalarsEquiv R (I.map (algebraMap R S))).symm
@@ -510,19 +511,19 @@ private theorem qoutMapEquivTensorQout_mk_one
   rw [hq]
   simp
 
-private theorem qoutMapEquivTensorQout_one
+private theorem quotMapEquivTensorQuot_one
     {R S : Type u} [CommRing R] [CommRing S] [Algebra R S] (I : Ideal R) :
     Ideal.quotMapEquivTensorQuot (S := S) (I := I) (1 : S ⧸ I.map (algebraMap R S)) =
       (1 : S) ⊗ₜ[R] Ideal.Quotient.mk I (1 : R) := by
-  simpa using qoutMapEquivTensorQout_mk_one (R := R) (S := S) I
+  simpa using quotMapEquivTensorQuot_mk_one (R := R) (S := S) I
 
-private theorem qoutMapEquivTensorQout_symm_unit
+private theorem quotMapEquivTensorQuot_symm_unit
     {R S : Type u} [CommRing R] [CommRing S] [Algebra R S] (I : Ideal R) :
     (Ideal.quotMapEquivTensorQuot (S := S) (I := I)).symm
       ((1 : S) ⊗ₜ[R] (1 : R ⧸ I)) = (1 : S ⧸ I.map (algebraMap R S)) := by
-  change (Ideal.quotMapEquivTensorQuot (S := S) (I := I)).symm
+  show (Ideal.quotMapEquivTensorQuot (S := S) (I := I)).symm
     ((1 : S) ⊗ₜ[R] Ideal.Quotient.mk I (1 : R)) = _
-  rw [← qoutMapEquivTensorQout_one]
+  rw [← quotMapEquivTensorQuot_one]
   exact (Ideal.quotMapEquivTensorQuot (S := S) (I := I)).symm_apply_apply _
 
 private noncomputable def completedQuotientModuleEquiv
@@ -598,7 +599,7 @@ private theorem completedQuotientModuleEquiv_apply
     rw [← e.apply_symm_apply (Ideal.Quotient.mk p (1 : A))]
     apply congrArg e
     simp [e, completedQuotientModuleEquiv,
-      qoutMapEquivTensorQout_one, qoutMapEquivTensorQout_symm_unit,
+      quotMapEquivTensorQuot_one, quotMapEquivTensorQuot_symm_unit,
       TensorProduct.AlgebraTensorModule.cancelBaseChange_tmul]
   have hsmul : Ideal.Quotient.mk (extendedIdeal I p f) (algebraMap A B a) =
       a • Ideal.Quotient.mk (extendedIdeal I p f) (1 : B) := by
@@ -693,12 +694,12 @@ public theorem adicCompletion_localizedIdeal_equiv_extendedIdeal
   intro x
   have hx : e₀.symm (AdicCompletion.of J p_f x) = (1 : B) ⊗ₜ[A_f] x := by
     rw [e₀.symm_apply_eq]
-    change AdicCompletion.of J p_f x = AdicCompletion.ofTensorProduct J p_f
+    show AdicCompletion.of J p_f x = AdicCompletion.ofTensorProduct J p_f
       ((1 : B) ⊗ₜ[A_f] x)
     rw [AdicCompletion.ofTensorProduct_tmul, one_smul]
   rw [show e (AdicCompletion.of J p_f x) =
       e₂ (e₁ (e₀.symm (AdicCompletion.of J p_f x))) by rfl, hx]
-  change algebraMap A_f B (x : A_f) * 1 = algebraMap A_f B (x : A_f)
+  show algebraMap A_f B (x : A_f) * 1 = algebraMap A_f B (x : A_f)
   simp
 
 /-- The extension of `p` to the completed principal localization is prime. -/
@@ -738,7 +739,7 @@ public theorem comap_extendedIdeal_eq (I p : Ideal A) (f : A) [IsNoetherianRing 
     (extendedIdeal I p f).comap (algebraMap A (CompletedAway I f)) = p := by
   obtain ⟨e, he⟩ := quotient_extendedIdeal_equiv I p f hf
   ext a
-  change algebraMap A (CompletedAway I f) a ∈ extendedIdeal I p f ↔ a ∈ p
+  show algebraMap A (CompletedAway I f) a ∈ extendedIdeal I p f ↔ a ∈ p
   rw [← Ideal.Quotient.eq_zero_iff_mem, ← he, map_eq_zero_iff e e.injective,
     Ideal.Quotient.eq_zero_iff_mem]
 

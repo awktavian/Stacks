@@ -55,7 +55,7 @@ read at a family of spectra of residue fields.
 
 ## References
 
-* [Stacks Project, Section 000H](https://stacks.math.columbia.edu/tag/000H)
+* [Stacks Project, Tag 000I](https://stacks.math.columbia.edu/tag/000I)
 * [Stacks Project, Tag 000R](https://stacks.math.columbia.edu/tag/000R)
 * [Stacks Project, Tag 035M](https://stacks.math.columbia.edu/tag/035M)
 * [Stacks Project, Tag 035N](https://stacks.math.columbia.edu/tag/035N)

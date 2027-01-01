@@ -3,7 +3,6 @@ module
 public import StacksFrontier.AlgebraicGeometry.Spaces.Limits.FinitePresentationModuleEssSurj
 public import StacksFrontier.AlgebraicGeometry.Quot.CoherentStackSpanIso
 public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleModulePullbackId
-public import StacksFrontier.AlgebraicGeometry.Spaces.Limits.SiteConventionAlgebraicLimit
 
 /-!
 # Stacks 07V7: finitely presented modules on a limit of algebraic spaces
@@ -25,12 +24,9 @@ presented `𝒪_{X_i}`-modules: the comparison functor, inverse image along the 
 
 ## Main results
 
-* `AlgebraicGeometry.Space.finitePresentationModule_isColimit_of_isLimit_of_baseChangeLimits`:
-  **Stacks 07V7**, the three clauses for any limiting cone over the system whose affine charts
-  have their limits inside the site; its cone point is an algebraic space by
-  `AlgebraicGeometry.Space.isAlgebraicSpace_conePt_of_isLimit` (Stacks 07SF).
-* `AlgebraicGeometry.Space.finitePresentationModule_isColimit_of_isLimit`: the same three clauses
-  with the cone point given as an algebraic space.
+* `AlgebraicGeometry.Space.finitePresentationModule_isColimit_of_isLimit`: **Stacks 07V7**, the
+  three clauses for a given limit `X` of the system, as an algebraic space with a limiting cone,
+  whose affine charts have their limits inside the site.
 * `AlgebraicGeometry.Space.finitePresentationModule_isColimit_of_hasSiteLimit`: the same for the
   chosen limit `lim D` of presheaves.
 * `AlgebraicGeometry.Space.finitePresentationModule_isColimit`: the case of an index category
@@ -163,6 +159,12 @@ presented `𝒪_X`-modules is the colimit of the categories of finitely presente
 
 The index category is any cofiltered category in the universe of the site; no size bound is
 imposed on it. -/
+@[stacks 07V7 "the category of finitely presented modules on the limit is the colimit of the \
+categories of finitely presented modules on the stages: faithfulness, fullness through the \
+canonical identification of iterated inverse images, and essential surjectivity of the comparison; \
+for a given limit of the system at any cofiltered index category, under the source's own standing \
+convention 07SD that the limits of its affine charts lie in the site; without that convention the \
+statement fails in a size-bounded site (see the notes of ChartLimitsInSite)"]
 theorem finitePresentationModule_isColimit_of_isLimit [IsCofiltered I]
     (hAffine : ∀ {i j : I} (f : i ⟶ j), IsAffineHom B S hS (D.map f))
     (hQc : ∀ i, IsQuasiCompactSpace B S hS (D.obj i))

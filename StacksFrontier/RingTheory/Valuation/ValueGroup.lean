@@ -213,11 +213,24 @@ lemma isUnit_iff_addVal_eq_zero (x : sv.integerSubring) : IsUnit x ↔ sv.addVal
       Subtype.ext (mul_inv_cancel₀ hxne)
     exact IsUnit.of_mul_eq_one _ hmul1
 
-/-- Valuation ring, unit group and maximal ideal of `A = {x ∈ K | x = 0 ∨ v x ≥ 0}`
-(the first three clauses of Stacks 00IG), together with the fact that `Set.range v` is
-an additive subgroup of `Γ`. The complete statement of Stacks 00IG, including the
-identification of the value group `Kˣ/A*` of `A` with `Im(v)` as ordered groups, is
-`StacksValuation.isValuationRing_valueGroup`. -/
+/-- **Stacks 00IG** (`lemma-valuation-valuation-ring`).
+Let `(Γ, ≥)` be a totally ordered abelian group, `K` a field, and `v : Kˣ → Γ` a
+group homomorphism with `v(a + b) ≥ min (v a) (v b)` for `a, b, a + b` nonzero.
+Then `A = {x ∈ K | x = 0 ∨ v x ≥ 0}` is a valuation ring with value group
+`Im(v) ⊆ Γ`, with maximal ideal `m = {x ∈ K | x = 0 ∨ v x > 0}` and group of units
+`A* = {x ∈ Kˣ | v x = 0}`.
+
+Formalized here: `ValuationRing A`, the unit-group description and the
+maximal-ideal description. **The value-group clause is not formalized.** The
+fourth conjunct below only records that `Set.range v` is an additive subgroup of
+`Γ`, which is a triviality about any group homomorphism; it does not relate `A`'s
+own value group `Kˣ/A*` to `Im(v)`. Stating that identification needs `A` as a
+`ValuationSubring K` (so that `IsFractionRing A K` and
+`ValuationRing.valuation A K` are available), whereas `integerSubring` is a bare
+`Subring`. The `@[stacks 00IG]` attribute is qualified accordingly. -/
+@[stacks 00IG "Valuation ring, unit group and maximal ideal only. The value-group \
+clause Kˣ/A* ≅ Im(v) is NOT formalized: the fourth conjunct merely says Set.range v \
+is a subgroup of Γ."]
 theorem isValuationRing :
     -- `A` is a valuation ring.
     ValuationRing sv.integerSubring ∧

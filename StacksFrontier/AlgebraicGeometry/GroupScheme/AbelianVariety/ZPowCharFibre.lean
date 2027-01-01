@@ -445,8 +445,6 @@ private theorem surjective_of_isFinite_flat
     ⟨f.isClosedMap.isClosed_range, f.isOpenMap.isOpen_range⟩
   exact ⟨Set.range_eq_univ.mp (hr.eq_univ (Set.range_nonempty f))⟩
 
-/-- Multiplication by a nonzero integer on an abelian variety satisfying the theorem of the cube
-is surjective. -/
 theorem surjective_zpow_id_of_ne_zero
     {k : Type u} [Field k] (A : Over (Spec (.of k))) [GrpObj A]
     [AlgebraicGeometry.IsAbelianVariety k A] (hcube : HasTheoremOfTheCube A) (d : ℤ) (hd : d ≠ 0) :

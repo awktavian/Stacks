@@ -33,7 +33,6 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
-public import StacksFrontier.KTheory.Grothendieck.PID
 import StacksCore.Tactic.EgaSgaAttribute
 @[expose] public section
 
@@ -47,11 +46,12 @@ exact sequences of `k`-vector spaces in `ModuleCat.{u} k`: if
 `0 → X₁ → X₂ → X₃ → 0` is short exact and `X₂` is finite-dimensional, then
 `finrank k X₂ = finrank k X₁ + finrank k X₃`.
 
-This additivity is what makes `finrank` descend to a homomorphism from the
-Grothendieck group of finite `k`-modules to `ℤ`; the full statement of Stacks
-Example 00JE (`K₀(k) = K'₀(k) ≅ ℤ` via dimension, which equals length) is
-`K0toK0'_field_bijective_and_isoZ`. -/
-@[sga "6 I 6.0" "(ii), special case"]
+This is the core computation underlying the informal Stacks remark that
+`K₀(k) = K'₀(k) ≅ ℤ` for a field `k`, with the isomorphism given by the
+dimension/length function. Indeed, this additivity is exactly the condition
+that makes `finrank` descend to a well-defined homomorphism from the
+Grothendieck group of finitely generated `k`-modules to `ℤ`. -/
+@[stacks 00JE, sga "6 I 6.0" "(ii), special case"]
 theorem finrank_additive_of_shortExact {k : Type u} [Field k]
     (S : ShortComplex (ModuleCat.{u} k))
     (hfin : Module.Finite k S.X₂)

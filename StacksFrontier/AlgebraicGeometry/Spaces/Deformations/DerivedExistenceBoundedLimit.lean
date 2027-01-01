@@ -13,22 +13,19 @@ In Situation [Stacks, Tag 0DIK] let
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.SeparatedDerivedExistenceSystem.coherator`: a chosen coherator `DQ_X`,
-  the right
+* `AlgebraicGeometry.Space.DerivedExistenceSystem.coherator`: a chosen coherator `DQ_X`, the right
   adjoint of `D_QCoh(𝒪_X) ⥤ D(𝒪_X)`, with adjunction
-  `AlgebraicGeometry.Space.SeparatedDerivedExistenceSystem.coheratorAdjunction`.
-* `AlgebraicGeometry.Space.SeparatedDerivedExistenceSystem.quasicoherentLimit`: the object
+  `AlgebraicGeometry.Space.DerivedExistenceSystem.coheratorAdjunction`.
+* `AlgebraicGeometry.Space.DerivedExistenceSystem.quasicoherentLimit`: the object
   `K = DQ_X(R lim_{D(𝒪_X)} Kₙ)` of `D_QCoh(𝒪_X)`.
 
 ## Main results
 
-* `SeparatedDerivedExistenceSystem.derivedLimit_isBoundedAbove`: [Stacks, Tag 0DIL] at every
-  coherator
+* `DerivedExistenceSystem.derivedLimit_isBoundedAbove`: [Stacks, Tag 0DIL] at every coherator
   and every derived limit.
-* `SeparatedDerivedExistenceSystem.isDerivedLimit_quasicoherentLimit`: `K` is a derived limit of
+* `DerivedExistenceSystem.isDerivedLimit_quasicoherentLimit`: `K` is a derived limit of
   `(Rjₙ,* Kₙ)` in `D_QCoh(𝒪_X)`.
-* `SeparatedDerivedExistenceSystem.exists_spaceCohomologyVanishesAbove_quasicoherentLimit`: `K` lies
-  in
+* `DerivedExistenceSystem.exists_spaceCohomologyVanishesAbove_quasicoherentLimit`: `K` lies in
   `D⁻_QCoh(𝒪_X)`.
 
 ## References
@@ -59,14 +56,16 @@ context, is not that model, so instance search for the shift functors of `D(𝒪
 it. -/
 attribute [-instance] Stacks.ModulesOnACategory.ChaoticComparison.sheafOfModules_hasDerivedCategory
 
-namespace SeparatedDerivedExistenceSystem
+namespace DerivedExistenceSystem
 
-variable (D : SeparatedDerivedExistenceSystem.{u})
+variable (D : DerivedExistenceSystem.{u})
 
 /-- The inclusion `D_QCoh(𝒪_X) ⥤ D(𝒪_X)` has a right adjoint `DQ_X` and the tower `(Rjₙ,* Kₙ)`
 has a derived limit `L = R lim_{D(𝒪_X)} Kₙ`. For every coherator `DQ_X` and every such `L`,
 `K = DQ_X(L)` is a derived limit of the tower in `D_QCoh(𝒪_X)` whose cohomology sheaves vanish
 above some degree. Every derived limit of the tower in `D_QCoh(𝒪_X)` lies in `D⁻_QCoh(𝒪_X)`. -/
+@[stacks 0DIL "K = R lim_{D_QCoh} K_n = DQ_X(R lim_{D(O_X)} K_n) lies in D^-_QCoh(O_X), for every \
+  choice of coherator and of derived limits"]
 theorem derivedLimit_isBoundedAbove :
     (spaceQuasicoherentProp D.B (limitBase D.system) D.containsLimitBase D.X.left).ι.IsLeftAdjoint ∧
     (∃ L, IsDerivedLimit D.spaceTower L) ∧

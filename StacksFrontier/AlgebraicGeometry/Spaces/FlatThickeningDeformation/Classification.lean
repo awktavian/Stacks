@@ -27,10 +27,7 @@ proof (`Deformation.autMulEquivAmbientSolution`), whose automorphisms are `Ext�
 (`solutionAutMulEquivExtZero`).
 
 ## Main results
-* `AlgebraicGeometry.Space.FlatThickeningDeformation.classes_addTorsor_and_autMulEquiv`: the
-  existence of a torsor structure and of a group isomorphism. The statement with the natural
-  action is `classes_naturalAddTorsor_and_autMulEquiv` in
-  `StacksFrontier.AlgebraicGeometry.Spaces.FlatThickeningDeformation.NaturalClassification`.
+* `AlgebraicGeometry.Space.FlatThickeningDeformation.classes_addTorsor_and_autMulEquiv`.
 
 ## References
 * [Stacks Project, Tag 0D17](https://stacks.math.columbia.edu/tag/0D17)
@@ -93,13 +90,8 @@ then
 `f^*𝒞_{Y/Y'}` is `liftedPulledBackConormal hZ f` (its sections lifted to the universe of those of
 `NL_{X/Y}`); the `Ext` groups are those of any model of the derived category of `𝒪_X`-modules. The
 isomorphisms themselves are `classes_addTorsor` and `Deformation.autMulEquivNaiveCotangentExtZero`
-(an isomorphism of groups, which in particular identifies the underlying sets).
-
-The first conjunct asserts some torsor structure, which amounts to `Classes f` being in bijection
-with `Ext¹`; the natural action of the source, characterised by the obstruction class of
-[Stacks 08UG] as in [Stacks 08UK], is `classes_addTorsor_vadd_iff`, and the tag is registered on
-`classes_naturalAddTorsor_and_autMulEquiv`. -/
-@[sga "7 VI 4.16" "special case"]
+(an isomorphism of groups, which in particular identifies the underlying sets). -/
+@[stacks 0D17, sga "7 VI 4.16" "special case"]
 theorem classes_addTorsor_and_autMulEquiv (hf : IsFlat B S hS f.hom)
     (hD : Nonempty (Deformation f)) :
     Nonempty (AddTorsor

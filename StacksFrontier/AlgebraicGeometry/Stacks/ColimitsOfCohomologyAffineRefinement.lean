@@ -19,7 +19,7 @@ That assertion is condition (2) of **Stacks 0GN4** for the collection `B` of the
 **Stacks 0GQV**, namely the objects of the site lying over affine schemes, and it is the hypothesis
 `HasFiniteCoverRefinementsFrom` of the criterion proved in the module
 `FiniteCoveringCriterionOnALargeSite` of
-`StacksDraft.CategoryTheory.Sites.Cohomology.FilteredColimits`.
+`StacksFrontier.CategoryTheory.Sites.Cohomology.FilteredColimits`.
 
 ## Main results
 

@@ -34,9 +34,7 @@ the relative flat locus of a morphism locally of finite presentation is open.
 * `AlgebraicGeometry.Space.isOpen_flatLocus_of_isSurjectiveChart` and
   `AlgebraicGeometry.Space.isOpenSubspace_flatLocusOpenSubspace_of_isSurjectiveChart`: the same
   two, with the local finiteness of the weakly associated points of the target read on one
-  surjective étale scheme chart.  This is Stacks 0DLR at its erratum: with condition (3) read on
-  the point space `|Y|` the statement is false
-  (`Stacks.Examples.NonOpenFlatLocusWeaklyAssociated.exists_not_isOpen_flatLocus`).
+  surjective étale scheme chart.
 
 ## References
 

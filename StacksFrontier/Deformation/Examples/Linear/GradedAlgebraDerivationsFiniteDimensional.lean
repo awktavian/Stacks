@@ -13,14 +13,12 @@ public import StacksFrontier.RingTheory.GradedAlgebra.WeightedHomogeneousPresent
 
 Let `P` be a graded `k`-algebra which is of finite type over the field `k` and
 finite-dimensional in each degree. This file shows that the infinitesimal automorphism
-group of its deformation category, at an arbitrary dual-number lift, is finite-dimensional for
-its natural `k`-vector-space structure: addition is composition of automorphisms and a scalar
-`c` acts by pushforward along the rescaling `ε ↦ cε` of the dual numbers.
+group of its deformation category, at an arbitrary dual-number lift, carries the structure
+of a finite-dimensional `k`-vector space whose addition is composition of automorphisms.
 
-The group is identified with the degree-preserving derivations of `P`, compatibly with these
-rescalings, by
-`ProjectiveGradedAlgebra.exists_infinitesimalAutomorphismGroupMulEquiv_pushforward_eq_smul`,
-so the content is that `degreeZeroDerivations grading` is a finite-dimensional `k`-vector space.
+The group is identified with the degree-preserving derivations of `P` by
+`ProjectiveGradedAlgebra.infinitesimalAutomorphismGroupEquivDegreeZeroDerivations`, so the
+content is that `degreeZeroDerivations grading` is a finite-dimensional `k`-vector space.
 A degree-preserving derivation is determined by its values on algebra generators, and such an
 algebra has a finite generating family of homogeneous elements by
 `GradedAlgebra.exists_fin_homogeneous_adjoin_eq_top`. Evaluation at that finite family is
@@ -29,15 +27,9 @@ product of the finite-dimensional graded pieces.
 
 ## Main results
 
-* `exists_module_finiteDimensional_infinitesimalAutomorphismGroup`, in the namespace
-  `Deformation.Examples.ProjectiveGradedAlgebra`: **Stacks 0DVZ**, the finite-dimensionality of
-  `Inf(Def_P)` for its natural vector-space structure, in which `c` acts by pushforward along
-  `ε ↦ cε`; the structure is carried from the degree-preserving derivations along the
-  identification `id + εD ↦ D`, which
-  `ProjectiveGradedAlgebra.exists_infinitesimalAutomorphismGroupMulEquiv_pushforward_eq_smul`
-  shows to be compatible with these rescalings.
-* `gradedAlgebra_infinitesimalAutomorphisms_finiteDimensional`: the weaker statement that some
-  finite-dimensional structure with addition composition exists.
+* `gradedAlgebra_infinitesimalAutomorphisms_finiteDimensional`, in the namespace
+  `Deformation.Examples.ProjectiveGradedAlgebra`: **Stacks 0DVZ**, the
+  finite-dimensionality part.
 
 ## Implementation notes
 
@@ -115,12 +107,10 @@ private theorem degreeZeroDerivations_finiteDimensional
 
 namespace ProjectiveGradedAlgebra
 
-/-- The infinitesimal automorphisms of the deformation category of a graded algebra of finite
-type over a field, with finite-dimensional graded pieces, carry some finite-dimensional
-`k`-vector-space structure whose addition is composition of automorphisms. The scalar action is
-not tied to the natural one here; the finite-dimensionality part of Stacks 0DVZ, for the natural
-structure in which `c` acts by pushforward along `ε ↦ cε`, is
-`exists_module_finiteDimensional_infinitesimalAutomorphismGroup`. -/
+/-- **Stacks 0DVZ.** The infinitesimal automorphisms of the deformation category of a graded
+algebra of finite type over a field, with finite-dimensional graded pieces, form a
+finite-dimensional vector space whose addition is composition of automorphisms. -/
+@[stacks 0DVZ "graded_inf_finite"]
 public theorem gradedAlgebra_infinitesimalAutomorphisms_finiteDimensional
     {Λ : Type u} {k : Type w} [CommRing Λ] [IsNoetherianRing Λ]
     [Field k] [Algebra Λ k] [Module.Finite Λ k]

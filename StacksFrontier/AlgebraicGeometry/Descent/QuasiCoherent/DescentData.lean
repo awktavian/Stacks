@@ -42,9 +42,6 @@ datum is *effective* when it is isomorphic to a canonical one.
   the trivial datum along the given family, naturally in the module.
 * `AlgebraicGeometry.trivialDescentData_hom_self` identifies every transition of the trivial
   datum with the identity.
-* `AlgebraicGeometry.QuasicoherentDescentData.isEffective_iff_exists_iso` unfolds effectivity
-  into the existence of a quasicoherent module `M` on the target with isomorphisms
-  `(f i)^* M ≅ F_i` compatible with the transitions.
 
 ## Implementation notes
 
@@ -73,7 +70,6 @@ isomorphisms, and invariance under isomorphism directly.
 * [Stacks Project, Tag 023B](https://stacks.math.columbia.edu/tag/023B)
 * [Stacks Project, Tag 023C](https://stacks.math.columbia.edu/tag/023C)
 * [Stacks Project, Tag 023D](https://stacks.math.columbia.edu/tag/023D)
-* [Stacks Project, Tag 03O7](https://stacks.math.columbia.edu/tag/03O7)
 -/
 
 @[expose] public section
@@ -321,7 +317,7 @@ variable {I : Type v} {S : Scheme.{u}} {X : I → Scheme.{u}} {f : ∀ i, X i �
 
 /-- A quasicoherent descent datum is effective if it is isomorphic to the canonical descent
 datum of a quasicoherent module on the target. -/
-@[stacks 023D "part (3)"]
+@[stacks 023D "part (3)", stacks 03O7 "the effectivity clause"]
 abbrev IsEffective (D : QuasicoherentDescentData f) : Prop :=
   (canonicalDescentFunctor f).essImage D
 

@@ -5,9 +5,8 @@ public import StacksFrontier.Deformation.InfinitesimalAutomorphism.Basic.Indepen
 /-!
 # Infinitesimal automorphisms of a localization
 
-For a category cofibred in groupoids over `𝒞_Λ` and an object `x₀` over `k`, the identification
-of the infinitesimal automorphism group of the localization `F_{x₀}` with the infinitesimal
-automorphisms of `F` at `x₀`: `Inf(F_{x₀}) = Inf_{x₀}(F)` (Tag 06JS).
+The identification of the infinitesimal automorphism group of a predeformation category with
+that of its localization at an object (Tag 06JS).
 -/
 
 @[expose] public section
@@ -95,7 +94,7 @@ private lemma canonicalRetraction_objectsOverFunctor_left
     {Λ : Type u} {k : Type w} [CommRing Λ] [Field k] [Algebra Λ k]
     {F : Type u₁} [Category.{v₁} F]
     {p : F ⥤ ArtinianLocalAlgCat.{u, max v w, w} Λ k}
-    (hp : IsCofiberedInGroupoids p)
+    (hp : IsPredeformationCategory p)
     {Aε : ArtinianLocalAlgCat.{u, max v w, w} Λ k}
     {x₀ : p.Fiber (residueFieldObject Λ k)} {xε : p.Fiber Aε}
     (g : residueFieldObject Λ k ⟶ Aε)
@@ -147,7 +146,7 @@ private lemma mem_infinitesimalAutomorphisms_objectsOverFunctor_iff
     {Λ : Type u} {k : Type w} [CommRing Λ] [Field k] [Algebra Λ k]
     {F : Type u₁} [Category.{v₁} F]
     {p : F ⥤ ArtinianLocalAlgCat.{u, max v w, w} Λ k}
-    (hp : IsCofiberedInGroupoids p)
+    (hp : IsPredeformationCategory p)
     {Aε : ArtinianLocalAlgCat.{u, max v w, w} Λ k}
     {x₀ : p.Fiber (residueFieldObject Λ k)} {xε : p.Fiber Aε}
     (g : residueFieldObject Λ k ⟶ Aε)
@@ -166,7 +165,7 @@ private lemma mem_infinitesimalAutomorphisms_objectsOverFunctor_iff
     (hjleft : j.left ≫ eqToHom hε = eqToHom h₀ ≫ i)
     (a : Aut yε) :
     a ∈ infinitesimalAutomorphisms
-        (isPredeformationCategory_objectsOverFunctor p hp x₀).cofibered g e hpair j hj ↔
+        (isPredeformationCategory_objectsOverFunctor p hp.cofibered x₀).cofibered g e hpair j hj ↔
       (eqToHom hε.symm ≫ a.asIso.hom.val.left ≫ eqToHom hε) ≫
           (canonicalRetraction hp g e hpair.split i hi).val =
         (canonicalRetraction hp g e hpair.split i hi).val := by
@@ -185,7 +184,7 @@ private lemma exists_conjAut_objectsOverFiberForget_mapAut_eq
     {Λ : Type u} {k : Type w} [CommRing Λ] [Field k] [Algebra Λ k]
     {F : Type u₁} [Category.{v₁} F]
     {p : F ⥤ ArtinianLocalAlgCat.{u, max v w, w} Λ k}
-    (hp : IsCofiberedInGroupoids p)
+    (hp : IsPredeformationCategory p)
     {Aε : ArtinianLocalAlgCat.{u, max v w, w} Λ k}
     {x₀ : p.Fiber (residueFieldObject Λ k)} {xε : p.Fiber Aε}
     (g : residueFieldObject Λ k ⟶ Aε)
@@ -213,27 +212,21 @@ private lemma exists_conjAut_objectsOverFiberForget_mapAut_eq
     simpa [Category.assoc] using congrArg (fun z => eqToHom hε ≫ z) hmhom'
   have hw : b.asIso.hom.val ≫ yε.val.hom = yε.val.hom := by
     rw [hεhom, ← Category.assoc, hb, Category.assoc,
-      (mem_infinitesimalAutomorphisms_iff hp g e hpair i hi a).mp ha]
+      (mem_infinitesimalAutomorphisms_iff hp.cofibered g e hpair i hi a).mp ha]
   obtain ⟨αQ, hαQ⟩ := exists_objectsOverFiberForget_mapAut_eq yε b hw
   refine ⟨αQ, ?_⟩
   change (eqToIso hx).conjAut (G.mapAut yε αQ) = a
   rw [hαQ]
   simp [b]
 
-/-- **Stacks Project, Tag 06JS (localization).** For a category `p` cofibred in groupoids over
-`𝒞_Λ` and an object `x₀` over `k`, the infinitesimal automorphism group `Inf(F_{x₀})` of the
-predeformation category `F_{x₀} = objectsOverFunctor p x₀` (formed at an object `y₀` lying over
-`x₀` and its pushforward `yε` to the dual numbers) is identified with the pointwise
-infinitesimal automorphism group `Inf_{x₀}(F)` of Tag 06JQ, formed at the pushforward `xε`
-of `x₀` underlying `yε`. The identification is the unique group isomorphism that forgets the
-arrow to `x₀`, i.e. sends an automorphism of `yε` to its underlying automorphism of `xε`.
-Compare `tangentSpaceAtPoint`, Tag 06IK. -/
+/-- Infinitesimal automorphisms of objects over `x₀` are the infinitesimal
+automorphisms of `x₀`. -/
 @[stacks 06JS "infinitesimal_automorphisms_of_localization"]
-public theorem existsUnique_infinitesimalAutomorphismGroup_objectsOverFunctor_mulEquiv
+public theorem infinitesimalAutomorphismGroup_objectsOverFunctor
     {Λ : Type u} {k : Type w} [CommRing Λ] [Field k] [Algebra Λ k]
     {F : Type u₁} [Category.{v₁} F]
     {p : F ⥤ ArtinianLocalAlgCat.{u, max v w, w} Λ k}
-    (hp : IsCofiberedInGroupoids p)
+    (hp : IsPredeformationCategory p)
     {Aε : ArtinianLocalAlgCat.{u, max v w, w} Λ k}
     {x₀ : p.Fiber (residueFieldObject Λ k)} {xε : p.Fiber Aε}
     (g : residueFieldObject Λ k ⟶ Aε)
@@ -252,8 +245,8 @@ public theorem existsUnique_infinitesimalAutomorphismGroup_objectsOverFunctor_mu
     (hjleft : j.left ≫ eqToHom hε = eqToHom h₀ ≫ i) :
     ∃! E :
       infinitesimalAutomorphismGroup
-        (isPredeformationCategory_objectsOverFunctor p hp x₀)
-        g e hpair j hj ≃* ↥(infinitesimalAutomorphisms hp g e hpair i hi),
+        (isPredeformationCategory_objectsOverFunctor p hp.cofibered x₀)
+        g e hpair j hj ≃* infinitesimalAutomorphismGroup hp g e hpair i hi,
       ∀ a, (E a).val.asIso.hom.val =
         eqToHom hε.symm ≫ a.val.asIso.hom.val.left ≫ eqToHom hε := by
   let hpq := isPredeformationCategory_objectsOverFunctor p hp x₀
@@ -266,10 +259,10 @@ public theorem existsUnique_infinitesimalAutomorphismGroup_objectsOverFunctor_mu
       ((eqToIso hx).conjAut (G.mapAut yε a)).asIso).hom = _
     rw [Functor.map_conjAut, fiberInclusion_mapIso_eqToIso hx hε]
     rfl
-  let S : Subgroup (Aut xε) := infinitesimalAutomorphisms hp g e hpair i hi
+  let S : Subgroup (Aut xε) := infinitesimalAutomorphisms hp.cofibered g e hpair i hi
   let T : Subgroup (Aut yε) := infinitesimalAutomorphisms hpq.cofibered g e hpair j hj
   have hmem (a : Aut yε) : a ∈ T ↔ φ a ∈ S := by
-    rw [mem_infinitesimalAutomorphisms_iff hp g e hpair i hi, hφ]
+    rw [mem_infinitesimalAutomorphisms_iff hp.cofibered g e hpair i hi, hφ]
     exact mem_infinitesimalAutomorphisms_objectsOverFunctor_iff hp g e hpair i hi j hj h₀ hε
       h₀hom hεhom hjleft a
   have hφ_injective : Function.Injective φ := fun a b hab =>

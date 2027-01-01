@@ -8,7 +8,6 @@ public import StacksFrontier.AlgebraicGeometry.Morphisms.Projective.BaseChange
 public import StacksFrontier.AlgebraicGeometry.PullbackInvertible.Basic
 public import StacksFrontier.AlgebraicGeometry.ProjectiveBundle.Sections
 import StacksCore.Tactic.EgaSgaAttribute
-import StacksCore.Tactic.StacksAttribute
 
 /-!
 # The twists `𝒪(n)` of the projective bundle of a quasi-coherent module
@@ -85,20 +84,16 @@ integer `1` definitionally, so the composite with the degree-one generator needs
 * [Stacks Project, Tag 01CG](https://stacks.math.columbia.edu/tag/01CG)
 * [Stacks Project, Section 17.21](https://stacks.math.columbia.edu/tag/01CF)
 
-## Tag 01OB
+## Not done here
 
-Tag 01OB defines, for a quasi-coherent `𝒪_S`-module `E` on a scheme `S` (no finiteness
-assumed), the projective bundle `π : 𝐏(E) = Proj_S(Sym(E)) ⟶ S` and the twists
-`𝒪_{𝐏(E)}(n)`, which are the invertible modules of Tag 01O4. Tag 01O4's `𝒪_X(n)` are the
-twists Tag 01NR constructs on the relative `Proj`, i.e. the homogeneous pieces of the glued
-algebra of the canonical twist datum `twistDataOfGradedAlgebra`, and Tag 01O4 proves them
-invertible because `Sym(E)` is generated in degree one. All of the definition is carried, at one
-presentation of the bundle, by the four declarations of the section `Definition01OB` below:
-`Stacks.SymGraded.projectiveBundleOfQuasicoherent`,
-`Stacks.SymGraded.projectiveBundleProjection`, `Stacks.SymGraded.twistOfQuasicoherent` and
-`Stacks.SymGraded.isInvertible_twistOfQuasicoherent`. The same bundle in the
-`Stacks.RelativeProj.Situation` presentation is `Stacks.RelativeProj.projectiveBundle`, and the
-twists carried over to it are `Stacks.SymGraded.bundleTwist`.
+**No `@[stacks]` attribute is attached.** Tag 01OB asks for the projective bundle *together with*
+its twists, and the clause about the bundle and its projection is already carried by
+`Stacks.RelativeProj.projectiveBundle`. What Tag 01OB asks of the twists is that they be the
+twists of Tag 01O4, i.e. of the universal invertible quotient, and that is a statement about a
+universal property which is not available: `Stacks.RelativeProj.TautologicalDatum.IsUniversal`
+is uninhabited at rank at least two. The twists built here are the glued twists of Tag 01NR with
+Tag 01O4's invertibility, which is strictly less than the tag's clause, so placing the label is
+left to the pass that can close that gap.
 -/
 
 @[expose] public noncomputable section

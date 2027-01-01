@@ -30,9 +30,8 @@ hypothesis is applied to the remaining `n - 1` points with that intermediate bas
 essentially surjective, is
 `AlgebraicGeometry.FinitePresentationSpacesOver.ClosedPointsGlueingData.Solvable`.
 
-Full faithfulness, the construction of the tower, and hence Stacks 0E92 itself, are in
-`StacksFrontier.AlgebraicGeometry.Spaces.Limits.FinitePresentationClosedPointsGlueingEquivalence`,
-as `AlgebraicGeometry.FinitePresentationSpacesOver.isEquivalence_comparisonFunctor_closedPoints`.
+Full faithfulness is not proved here, because Stacks 0E92 does not prove it: its proof omits it.
+See the section on what is and is not proved below.
 
 ## Main definitions
 
@@ -59,19 +58,30 @@ as `AlgebraicGeometry.FinitePresentationSpacesOver.isEquivalence_comparisonFunct
   `AlgebraicGeometry.FinitePresentationSpacesOver.baseChangeSquareIso_comp_factor`: replacing the
   first leg of a commuting square by its composite with a factorisation of the first base
   morphism changes the comparison only by the comparisons of the factorisations.
-* `AlgebraicGeometry.FinitePresentationSpacesOver.ClosedPointsGlueingData`'s
-  `essSurj_comparisonFunctor`: the comparison functor is essentially surjective along a tower
-  of splittings whose binary comparison functors are essentially surjective.
+* `AlgebraicGeometry.FinitePresentationSpacesOver.ClosedPointsGlueingData` and its
+  `essSurj_comparisonFunctor`: **the comparison functor of Stacks 0E92 is essentially
+  surjective**, granted a tower of splittings whose binary comparison functors are essentially
+  surjective.
 
-## Relation to Stacks 0E92
+## What is proved of Stacks 0E92, and what is not
 
-This file proves the comparison functor and the reduction of its essential surjectivity from
-`n` to `n - 1` points. The tower `Solvable` is built, with Stacks 0E90 applied at each of its
-intermediate bases (through
-`AlgebraicGeometry.FinitePresentationSpacesOver.isEquivalence_glueingFunctor_of_mono`), and full
-faithfulness is proved by the same splitting, in
-`StacksFrontier.AlgebraicGeometry.Spaces.Limits.FinitePresentationClosedPointsGlueingEquivalence`;
-its `isEquivalence_comparisonFunctor_closedPoints` is Stacks 0E92.
+Proved: the comparison functor itself, with no hypothesis beyond the glueing data, and its
+essential surjectivity granted `Solvable`. The latter hypothesis is the case `n = 1` of the
+lemma, namely Stacks 0E90, at each step of the tower of intermediate bases, exactly as the
+proof of Stacks 0E92 uses it; the reduction from `n` to `n - 1` is what is proved here.
+
+Not proved: full faithfulness, which the proof of Stacks 0E92 explicitly omits, and therefore
+that the comparison functor is an equivalence. The attribute on the theorem records this.
+
+Also not proved, and the reason `Solvable` is a hypothesis rather than a consequence: that the
+intermediate bases exist with the stated properties, and that each binary comparison functor is
+essentially surjective. The latter is Stacks 0E90, whose carrier in this library,
+`AlgebraicGeometry.FinitePresentationSpacesOver.isEquivalence_glueingFunctor_of_colimit` of
+`StacksFrontier.AlgebraicGeometry.Spaces.Limits.FinitePresentationClosedFibreGlueing`, is itself
+stated for an arbitrary object of the site carrying two cofiltered colimit identifications, and
+so does not identify the local part with `Spec 𝒪_{S,s}`. Specialising it to a closed point needs
+those limit identifications, which are not available in this library; the quasi-compactness of
+`U → S` enters only through them.
 
 ## Implementation notes
 
@@ -500,7 +510,7 @@ private theorem essSurj_comparisonFunctor_peel {n : ℕ}
     ((baseChangeFactorIso B S hS p.openToMid_comp).app Y ≪≫
       (baseChange B S hS p.openToMid).mapIso c ≪≫ a') bb key
 
-/-- **Essential surjectivity of the comparison functor along a tower of splittings.**
+/-- **Stacks 0E92, essential surjectivity of the comparison functor, granted the case `n = 1`.**
 Every object of the `n`-fold `2`-fibre product — an algebraic space of finite presentation over
 the open part, a family of such over the local parts, and a family of identifications over the
 overlaps — is, up to isomorphism, the image of an algebraic space of finite presentation over

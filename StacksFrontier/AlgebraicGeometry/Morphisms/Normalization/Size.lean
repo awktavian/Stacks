@@ -44,7 +44,7 @@ part of the hypotheses under which Mathlib defines the relative normalization at
 
 ## References
 
-* [Stacks Project, Section 000H](https://stacks.math.columbia.edu/tag/000H)
+* [Stacks Project, Tag 000I](https://stacks.math.columbia.edu/tag/000I)
 * [Stacks Project, Tag 000Q](https://stacks.math.columbia.edu/tag/000Q)
 * [Stacks Project, Tag 000R](https://stacks.math.columbia.edu/tag/000R)
 * [Stacks Project, Tag 035H](https://stacks.math.columbia.edu/tag/035H)

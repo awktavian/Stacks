@@ -20,14 +20,13 @@ Writing `Comp(C) = CochainComplex C ℤ` for the category of cochain complexes a
 homotopy classes of maps of complexes as morphisms, the bounded variants are expressed as follows:
 
 * `Comp⁺(C)`, `Comp⁻(C)` and `Compᵇ(C)` are the full subcategories of `Comp(C)` cut out
-  by `CochainComplex.plus C`, `CochainComplex.minus C` and `CochainComplex.bounded C`
-  (the last in `StacksFrontier.Algebra.Homology.HomotopyCategory.Triangulated`); they are
-  `CochainComplex.Plus C`, `CochainComplex.Minus C` and `CochainComplex.Bounded C`.
+  by `CochainComplex.plus C`, `CochainComplex.minus C` and
+  `CochainComplex.plus C ⊓ CochainComplex.minus C`; the first of the three is
+  `CochainComplex.Plus C`.
 * `K⁺(C)`, `K⁻(C)` and `Kᵇ(C)` are the full subcategories of `K(C)` cut out by the strict
   images of those three properties along `HomotopyCategory.quotient C (ComplexShape.up ℤ)`;
-  these are `HomotopyCategory.plus C`, `HomotopyCategory.minus C` and
-  `HomotopyCategory.bounded C`, with full subcategories `HomotopyCategory.Plus C`,
-  `HomotopyCategory.Minus C` and `HomotopyCategory.Bounded C`.
+  the first of the three is `HomotopyCategory.plus C`, and `HomotopyCategory.Plus C` is its
+  full subcategory.
 
 ## References
 

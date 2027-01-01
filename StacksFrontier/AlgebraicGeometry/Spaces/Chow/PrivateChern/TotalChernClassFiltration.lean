@@ -4,7 +4,7 @@ public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.AlgebraicGeometry.Spaces.Chow.PrivateChern.ChernCapInvertibleSubmodule
 
 /-!
-# The total Chern class of a module with a filtration with invertible quotients
+# Stacks 0ESA: the total Chern class of a module with a filtration with invertible quotients
 
 In Situation 0EDT let `X/B` be good, let `ℒ_1, …, ℒ_r` be invertible `𝒪_X`-modules and let `ℰ`
 be a finite locally free `𝒪_X`-module of rank `r` with a filtration
@@ -15,9 +15,7 @@ With `x_i = c₁(ℒ_i)` the total Chern class is `c(ℰ) = ∏_{i=1}^r (1 + x_i
 
 ## Main results
 
-* `AlgebraicGeometry.Space.PrivateChern.totalChernCap_eq_prod_one_add_chernCap_one`: the product
-  formula on `CH_*(X)`, the input of Stacks 0ESA
-  (`AlgebraicGeometry.Space.totalChernCapGraded_eq_prod_one_add_chernCapGraded`).
+* `AlgebraicGeometry.Space.PrivateChern.totalChernCap_eq_prod_one_add_chernCap_one`: Stacks 0ESA.
 
 ## References
 
@@ -38,22 +36,20 @@ namespace AlgebraicGeometry.Space.PrivateChern
 variable {D : BaseSpaceDimensionSituation.{u}} {X : D.Ambient} {sX : X ⟶ D.space}
   {hX : D.IsGood sX}
 
-/-- **The total Chern class of a module with a filtration with invertible quotients, on `CH_*(X)`.**
-Let `X/B` be good, let `ℒ_1, …, ℒ_r` be invertible `𝒪_X`-modules and let `ℰ` be a finite locally
-free `𝒪_X`-module of rank `r` with a filtration `0 = ℰ_0 ⊂ ℰ_1 ⊂ ⋯ ⊂ ℰ_r = ℰ` such that
-`ℰ_i / ℰ_{i-1} ≅ ℒ_i` (a monotone family `F` of subobjects of `ℰ` with `F 0 = ⊥`, `F r = ⊤` and
-identifications `e i` of the successive quotients). With `x_i = c₁(ℒ_i)`,
-`c(ℰ) = ∏_{i=1}^r (1 + x_i)` as operations on `CH_*(X) = ⨁_k CH_k(X)`.
+/-- **Stacks 0ESA, the total Chern class of a module with a filtration with invertible
+quotients.** In Situation 0EDT let `X/B` be good, let `ℒ_1, …, ℒ_r` be invertible `𝒪_X`-modules
+and let `ℰ` be a finite locally free `𝒪_X`-module of rank `r` with a filtration
+`0 = ℰ_0 ⊂ ℰ_1 ⊂ ⋯ ⊂ ℰ_r = ℰ` such that `ℰ_i / ℰ_{i-1} ≅ ℒ_i` (a monotone family `F` of subobjects
+of `ℰ` with `F 0 = ⊥`, `F r = ⊤` and identifications `e i` of the successive quotients). With
+`x_i = c₁(ℒ_i)`, `c(ℰ) = ∏_{i=1}^r (1 + x_i)`.
 
-The operations are `AlgebraicGeometry.Space.PrivateChern.chernCap`, the Segre recursion of the
-proof of Stacks 0ERY, and `c(ℰ) = c_0(ℰ) + ⋯ + c_r(ℰ)` (`totalChernCap`). This is the identity on
-the test space `X` itself. Stacks 0ESA, the identity in `A^*(X)` for the classes of Stacks 0ERZ on
-every good test space `X' ⟶ X`, is
-`AlgebraicGeometry.Space.totalChernCapGraded_eq_prod_one_add_chernCapGraded`, which applies this
-statement on `X'` to the inverse image of the filtration
-(`AlgebraicGeometry.Space.exists_filtration_modulePullback`) and identifies the operations with the
-cap operations of `c_j(ℰ) ∈ A^j(X)`
-(`AlgebraicGeometry.Space.chowGroupCanonicalToChowHomology_chernCap`). -/
+The Chern classes are those of Stacks 0ERZ, `c_n(ℰ) ∩ -` on `CH_*(X)` (`chernCap`), and
+`c(ℰ) = c_0(ℰ) + ⋯ + c_r(ℰ)` (`totalChernCap`). An identity in `A^*(X)` is an identity of the
+operations on `CH_*(Y)` for every good `Y ⟶ X`; the operation of `c_n(ℰ)` on `CH_*(Y)` is
+`c_n(f^*ℰ) ∩ -`, and the inverse image along `f` of the filtration is again a filtration of
+`f^*ℰ` with invertible quotients `f^*ℒ_i`, so the statement for all good `X` is the statement in
+`A^*(X)`. -/
+@[stacks 0ESA]
 theorem totalChernCap_eq_prod_one_add_chernCap_one
     {r : ℕ}
     (L : Fin r → Modules.{u, u} D.site D.base D.base_mem X hX.1)

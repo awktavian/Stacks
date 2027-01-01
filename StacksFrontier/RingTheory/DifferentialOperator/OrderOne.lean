@@ -31,16 +31,11 @@ operators of order one.
 * `diff1EquivDerProd`: the isomorphism `Diff¹(S, N) ≃ₗ[S] Der_R(S, N) × N`.
 * `diff1Map`: the functoriality of `Diff¹(S, -)` in `N`.
 * `principalPartsEquiv`: the isomorphism `Diff¹(S, N) ≃ₗ[S] ((Ω[S⁄R] × S) →ₗ[S] N)`.
-* `kaehlerDProdId`: the map `S → Ω[S⁄R] × S`, `b ↦ (d b, b)`.
 * `deRhamGen`, `deRhamTop`: the forms `b₀ · db₁ ∧ ⋯ ∧ dbᵢ` and `db₀ ∧ db₁ ∧ ⋯ ∧ dbᵢ`.
 
 ## Main results
 
 * `diff1EquivDerProd_naturality`, `principalPartsEquiv_naturality`: naturality in `N`.
-* `isUniversalDifferentialOperatorOfOrderLE_kaehlerDProdId`: `Ω[S⁄R] × S` with `b ↦ (d b, b)` is
-  the module of principal parts `P¹_{S/R}` (Example 09CM, second claim).
-* `principalPartsOne_equiv_kaehler_prod`: every module of principal parts of order `1` of `S` is
-  `S`-linearly isomorphic to `Ω[S⁄R] × S`, compatibly with the universal operators.
 * `deRham_isDiffOpOfOrder_one`: the de Rham differential is a differential operator of order
   one.
 
@@ -178,9 +173,7 @@ def derProdToDiff1Linear : (Derivation R S N × N) →ₗ[S] Diff1 R S N where
 
 /-- The `S`-module isomorphism `Diff¹(S, N) ≃ₗ[S] Der_R(S, N) × N` given by `D ↦ (σ_D, D 1)`, where
 `σ_D g = D g - g · D 1`, with inverse `(σ, x) ↦ σ + λ_x`. -/
-@[stacks 09CM "First claim, `Diff¹(S, N) = Der_R(S, N) ⊕ N`, via `D ↦ (σ_D, D 1)`. The second
-claim, `P¹_{S/R} = Ω_{S/R} ⊕ S`, is `isUniversalDifferentialOperatorOfOrderLE_kaehlerDProdId`.",
-  sga "3 VIIA 1.3.1" "Dev≤1 ≃ O_S ⊕ Der_S"]
+@[stacks 09CM, sga "3 VIIA 1.3.1" "Dev≤1 ≃ O_S ⊕ Der_S"]
 def diff1EquivDerProd : Diff1 R S N ≃ₗ[S] (Derivation R S N × N) :=
   LinearEquiv.ofLinearMap diff1ToDerProd derProdToDiff1Linear
     (by

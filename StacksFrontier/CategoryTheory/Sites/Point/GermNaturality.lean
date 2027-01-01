@@ -55,6 +55,7 @@ conservative families of points by germs separating sections, is
 `GrothendieckTopology.isConservativeFamilyOfPoints_ofObj_iff_exists_toPresheafFiber_ne` in
 `StacksFrontier/CategoryTheory/Sites/Point/SeparatingGerms.lean`.
 -/
+
 @[expose] public section
 
 open CategoryTheory Opposite Limits
@@ -93,7 +94,7 @@ def stalkSet {C : Type u} [SmallCategory C] (J : GrothendieckTopology C)
     ⋙ sheafToPresheaf (GrothendieckTopology.trivial (Type u)) (Type u)
     ⋙ (CategoryTheory.evaluation (Type u)ᵒᵖ (Type u)).obj (op PUnit.{u + 1})
 
-/-- The germ of a section `s : F(U)` at a point `x : P U` of the stalk. -/
+/-- The germ00YM of a section `s : F(U)` at a point `x : P U` of the stalk. -/
 def germ00YM {C : Type u} [SmallCategory C] (J : GrothendieckTopology C)
     (P : C ⥤ Type u)
     [P.IsContinuous J (GrothendieckTopology.trivial (Type u))]
@@ -181,9 +182,9 @@ lemma stalkSet_map_germ {C : Type u} [SmallCategory C] (J : GrothendieckTopology
 
 /-! ### Auxiliary categorical input
 
-Codiagonal-of-iso facts of the kind used in the source's proof of Stacks 00YM:
-`stalkSet J P` preserves pushouts, and a pushout-preserving functor carries the codiagonal of
-an iso to an iso. -/
+The codiagonal-of-iso facts used by the portion of the 00YM argument that is not
+formalized above: `stalkSet J P` preserves pushouts, and a pushout-preserving functor
+carries the codiagonal of an iso to an iso. -/
 
 /-- The category `Sheaf J (Type u)` has pushouts. -/
 instance hasPushouts_sheaf_type {C : Type u} [SmallCategory C]

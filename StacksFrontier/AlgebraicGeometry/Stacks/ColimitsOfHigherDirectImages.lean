@@ -13,9 +13,8 @@ fppf topology and in the étale topology alike.
 
 This file proves the *sheafification step* of that assertion: the step that turns the local
 statement — cohomology of the 2-fibres of `f` commutes with the colimit — into the global one.
-The local statement is an explicit named hypothesis here; see "What is proved here and where the
-rest is" below. Stacks 0GQW itself, at the source's hypotheses, is proved and registered in
-`StacksFrontier/AlgebraicGeometry/Stacks/ColimitsOfHigherDirectImagesQcqs.lean`.
+The local statement itself is assumed, as an explicit named hypothesis; see "What is proved and
+what is assumed" below.
 
 ## Main definitions
 
@@ -35,7 +34,7 @@ rest is" below. Stacks 0GQW itself, at the source's hypotheses, is proved and re
   `AlgebraicGeometry.Stack.preservesColimitsOfShape_rightDerived_abelianDirectImage_etale`: the
   same in the fppf and in the étale topology, the two assertions the source makes.
 
-## What is proved here and where the rest is
+## What is proved and what is assumed
 
 The proof of the source has two steps. First, `R^p f_*` is the sheafification of the presheaf
 `y ↦ H^p` of the 2-fibre of `f` over `y`; since sheafification is a left adjoint, it commutes
@@ -112,9 +111,7 @@ Its `n`-th right derived functor is the value at `y` of the derived presheaf dir
 `AlgebraicGeometry.Stack.preservesColimitsOfShape_abelianFibreCohomologyPresheaf` and the
 comparison used in its proof. In the source this functor is global sections of the 2-fibre
 product of `f` and `y` composed with pullback along its projection to `𝒳`; that identification
-is the value half of Stacks 075G, proved for algebraic stacks as
-`AlgebraicGeometry.Stack.rightDerivedFibreSectionsIso` in
-`StacksFrontier/AlgebraicGeometry/Stacks/ColimitsOfHigherDirectImagesQcqs.lean`. -/
+is the value half of Stacks 075G and is not available here. -/
 abbrev fibreSections (y : Y) :
     Sheaf (BigFppfOver.associatedTopology B S hS pX τ) AddCommGrpCat.{max (u + 1) a} ⥤
       AddCommGrpCat.{max (u + 1) a} :=
@@ -177,11 +174,9 @@ is a left adjoint and so commutes with every colimit, and the derived presheaf d
 handled objectwise by
 `AlgebraicGeometry.Stack.preservesColimitsOfShape_abelianFibreCohomologyPresheaf`.
 
-The hypothesis is the second step of the source; neither quasi-compactness nor
-quasi-separatedness of `f` appears, those being what the source uses to obtain it. Stacks 0GQW at
-the source's hypotheses is
-`AlgebraicGeometry.Stack.preservesColimitsOfShape_rightDerived_abelianDirectImage_fppf_of_qcqs`
-and its étale form. -/
+The hypothesis is the second step of the source, which is *not* available; neither
+quasi-compactness nor quasi-separatedness of `f` appears, those being what the source uses to
+obtain the hypothesis. See "What is proved and what is assumed" in the module docstring. -/
 theorem preservesColimitsOfShape_rightDerived_abelianDirectImage (n : ℕ)
     {I : Type v} [Category.{v'} I]
     (h :
@@ -243,8 +238,11 @@ the `n`-th higher direct image `R^n f_*` of abelian fppf sheaves.
 This is `AlgebraicGeometry.Stack.preservesColimitsOfShape_rightDerived_abelianDirectImage` at the
 fppf topology of Stacks 06TP. It is the first of the two steps of the source's proof; the
 hypothesis is the second, and is what quasi-compactness and quasi-separatedness of `f` are used
-for. Stacks 0GQW in the fppf topology, at the source's hypotheses, is
-`AlgebraicGeometry.Stack.preservesColimitsOfShape_rightDerived_abelianDirectImage_fppf_of_qcqs`. -/
+for. See "What is proved and what is assumed" in the module docstring for exactly what is
+missing: the value half of Stacks 075G, and conditions (3) and (4) of Stacks 0GN4 in the library's
+form of Stacks 0GQV. -/
+@[stacks 0GQW "fppf topology; the sheafification step only — that the cohomology of the fibres \
+of f commutes with the colimit is assumed, as is the value half of 075G that identifies it"]
 theorem preservesColimitsOfShape_rightDerived_abelianDirectImage_fppf (n : ℕ)
     {I : Type v} [Category.{v'} I] [IsFiltered I]
     (h :
@@ -285,8 +283,11 @@ the `n`-th higher direct image `R^n f_*` of abelian étale sheaves.
 This is `AlgebraicGeometry.Stack.preservesColimitsOfShape_rightDerived_abelianDirectImage` at the
 étale topology of Stacks 06TP. It is the first of the two steps of the source's proof; the
 hypothesis is the second, and is what quasi-compactness and quasi-separatedness of `f` are used
-for. Stacks 0GQW in the étale topology, at the source's hypotheses, is
-`AlgebraicGeometry.Stack.preservesColimitsOfShape_rightDerived_abelianDirectImage_etale_of_qcqs`. -/
+for. See "What is proved and what is assumed" in the module docstring for exactly what is
+missing: the value half of Stacks 075G, and the étale analogues of conditions (3) and (4) of
+Stacks 0GN4 in the library's form of Stacks 0GQV. -/
+@[stacks 0GQW "étale topology; the sheafification step only — that the cohomology of the fibres \
+of f commutes with the colimit is assumed, as is the value half of 075G that identifies it"]
 theorem preservesColimitsOfShape_rightDerived_abelianDirectImage_etale (n : ℕ)
     {I : Type v} [Category.{v'} I] [IsFiltered I]
     (h :

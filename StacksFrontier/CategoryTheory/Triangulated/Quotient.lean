@@ -71,10 +71,6 @@ the quotient of `C` by that kernel.
   smallest strictly full saturated triangulated subcategory containing `P`.
 * `CategoryTheory.ObjectProperty.isLeast_trW_kernel_and_kernel_eq_self`: each round trip of the
   two constructions saturates, so on saturated inputs they are mutually inverse.
-* `CategoryTheory.ObjectProperty.isLeast_trW_kernel_and_isLeast_kernel_and_orderIso`: each round
-  trip saturates, and the two constructions are mutually inverse order isomorphisms between the
-  saturated multiplicative systems compatible with the triangulated structure and the strictly
-  full saturated triangulated subcategories.
 * `CategoryTheory.Functor.isSaturated_homologicalKernel_and_mem_trW_iff_and_exists_lift`: the
   kernel of a homological functor, the identification of its class of morphisms with the
   quasi-isomorphisms of `H`, and the factorizations of `H` and its shifts through the quotient.
@@ -334,17 +330,6 @@ theorem isTriangulated_and_isSaturated_kernel (F : C ⥤ D) [F.CommShift ℤ]
     F.kernel.IsTriangulated ∧ F.kernel.IsSaturated :=
   ⟨inferInstance, isSaturated_of_isStableUnderRetracts_isoClosure _⟩
 
-/-- **Definition 05RF (1).** The kernel `Ker(F)` of an exact functor `F : C ⥤ D` of
-pre-triangulated categories is the strictly full saturated (pre-)triangulated subcategory of
-`C` of Lemma 05RC: its objects are the `X` with `F X = 0`. In Lean this is Mathlib's
-`CategoryTheory.Functor.kernel`. -/
-@[stacks 05RF "(1): Ker(F) for an exact functor: the strictly full saturated triangulated
-subcategory of objects with F(X) = 0 (Mathlib's Functor.kernel; see 05RC)"]
-theorem kernel_isStacksKernel (F : C ⥤ D) [F.CommShift ℤ] [F.IsTriangulated] :
-    (∀ X, F.kernel X ↔ IsZero (F.obj X)) ∧ F.kernel.IsClosedUnderIsomorphisms ∧
-      F.kernel.IsTriangulated ∧ F.kernel.IsSaturated :=
-  ⟨fun _ ↦ Iff.rfl, inferInstance, isTriangulated_and_isSaturated_kernel F⟩
-
 end CategoryTheory.Functor
 
 end KernelExact
@@ -373,18 +358,6 @@ theorem isTriangulated_and_isSaturated_homologicalKernel (H : C ⥤ A) [H.IsHomo
   have := isStableUnderRetracts_homologicalKernel H
   ⟨inferInstance, IsSaturated.of_isStableUnderRetracts _⟩
 
-/-- **Definition 05RF (2).** The kernel `Ker(H)` of a homological functor `H : C ⥤ A` from a
-pre-triangulated category to an abelian category is the strictly full saturated
-(pre-)triangulated subcategory of `C` of Lemma 05RD: its objects are the `X` with `H (X⟦n⟧) = 0`
-for all `n : ℤ`. In Lean this is Mathlib's `CategoryTheory.Functor.homologicalKernel`. -/
-@[stacks 05RF "(2): Ker(H) for a homological functor: the strictly full saturated triangulated
-subcategory of objects with H(X[n]) = 0 for all n (Mathlib's Functor.homologicalKernel; see 05RD)"]
-theorem homologicalKernel_isStacksKernel (H : C ⥤ A) [H.IsHomological] :
-    (∀ X, H.homologicalKernel X ↔ ∀ n : ℤ, IsZero (H.obj (X⟦n⟧))) ∧
-      H.homologicalKernel.IsClosedUnderIsomorphisms ∧
-      H.homologicalKernel.IsTriangulated ∧ H.homologicalKernel.IsSaturated :=
-  ⟨fun _ ↦ Iff.rfl, inferInstance, isTriangulated_and_isSaturated_homologicalKernel H⟩
-
 end CategoryTheory.Functor
 
 end KernelHomological
@@ -403,11 +376,8 @@ variable {C : Type u} {D : Type u'} [Category.{v} C] [Category.{v'} D]
 /-- The kernel of a functor `F` commuting with the shift by `ℤ`, described as in [Stacks, Tag 05RD]
 by the vanishing of `F (X⟦n⟧)` for all `n : ℤ`, is described as in [Stacks, Tag 05RC] by the
 vanishing of `F X`: the homological kernel and the kernel of such a functor — in particular of an
-exact functor of pre-triangulated categories — are the same strictly full subcategory of `C`.
-
-This comparison is not stated in the Stacks project; compare [Stacks, Tag 05RF], whose two kernels
-`Ker(F)` and `Ker(H)` are `CategoryTheory.Functor.kernel` and
-`CategoryTheory.Functor.homologicalKernel`. -/
+exact functor of pre-triangulated categories — are the same strictly full subcategory of `C`. -/
+@[stacks 05RF]
 public theorem homologicalKernel_eq_kernel (F : C ⥤ D) [F.CommShift ℤ] :
     F.homologicalKernel = F.kernel := by
   ext X
@@ -733,7 +703,8 @@ Together with [Stacks, Tag 05RK] — which says that `B(S(P))` is in general the
 full saturated triangulated subcategory containing `P` — this says that the two constructions are
 mutually inverse, order preserving bijections between the saturated multiplicative systems of `C`
 compatible with the triangulated structure and the strictly full saturated triangulated
-subcategories of `C`; that statement is `isLeast_trW_kernel_and_isLeast_kernel_and_orderIso`. -/
+subcategories of `C`. -/
+@[stacks 05RL]
 theorem isLeast_trW_kernel_and_kernel_eq_self :
     (∀ (S : MorphismProperty C) [S.HasLeftCalculusOfFractions]
         [S.HasRightCalculusOfFractions] [S.IsCompatibleWithTriangulation]

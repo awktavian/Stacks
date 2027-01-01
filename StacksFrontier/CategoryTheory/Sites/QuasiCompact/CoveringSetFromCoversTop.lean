@@ -4,7 +4,7 @@ public import Mathlib.CategoryTheory.Sites.CoversTop.Basic
 public import StacksFrontier.CategoryTheory.Sites.QuasiCompact.CoveringSetOfObjects
 
 /-!
-# Checking the hypotheses of Stacks 0GMS case (2) against site-level data, and 0GMS case (3)
+# Checking the hypotheses of Stacks 0GMS case (2) against site-level data
 
 `CategoryTheory.Sheaf.exists_set_isLocallySurjective_and_isQuasiCompact_prod_self` is Stacks
 0GMS case (2): a set `B` of objects of a site satisfying three conditions (a), (b), (c) produces
@@ -15,9 +15,6 @@ product of the site for (c).
 
 ## Main results
 
-* `forall_exists_mem_coveringSetOfObjects_and_isQuasiCompact_prod_self_of_isQuasiCompactTopos`:
-  **Stacks 0GMS case (3)** — the set of finite coproducts of `h_U^#` for quasi-compact `U`
-  satisfies the hypotheses of Stacks 0GMR (4) on a site satisfying (3)(a), (3)(b), (3)(c).
 * `CategoryTheory.Sheaf.isLocallySurjective_terminal_from_sigma_sheafifiedYoneda`: a family of
   objects covering the final object makes `∐_i h_{U_i}^# ⟶ *` a surjection of sheaves. This is
   condition (a) of Stacks 0GMS case (2).
@@ -30,11 +27,9 @@ product of the site for (c).
 
 ## Implementation notes
 
-The one `@[stacks]` attribute here is `@[stacks 0GMS "case (3)"]`, placed in this file because
-its proof covers the final object with `CoversTop` through
-`isLocallySurjective_terminal_from_sigma_sheafifiedYoneda`. Cases (1) and (2) of Stacks 0GMS have
-their sites in `StacksFrontier.CategoryTheory.Sites.QuasiCompact.CoveringSetOfObjects`; the other
-results here are inputs for checking case (2) and are not separate assertions of the source.
+No `@[stacks]` attribute is carried: Stacks 0GMS is a remark whose case (2) already has its
+single site on `exists_set_isLocallySurjective_and_isQuasiCompact_prod_self`, and nothing here
+is a separate assertion of the source.
 
 The terminal sheaf of sets has subsingleton sections over every object, which is what makes
 condition (a) follow from `CoversTop` with no computation: a morphism into the terminal sheaf is

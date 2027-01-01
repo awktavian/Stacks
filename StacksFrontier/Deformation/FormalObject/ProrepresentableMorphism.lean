@@ -27,16 +27,9 @@ a category and proves it equivalent to the category of formal objects.
 
 ## Main results
 
-* `Deformation.ProrepresentableMorphism.category`: the category of pairs, with composite of
-  `(a, s)` and `(b, t)` given by `b ≫ a` and `b^* s ≫ t`.
-* `Deformation.formalObjectToProrepresentableMorphism`: the functor
-  `ξ ↦ (underline R|_{𝒞_Λ}, ξ̲)` of Stacks 06HC, with the comparisons of Stacks 06SL
-  (`ProrepresentableMorphism.associatedComparison`) on morphisms.
-* `Deformation.formalObjectToProrepresentableMorphism_isEquivalence`: **Stacks 06HD**, that
-  functor is an equivalence; `Deformation.formalObjectProrepresentableMorphismEquivalence` is
-  the resulting equivalence.
-* `Deformation.formalObjectsProrepresentableMorphismEquivalence`: the earlier, weaker form,
-  with a transported category structure and an unspecified equivalence.
+* `Deformation.formalObjectsProrepresentableMorphismEquivalence`: **Stacks 06HD**, there is a
+  category structure on the pairs whose homs are `ProrepresentableMorphism.Hom`, and the
+  category of formal objects of `p` is equivalent to it.
 
 ## Implementation notes
 
@@ -52,15 +45,11 @@ For a map of representing algebras, `ProrepresentableMorphism.elementsMap` of
 form is needed because the base of a morphism of pairs is an arbitrary natural
 transformation.
 
-The comparison of a morphism of formal objects is characterized by its square with the level
-maps (Stacks 06SL), which makes the functor `formalObjectToProrepresentableMorphism`
-functorial. It is faithful and full because over a fixed base map every morphism `ξ̲ ⟶ η̲`
-is the comparison of exactly one morphism of formal objects: pushing forward along the base
-map reduces this to morphisms over the identity, where the equivalence of Stacks 06SK, which
-is faithful and sends a comparison back to its morphism of formal objects up to the
-evaluation isomorphism `associatedMorphismEvaluationIso`, decides it. It is essentially
-surjective because every prorepresentable functor is isomorphic to a restricted
-representable one, over which Stacks 06SK produces a formal object.
+The category structure is transported from the category of formal objects along the hom
+bijections, because there is no formula for the composite of two morphisms of pairs: the
+composite of the base transformations is forced, but the comparison morphism is obtained from
+the Yoneda bijection. This is why the result is stated as the existence of a category
+structure with prescribed hom types rather than as an `instance`.
 
 Three ingredients carry the proof. Every point of `U = underline S|_{𝒞_Λ}` factors through an
 adic truncation of `S` (Stacks 06IC), so a natural transformation out of `U` is determined by
@@ -424,13 +413,12 @@ private lemma presentation_object_iso
   have hi := IsStronglyCocartesian.isIso_of_base_isIso q f a.val
   exact ⟨asIso a.val⟩
 
-/-- Some category structure on the prorepresentable pairs over `p`, with hom types
-`ProrepresentableMorphism.Hom`, makes them equivalent to the formal objects of `p`. The
-structure here is transported from formal objects along non-canonical hom bijections, and the
-equivalence is not a specified functor, so this is weaker than Stacks 06HD; the statement of
-06HD is `formalObjectToProrepresentableMorphism_isEquivalence`, for the natural composition of
-pairs (`ProrepresentableMorphism.category`) and the explicit functor
-`formalObjectToProrepresentableMorphism`. -/
+/-- **Stacks 06HD.** Spelling out Stacks 06HC: the prorepresentable pairs over `p` carry a
+category structure whose morphisms are `ProrepresentableMorphism.Hom`, and the category of
+formal objects of `p` is equivalent to it. The hom equivalence is for the total categories, so
+it pins down the morphisms between pairs with *different* prorepresentable functors, not only
+those over a fixed one. -/
+@[stacks 06HD "the equivalence with formal objects"]
 theorem formalObjectsProrepresentableMorphismEquivalence
     (p : F ⥤ ArtinianLocalAlgCat.{u, v, w} Λ k) (hp : IsCofiberedInGroupoids p) :
     ∃ c : Category (ProrepresentableMorphism p),

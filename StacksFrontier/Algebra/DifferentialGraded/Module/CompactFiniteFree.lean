@@ -17,13 +17,13 @@ be *represented by* a differential graded `A`-module `P` which is *finite projec
 source's own [Stacks, Tag 09R5], and the refutation is machine-checked in
 `StacksFrontier/Examples/Algebra/CompactObjectNoFiniteProjectiveModel.lean`.
 
-This file proves the statement the source's proof does establish, unconditionally, and registers the
-tag on the resulting corrected equivalence: a compact object is a **direct summand** in `D(A, d)` of
-the image of a differential graded `A`-module `P` which is **finite free** as a graded `A`-module
-and satisfies the condition of [Stacks, Tag 09R0]. The two differences from the literal statement —
-direct summand rather than representative, finite free rather than finite projective — are exactly
-what the argument of [Stacks, Tag 09R3] delivers, and the counterexample is consistent with them:
-its compact object `Ker(x)` is a direct summand of the regular module, which is finite free.
+This file registers the statement the source's proof does establish, and proves it
+unconditionally: a compact object is a **direct summand** in `D(A, d)` of the image of a
+differential graded `A`-module `P` which is **finite free** as a graded `A`-module and satisfies
+the condition of [Stacks, Tag 09R0]. The two differences from the literal statement — direct
+summand rather than representative, finite free rather than finite projective — are exactly what
+the argument of [Stacks, Tag 09R3] delivers, and the counterexample is consistent with them: its
+compact object `Ker(x)` is a direct summand of the regular module, which is finite free.
 
 ## Errata: Tag 09RB's implication (1) ⟹ (2)
 
@@ -47,11 +47,11 @@ boundedness hypothesis with `c = 2`, and its compact object `Ker(x)` has no fini
 graded-projective model at all; that is [Stacks, Tag 09R5]. Over that algebra, 09RB's (1) ⟹ (2)
 asserts precisely the model 09R5 denies. The machine-checked refutation is
 `Stacks.Examples.not_forall_exists_finite_gradedProjective_of_isCompactObject`
-(`StacksFrontier/Examples/Algebra/CompactObjectNoFiniteProjectiveModel.lean`), whose
+(`StacksFrontier/Examples/Algebra/CompactObjectNoFiniteProjectiveModel.lean:1192`), whose
 compactness hypothesis is `IsCompactObject.{w}` for a universe `w` that is a parameter of the
 theorem, together with the universe-free variant
-`Stacks.Examples.not_forall_exists_finite_gradedProjective_of_retract_regularModule` (same file),
-whose hypothesis is that `E` is a retract of the image of the regular module and
+`Stacks.Examples.not_forall_exists_finite_gradedProjective_of_retract_regularModule` (same file,
+line 1123), whose hypothesis is that `E` is a retract of the image of the regular module and
 so implies compactness under every reading of the word.
 
 *What is actually true.* The equivalence is restored once condition (2) is read as the source's own
@@ -61,18 +61,15 @@ directions in this file:
 
 * (1) ⟹ (2), corrected:
   `DifferentialGradedModule.exists_retract_isFiniteFreeAsGradedModule_of_isCompactObject`
-  (this file), with no boundedness hypothesis of any kind;
+  (this file, line 627), with no boundedness hypothesis of any kind;
 * (2) ⟹ (1), corrected:
-  `DifferentialGradedModule.isCompactObject_of_retract_isFiniteFreeAsGradedModule` (this file);
-* the equivalence, corrected:
-  `DifferentialGradedModule.isCompactObject_tfae_exists_retract`
-  (this file), which carries the registration of the tag; its third condition is the source's
-  condition (2) with "represented by" corrected to "a direct summand of".
+  `DifferentialGradedModule.isCompactObject_of_retract_isFiniteFreeAsGradedModule` (this file,
+  line 574).
 
 The source's own spelling of (2) ⟹ (1) — with finite projective, and a representative rather than
-a summand — is true as it stands, and is proved separately at
+a summand — is true as it stands, and is proved and registered separately at
 `DifferentialGradedModule.isCompactObject_of_exists_finite_projective_representative`
-(`StacksFrontier/Algebra/DifferentialGraded/Module/CompactFiniteProjective.lean`), without a tag.
+(`StacksFrontier/Algebra/DifferentialGraded/Module/CompactFiniteProjective.lean:293`).
 
 *Where the source's error must lie.* The corrected form is what 09RB's proof has in hand once it
 has applied Proposition 22.36.4 ([Stacks, Tag 09R3]) and Lemma 22.22.3: `E` is a direct summand of
@@ -82,10 +79,12 @@ not stop there — it goes on to build, by a cone construction, a finite graded 
 honest representative. It is that remainder, which is *not* formalized here, that the
 counterexample shows cannot be right.
 
-*Registration.* The tag is registered once, on the corrected equivalence
-`DifferentialGradedModule.isCompactObject_tfae_exists_retract`, with
-the departure from the source's sentence written into the attribute's note string. No attribute
-anywhere in the library claims the literal (1) ⟹ (2).
+*Registration.* The tag stays on the two implications that are true, with the departure from the
+source's sentence written into the attribute's note string. That is the house pattern for a tag
+registered clause by clause rather than as one sentence, used for [Stacks, Tag 0AW0] in Chapter 47
+(`StacksFrontier/RingTheory/Dualizing/TorsionQuotient.lean:273` and the registrations below it,
+whose implementation notes likewise record how the registered statement departs from the
+source's). No attribute anywhere in the library claims the literal (1) ⟹ (2).
 
 The engine is [Stacks, Tag 09R3],
 `DifferentialGradedModule.isCompactObject_iff_exists_retract_hasFiniteCellFiltration`: a compact
@@ -114,15 +113,11 @@ the left to them, and morphisms out of a left-orthogonal object are not changed 
 * `DifferentialGradedModule.isFinite_of_isFiniteFreeAsGradedModule`: a module finite free as a
   graded module is finitely generated as a right `A`-module.
 * `DifferentialGradedModule.exists_retract_isFiniteFreeAsGradedModule_of_isCompactObject`:
-  the implication (1) ⟹ (2) of [Stacks, Tag 09RB] in its corrected form.
-* `DifferentialGradedModule.isCompactObject_of_retract_isFiniteFreeAsGradedModule`: the converse.
-* `DifferentialGradedModule.isCompactObject_iff_exists_retract_isFiniteFreeAsGradedModule`: the
-  equivalence of the two.
-* `DifferentialGradedModule.isProjectiveAsGradedModule_of_isFiniteFreeAsGradedModule`: a module
-  finite free as a graded module is projective as a graded module ([Stacks, Tag 09K0]).
-* `DifferentialGradedModule.isCompactObject_tfae_exists_retract`: **[Stacks, Tag 09RB],
-  corrected**: compact objects are the direct summands of finite free, equivalently of finite
-  graded-projective, modules computing their derived morphisms.
+  **[Stacks, Tag 09RB], the implication (1) ⟹ (2) in its corrected form**.
+* `DifferentialGradedModule.isCompactObject_of_retract_isFiniteFreeAsGradedModule`: the converse,
+  so that the tag's equivalence does hold once condition (2) is corrected. The registration of
+  (2) ⟹ (1) stays on the source's own spelling of condition (2), in
+  `StacksFrontier/Algebra/DifferentialGraded/Module/CompactFiniteProjective.lean`.
 
 ## Implementation notes
 
@@ -581,9 +576,8 @@ theorem isFinite_of_isFiniteFreeAsGradedModule {P : DifferentialGradedModule.{u,
 derived morphisms is a compact object. This is the source's own (2) ⟹ (1), with condition (2)
 read in the corrected form: finite freeness enters only through the finiteness it implies
 (`DifferentialGradedModule.isCompactObject_q_of_isFinite`, Tag 09R1), and a retract of a compact
-object is compact (Tag 09QH). It is one half of
-`DifferentialGradedModule.isCompactObject_iff_exists_retract_isFiniteFreeAsGradedModule`, and
-enters the registered `DifferentialGradedModule.isCompactObject_tfae_exists_retract`. -/
+object is compact (Tag 09QH). The registration of (2) ⟹ (1) stays on the source's own spelling,
+`DifferentialGradedModule.isCompactObject_of_exists_finite_projective_representative`. -/
 theorem isCompactObject_of_retract_isFiniteFreeAsGradedModule
     (A : DifferentialGradedAlgebra.{u, u} R) (E : derivedCategory' A)
     (P : DifferentialGradedModule.{u, u, u} A) (hP : IsFiniteFreeAsGradedModule P)
@@ -598,7 +592,7 @@ theorem isCompactObject_of_retract_isFiniteFreeAsGradedModule
 
 /-! ### Tag 09RB, the corrected implication from compactness to a finite free model -/
 
-/-- **The implication (1) ⟹ (2) of [Stacks, Tag 09RB], in the corrected form that the source's own
+/-- **[Stacks, Tag 09RB], the implication (1) ⟹ (2), in the corrected form that the source's own
 proof establishes.** A compact object `E` of `D(A, d)` is a *direct summand* in `D(A, d)` of the
 image of a differential graded `A`-module `P` which is *finite free* as a graded `A`-module and
 satisfies `Hom_{K(A, d)}(P, M) = Hom_{D(A, d)}(P, M)` for every differential graded `A`-module
@@ -629,10 +623,14 @@ localization (`DifferentialGradedModule.bijective_q_map_of_hasFiniteCellFiltrati
 which is the condition of [Stacks, Tag 09R0].
 
 The converse holds too, as
-`DifferentialGradedModule.isCompactObject_of_retract_isFiniteFreeAsGradedModule`, and the two are
-assembled into the tag's corrected equivalence,
-`DifferentialGradedModule.isCompactObject_tfae_exists_retract`, which carries the registration of
-[Stacks, Tag 09RB]. -/
+`DifferentialGradedModule.isCompactObject_of_retract_isFiniteFreeAsGradedModule`, so the tag's
+equivalence is restored by the correction; the registration of (2) ⟹ (1) stays on the source's own
+spelling of condition (2), namely
+`DifferentialGradedModule.isCompactObject_of_exists_finite_projective_representative`. -/
+@[stacks 09RB "(1) ⟹ (2), corrected: a compact object is a DIRECT SUMMAND of (the image of) a \
+differential graded module which is finite FREE as a graded module and satisfies Hom_K = Hom_D; \
+the literal statement, with 'represented by' and 'finite projective', is a mistake in the source \
+— see the refutation in Examples/Algebra/CompactObjectNoFiniteProjectiveModel.lean"]
 theorem exists_retract_isFiniteFreeAsGradedModule_of_isCompactObject
     (A : DifferentialGradedAlgebra.{u, u} R) (E : derivedCategory' A)
     (hE : IsCompactObject.{u} E) :

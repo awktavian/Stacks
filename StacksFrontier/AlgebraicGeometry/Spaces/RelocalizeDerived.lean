@@ -47,10 +47,6 @@ theorem relocalizeModulesEquivalence_functor_additive :
 
 attribute [local instance] AlgebraicGeometry.Space.relocalizeModulesEquivalence_functor_additive
 
-variable [HasDerivedCategory (Modules.{u, u} B T hT X hX)]
-  [HasDerivedCategory (Modules.{u, u} B S hS ((OverShriek.relocalizePresheafFunctor g).obj X)
-    (isAlgebraicSpace_relocalize' B hT hS g X hX))]
-
 /-- **The derived functor of the relocalization of modules**, `D(𝒪_X) ⥤ D(𝒪_{Λ X})`. -/
 abbrev relocalizeDerivedFunctor :
     DerivedCategory (Modules.{u, u} B T hT X hX) ⥤

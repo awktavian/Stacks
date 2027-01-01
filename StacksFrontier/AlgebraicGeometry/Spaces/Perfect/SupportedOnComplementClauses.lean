@@ -33,8 +33,6 @@ scheme `S`, let `P = U ×_X V` be its intersection and set `T = |X| \ |U|`.  Sta
 * `AlgebraicGeometry.Space.isIso_supportedShriekToPushforward_of_supported`:
   **clause (2)(c)**, the comparison `j_!F ⟶ Rj_*F` of
   `AlgebraicGeometry.Space.supportedShriekToPushforward`.
-* `AlgebraicGeometry.Space.isIso_of_cohomologySupportedOn_edsEtale`: **Stacks 08GG**, all
-  five clauses together.
 
 ## The argument
 

@@ -24,7 +24,7 @@ group `Pic(Y)` of [Stacks, Tag 01CX] has fewer than `κ` elements.
 
 * [Stacks Project, Tag 040B](https://stacks.math.columbia.edu/tag/040B)
 * [Stacks Project, Tag 01CX](https://stacks.math.columbia.edu/tag/01CX)
-* [Stacks Project, Section 000H](https://stacks.math.columbia.edu/tag/000H)
+* [Stacks Project, Tag 000I](https://stacks.math.columbia.edu/tag/000I)
 -/
 
 @[expose] public noncomputable section

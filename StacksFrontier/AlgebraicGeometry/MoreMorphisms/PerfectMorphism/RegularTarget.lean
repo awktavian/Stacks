@@ -16,14 +16,11 @@ A morphism of schemes locally of finite type over a regular scheme is perfect.
 ## Implementation notes
 
 Regularity of the target is `AlgebraicGeometry.IsRegular`, which is Stacks 02IS: every point has
-an affine open neighbourhood whose ring of sections is regular. Those neighbourhoods cover the
-target, and perfectness is the affine-local property attached to `RingHom.Perfect`
-(`AlgebraicGeometry.hasRingHomProperty_perfect`), so it is local on the target, and over an affine
-open of the target it may be checked on the affine opens of the preimage (Mathlib's
-`AlgebraicGeometry.IsZariskiLocalAtTarget.of_iSup_eq_top` and
-`AlgebraicGeometry.HasRingHomProperty.of_iSup_eq_top`; this is Stacks 0686). That reduces the
-statement to its ring-theoretic form: a finite-type algebra over a regular ring is perfect, which
-is Stacks 067K as `Algebra.Perfect.of_finiteType_of_isRegularRing`.
+an affine open neighbourhood whose ring of sections is regular. Those neighbourhoods are an affine
+open cover of the target, and the affine opens of the source inside the preimage of each of them
+are an affine open cover of that preimage, so Stacks 0686 reduces the statement to its
+ring-theoretic form: a finite-type ring map out of a regular ring is perfect, which is Stacks
+067K as `RingHom.isPerfectRingMap_of_finiteType_of_isRegularRing`.
 
 The ring of sections of a member of the cover need not have finite Krull dimension — a regular
 Noetherian ring of infinite Krull dimension has infinite global dimension — so the source's extra
@@ -42,8 +39,10 @@ dimension bound.
 
 public section
 
-open CategoryTheory
+open CategoryTheory StacksDraft.TorAmplitude
 open scoped AlgebraicGeometry
+
+attribute [local instance] HasDerivedCategory.standard
 
 universe u
 
@@ -54,6 +53,7 @@ perfect. -/
 @[stacks 068B]
 public theorem perfect_of_isRegular {X S : Scheme.{u}} (f : X ⟶ S) (hS : IsRegular S)
     [LocallyOfFiniteType f] : Perfect f := by
+  rw [perfect_iff_exists_affine_openCover]
   choose U hxU hU using hS
   refine IsZariskiLocalAtTarget.of_iSup_eq_top (P := @Perfect) (fun s => (U s).val)
     (eq_top_iff.mpr fun s _ => TopologicalSpace.Opens.mem_iSup.mpr ⟨s, hxU s⟩) fun s => ?_

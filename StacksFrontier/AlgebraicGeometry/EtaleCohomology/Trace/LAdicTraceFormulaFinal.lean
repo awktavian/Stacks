@@ -29,9 +29,7 @@ side of the trace formula is `0` while the left hand side is `#𝔸¹(k) = p ^ q
 
 * `Stacks.EtaleCohomology.LAdicSheaf.traceFormula`: [Stacks, Tag 03V2].
 * [Stacks, Tag 03V0]:
-  `LAdicSheaf.nonempty_compactificationOf_and_rationalLFunction_eq_gradedCharSeries`,
-  from the identity for a given compactification,
-  `LAdicSheaf.rationalLFunction_eq_gradedCharSeries_compactSupportFrobenius`.
+  `Stacks.EtaleCohomology.LAdicSheaf.rationalLFunction_eq_gradedCharSeries_compactSupportFrobenius`
 
 ## References
 
@@ -133,11 +131,8 @@ and `F` a `ℚ_ℓ`-sheaf on `X`. Then
 
 `X` is separated because `Hⁱ_c` is defined for separated schemes only (Definition 03UT).
 `ℓ ≠ p` is the chapter's standing convention; the statement is false for `ℓ = p`
-(`L(𝔸¹_k, ℚ_p) = 1/(1 - p ^ q T)` while the alternating product is `1`).
-
-This is the identity for a given compactification `j`; that one exists is Nagata's theorem, and
-[Stacks, Tag 03V0] with it is
-`LAdicSheaf.nonempty_compactificationOf_and_rationalLFunction_eq_gradedCharSeries`. -/
+(`L(𝔸¹_k, ℚ_p) = 1/(1 - p ^ q T)` while the alternating product is `1`). -/
+@[stacks 03V0 "the determinant identity for a Q_l-sheaf, l invertible in k"]
 theorem LAdicSheaf.rationalLFunction_eq_gradedCharSeries_compactSupportFrobenius (hℓp : ℓ ≠ p)
     (F : LAdicSheaf.{u, u + 1} B X ℓ) :
     LAdicSheaf.rationalLFunction B X ℓ F f =

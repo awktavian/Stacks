@@ -39,10 +39,6 @@ The restriction functor `j^{-1} : Sh(X) ⥤ Sh(U)` on sheaves is Mathlib's
 * `TopCat.Presheaf.restrictExtendByInitialSheafIso`: `j^{-1} ∘ j_! ≅ 𝟭`, the same statement
   for sheaves.
 * `TopCat.Presheaf.extendByInitialSheafFullyFaithful`: `j_!` is fully faithful.
-* `TopCat.Presheaf.mem_essImage_extendByInitialSheaf_iff`: for sheaves of sets, the essential
-  image of `j_!` consists exactly of the sheaves with empty stalks at all points outside `U`;
-  with full faithfulness this is
-  `TopCat.Presheaf.extendByInitialSheaf_full_faithful_and_mem_essImage_iff`.
 * `TopCat.Presheaf.ExtensionByInitial.isInitialStalkExtendByInitial` and
   `TopCat.Presheaf.isInitialStalkExtendByInitialSheafify`: the stalk of `j_{p!}F`, resp. of
   `j_!F`, at a point outside `U` is an initial object (`∅` for sheaves of sets, and a zero
@@ -141,13 +137,7 @@ otherwise, with the obvious restriction maps.
 
 When `C` is a category of algebraic structures its zero object is initial, so this is the
 classical extension by zero of an abelian presheaf; and the initial object of `Type` is the
-empty type, so this is also the extension by the empty set of a presheaf of sets.
-
-The other clauses of Stacks 00A4 are registered on: `extendByInitialSheafify` and
-`extendByInitialSheaf` (2), the sheafification of `j_{p!}` for abelian sheaves;
-`AlgebraicStructureType.extendByInitialSheaf` (4), for sheaves of algebraic structures, whose
-sheafification is constructed rather than assumed; `extendByZeroPresheafOfModules` (5) and
-`extendByZeroSheafOfModules` (6), for (pre)sheaves of modules. -/
+empty type, so this is also the extension by the empty set of a presheaf of sets. -/
 @[stacks 00A4 "(1), (3)", stacks 00A2 "(1)", implicit_reducible]
 noncomputable def extendByInitial (F : Presheaf C (sp U)) : Presheaf C X where
   obj V := obj U F V
@@ -541,11 +531,8 @@ noncomputable def restrictExtendByInitialSheafIso :
   haveI := ExtensionByInitial.isIso_unit_extendByInitialSheafAdjunction (C := C) U
   (asIso (extendByInitialSheafAdjunction (C := C) U).unit).symm
 
-/-- `j_! : Sh(U) ⥤ Sh(X)` is fully faithful, for sheaves with values in any category with an
-initial object and sheafification. This is the first assertion of Stacks 00A8; the complete
-lemma for sheaves of sets, including the description of the essential image, is
-`TopCat.Presheaf.extendByInitialSheaf_full_faithful_and_mem_essImage_iff`. -/
-@[sga "4 IV 11.3.1" "special case"]
+/-- `j_! : Sh(U) ⥤ Sh(X)` is fully faithful. -/
+@[stacks 00A8, sga "4 IV 11.3.1" "special case"]
 noncomputable def extendByInitialSheafFullyFaithful :
     (extendByInitialSheaf (C := C) U).FullyFaithful :=
   (ExtensionByInitial.openImmersionTriple U).fullyFaithfulEquiv.symm
@@ -649,10 +636,9 @@ end SheafifyStalks
 end Stalks
 
 /-- For a presheaf of sets `F` on `U`, the stalk of `j_!F` at a point outside `U` is empty:
-`(j_!F)_x = ∅`. This gives the inclusion of the essential image of `j_!` in the sheaves with
-empty stalks outside `U`; the complete Stacks 00A8 is
-`TopCat.Presheaf.extendByInitialSheaf_full_faithful_and_mem_essImage_iff`. -/
-@[stacks 00A3 "(3) for sheaves of sets: (j_!F)_x = ∅ for x ∉ U",
+`(j_!F)_x = ∅`. -/
+@[stacks 00A8,
+  stacks 00A3 "(3) for sheaves of sets: (j_!F)_x = ∅ for x ∉ U",
   sga "4 III 1.9.2" "more general"]
 theorem isEmpty_stalk_extendByInitialSheafify {X : TopCat.{u}} (U : Opens X)
     (F : Presheaf (Type u) (sp U)) {x : X} (hx : x ∉ U) :

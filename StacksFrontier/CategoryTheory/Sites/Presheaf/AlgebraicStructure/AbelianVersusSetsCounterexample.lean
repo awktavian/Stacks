@@ -67,6 +67,7 @@ exact.
   object `V` with `θ_{F,V}` not bijective (Stacks 00YU).
 * `not_universally_agrees`: the same failure for a bare functor, with no topologies.
 -/
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -131,8 +132,6 @@ noncomputable def uShriekSet (u' : C ⥤ D) :
 The left adjoint of `u^p` on abelian presheaves, equivalently the left Kan
 extension along `uᵒᵖ`; its pointwise value is the *same* colimit diagram, now
 taken in `Ab`. -/
-@[stacks 00YU "`u_p^{ab}` is defined on abelian presheaves by the same colimits as `u_p` on
-  presheaves of sets: both are the pointwise left Kan extension along `uᵒᵖ`."]
 noncomputable def uShriekAb (u' : C ⥤ D) :
     (Cᵒᵖ ⥤ AddCommGrpCat.{u}) ⥤ (Dᵒᵖ ⥤ AddCommGrpCat.{u}) :=
   u'.op.lan
@@ -143,8 +142,7 @@ noncomputable def uShriekSetAdjunction (u' : C ⥤ D) :
   u'.op.lanAdjunction (Type u)
 
 /-- Adjointness `u_p^{ab} ⊣ u^p` on presheaves of abelian groups (Stacks
-Remark 00VF, and Stacks 00YU). -/
-@[stacks 00YU "`u_p^{ab}` is left adjoint to `u^p` on the categories of abelian presheaves."]
+Remark 00VF). -/
 noncomputable def uShriekAbAdjunction (u' : C ⥤ D) :
     uShriekAb u' ⊣ uPullbackAb u' :=
   u'.op.lanAdjunction AddCommGrpCat.{u}
@@ -169,35 +167,41 @@ and every object `V` of `D`. -/
 def Agrees (u' : C ⥤ D) : Prop :=
   ∀ (F : Cᵒᵖ ⥤ AddCommGrpCat.{u}) (V : Dᵒᵖ), Function.Bijective ((theta u' F).app V)
 
-/-- For the empty functor `Discrete PEmpty ⥤ PUnit` and any abelian presheaf `F` on the empty
-category, the comparison map `θ_{F,V}` at the point `V` is not a bijection: its source is a
-colimit of sets over the empty index category, hence empty, while its target is an abelian
-group, which contains `0`. -/
-theorem not_bijective_theta_empty (F : (Discrete PEmpty.{1})ᵒᵖ ⥤ AddCommGrpCat.{0}) :
-    ¬ Function.Bijective
-      ((theta (Functor.empty PUnit.{1}) F).app (Opposite.op PUnit.unit)) := by
-  intro h
-  obtain ⟨a, -⟩ := h.2 (0 : ((uShriekAb (Functor.empty PUnit.{1})).obj F).obj
-    (Opposite.op PUnit.unit))
-  have : IsEmpty (CostructuredArrow (Functor.empty PUnit.{1}).op (Opposite.op PUnit.unit)) :=
-    ⟨fun j => j.left.unop.as.elim⟩
-  exact (isEmpty_lan_obj (Functor.empty PUnit.{1}) ((underlyingSet).obj F)
-    (Opposite.op PUnit.unit)).elim a
-
-/-- Agreement does not hold for a bare functor: there exist categories `C`, `D`, a functor
-`u : C ⥤ D`, a presheaf of abelian groups `F` on `C`, and an object `V` of `D` such that the
-comparison map `θ_{F,V}` is *not* a bijection.  No topology enters; the statement of Stacks
-00YU, where `u` is a continuous functor defining a morphism of sites, is
-`exists_isMorphismOfSites_not_bijective_theta`. -/
+/-- **Main Statement (Tag 00YU).** Agreement does not hold in general: there
+exist categories `C`, `D`, a functor `u : C ⥤ D`, a presheaf of abelian groups
+`F` on `C`, and an object `V` of `D` such that the comparison map `θ_{F,V}` is
+*not* a bijection. -/
+@[stacks 00YU]
 theorem not_universally_agrees :
     ∃ (C D : Type) (_ : SmallCategory C) (_ : SmallCategory D) (u' : C ⥤ D)
       (F : Cᵒᵖ ⥤ AddCommGrpCat.{0}) (V : Dᵒᵖ),
-      ¬ Function.Bijective ((theta u' F).app V) :=
-  ⟨Discrete PEmpty.{1}, PUnit.{1}, inferInstance, inferInstance, Functor.empty _,
+      ¬ Function.Bijective ((theta u' F).app V) := by
+  refine ⟨Discrete PEmpty.{1}, PUnit.{1}, inferInstance, inferInstance,
+    Functor.empty _,
     { obj := fun X => X.unop.as.elim
       map := fun {X} => X.unop.as.elim
       map_id := fun X => X.unop.as.elim
       map_comp := fun {X} => X.unop.as.elim },
-    Opposite.op PUnit.unit, not_bijective_theta_empty _⟩
+    Opposite.op PUnit.unit, ?_⟩
+  intro h
+  have hsurj := h.2
+  rw [Function.Surjective] at hsurj
+  -- target is nonempty: take 0 in the abelian group
+  set G := (uShriekAb (Functor.empty PUnit.{1})).obj
+    { obj := fun X => (Opposite.unop X).as.elim, map := fun {X Y} => (Opposite.unop X).as.elim,
+      map_id := fun X => (Opposite.unop X).as.elim,
+      map_comp := fun {X Y Z} => (Opposite.unop X).as.elim } with hG
+  obtain ⟨a, ha⟩ := hsurj (0 : G.obj (Opposite.op PUnit.unit))
+  -- source must be empty since the index category is empty
+  have : IsEmpty (CostructuredArrow (Functor.empty PUnit.{1}).op (Opposite.op PUnit.unit)) :=
+    ⟨fun j => j.left.unop.as.elim⟩
+  have := isEmpty_lan_obj (Functor.empty PUnit.{1})
+    ((underlyingSet).obj
+      { obj := fun X => (Opposite.unop X).as.elim, map := fun {X Y} => (Opposite.unop X).as.elim,
+        map_id := fun X => (Opposite.unop X).as.elim,
+        map_comp := fun {X Y Z} => (Opposite.unop X).as.elim })
+    (Opposite.op PUnit.unit)
+  rw [uShriekSet] at a
+  exact (isEmptyElim a)
 
 end Stacks.Presheaf.AbelianVersusSets

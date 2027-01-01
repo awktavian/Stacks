@@ -288,9 +288,9 @@ the identity of `A` to the summand indexed by `α ∘ φ` if `α ∘ φ` is agai
 otherwise. Its Moore complex `s(K(A, k))` has homology `A` in degree `k` and zero in all other
 degrees. The simplicial object `E` of [Stacks, Tag 0192] sits in a termwise split short exact
 sequence `0 → K(A, k) → E → K(A, k + 1) → 0`; its object of `n`-simplices is `⨁ A` over the
-monotone maps `α : [n] → [k + 1]` whose image is `[k]` or `[k + 1]`, and its Moore complex `s(E)` is
-acyclic, by an explicit null-homotopy of its identity. The same holds for `Γ₀ L`, for `L` the
-two-term chain complex `A --𝟙--> A` in degrees `k + 1` and `k`.
+monotone maps `α : [n] → [k + 1]` whose image is `[k]` or `[k + 1]`, equivalently `E = Γ₀ L` for
+`L` the two-term chain complex `A --𝟙--> A` in degrees `k + 1` and `k`, and its Moore complex
+`s(E)` is acyclic.
 
 The *normalized complex* `N(U)` is the subcomplex of `s(U)` obtained by intersecting the kernels of
 all but one of the face maps in each degree, with differential the restriction of the remaining
@@ -307,13 +307,10 @@ concentrated in the top degree, has `A` in degree `k` and `0` in every other deg
 
 * `AlgebraicTopology.alternatingFaceMapComplex_preservesHomology`: the Moore complex functor
   `s : Simp(C) ⥤ Ch_{≥0}(C)` is exact.
-* `AlgebraicTopology.acyclic_alternatingFaceMapComplex_emEobj`: the Moore complex of the
+* `AlgebraicTopology.DoldKan.acyclic_alternatingFaceMapComplex_Γ₀_double`: the Moore complex of the
   simplicial object `E` of [Stacks, Tag 0192] is acyclic.
-* `AlgebraicTopology.DoldKan.acyclic_alternatingFaceMapComplex_Γ₀_double`: the Moore complex of
-  `Γ₀` of the two-term complex `A --𝟙--> A` in degrees `k + 1` and `k` is acyclic.
 * `AlgebraicTopology.DoldKan.homology_alternatingFaceMapComplex_Γ₀_single`: the Moore complex of
-  `Γ₀` of the complex `A` concentrated in degree `k` has homology `A` in degree `k`, and zero
-  homology in every other degree.
+  `K(A, k)` has homology `A` in degree `k`, and zero homology in every other degree.
 * `AlgebraicTopology.isIsomorphic_normalizedMooreComplex_eilenbergMacLane_single`: the normalized
   complex of the Eilenberg-MacLane object `K(A, k)` is isomorphic to the chain complex `A`
   concentrated in degree `k`.
@@ -464,22 +461,21 @@ section Statements
 variable {C : Type u} [Category.{v} C] [Preadditive C] [HasFiniteCoproducts C]
   [HasZeroObject C] [CategoryWithHomology C]
 
-/-- The Moore complex of `Γ₀ L`, for `Γ₀` the inverse of the Dold-Kan equivalence and `L` the
-two-term chain complex `A --𝟙--> A` in degrees `k + 1` and `k`, is acyclic. This is a Dold-Kan
-counterpart of [Stacks, Tag 0196]; the statement of that tag, about the explicit simplicial object
-`E` of [Stacks, Tag 0192], is `AlgebraicTopology.acyclic_alternatingFaceMapComplex_emEobj`. -/
+/-- **Stacks 0196**.
+The Moore complex of the simplicial object `E` of [Stacks, Tag 0192], the termwise split extension
+of `K(A, k + 1)` by `K(A, k)`, that is `Γ₀` of the two-term complex `A --𝟙--> A` in degrees `k + 1`
+and `k`, is acyclic. -/
+@[stacks 0196]
 public theorem acyclic_alternatingFaceMapComplex_Γ₀_double (A : C) (k : ℕ) :
     K[Γ₀.obj (HomologicalComplex.double (𝟙 A)
       (show (ComplexShape.down ℕ).Rel (k + 1) k by simp))].Acyclic :=
   acyclic_alternatingFaceMapComplex_Γ₀ (acyclic_double (𝟙 A) _ (Nat.succ_ne_self k))
 
-/-- The Moore complex of `Γ₀.obj L`, for `L` the chain complex `A` concentrated in degree `k` and
-`Γ₀` the inverse of the Dold-Kan equivalence, of an object `A` of an additive category with
-homology, has homology `A` in degree `k` and zero homology in every other degree. For an abelian
-category, `Γ₀.obj L` is isomorphic to the Eilenberg-MacLane object `K(A, k) = i_{k!}U` by
-`AlgebraicTopology.eilenbergMacLaneIsoΓ₀Single`, and [Stacks, Tag 0197] for `K(A, k)` itself is
-`AlgebraicTopology.homology_alternatingFaceMapComplex_eilenbergMacLane`, both in
-`StacksFrontier.AlgebraicTopology.MooreComplexEilenbergMacLane`. -/
+/-- **Stacks 0197**.
+The Moore complex of the Eilenberg-MacLane object `K(A, k)` of an object `A` of an additive
+category with homology has homology `A` in degree `k` and zero homology in every other degree. Here
+`K(A, k)` is `Γ₀.obj L` for `L` the chain complex `A` concentrated in degree `k`. -/
+@[stacks 0197]
 public theorem homology_alternatingFaceMapComplex_Γ₀_single (A : C) (k : ℕ) :
     IsIsomorphic
         (K[Γ₀.obj ((HomologicalComplex.single C (ComplexShape.down ℕ) k).obj A)].homology k) A ∧

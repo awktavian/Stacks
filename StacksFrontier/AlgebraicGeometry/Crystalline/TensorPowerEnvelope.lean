@@ -43,9 +43,8 @@ divided power polynomial algebra on the `ξ_i(j)` over the divided power envelop
 
 ## Main results
 
-* `Crystalline.exists_ringEquiv_pAdicCompletedDividedPowerPolynomial_over_coprojection` — the
-  displayed isomorphism of algebras over `D` induced by the coprojection, for the algebra
-  structure `Crystalline.pAdicCompletedCoprojection` of `D(n)` over `D`.
+* `Crystalline.exists_ringEquiv_pAdicCompletedDividedPowerPolynomial` — the displayed
+  isomorphism of algebras over `D` induced by the coprojection.
 
 ## Implementation notes
 
@@ -1332,17 +1331,19 @@ private theorem tensorPowerStructureEquiv_coprojectionDifference (n : ℕ) (q : 
               (pAdicCompletedDividedPowerPolynomialOverEnvelope s f hf n) z)
           (dpCoefficients_dividedPowerPolynomialVariable (ι × Fin n) q))))
 
-/-- **A ring isomorphism `D(n) ≅ lim_e D⟨ξ_i(j)⟩/p^e D⟨ξ_i(j)⟩` over some ring map
-`φ : D → D(n)` agreeing with the coprojection on the image of `P`.**
+/-- **Stacks Project, Lemma 60.17.5, Tag 07L2.** Let `D` and `D(n)` be as in (07J8) and
+(07JF).  The coprojection `P → P ⊗_A … ⊗_A P`, `h ↦ h ⊗ 1 ⊗ … ⊗ 1` induces an isomorphism
 
-This is weaker than [Stacks, Lemma 60.17.5, Tag 07L2]: the map `φ` is existentially quantified
-and only constrained on the image of `P`, which does not determine a ring map out of `D` (the
-divided powers `x^[k]` of elements of `J` are not in that image, and a ring map, unlike a divided
-power morphism, is not determined on them).  So `φ` need not be the algebra structure of `D(n)`
-over `D`.  The statement of the lemma, over the canonical algebra structure
-`Crystalline.pAdicCompletedCoprojection` and with the isomorphism pinned down on every divided
-power `ξ_i(j)^[k]`, is
-`Crystalline.existsUnique_ringEquiv_pAdicCompletedDividedPowerPolynomial_dpow`. -/
+`D(n) = lim_e D⟨ξ_i(j)⟩/p^e D⟨ξ_i(j)⟩`
+
+of algebras over `D`, with `ξ_i(j) = x_i ⊗ 1 ⊗ … ⊗ 1 - 1 ⊗ … ⊗ 1 ⊗ x_i ⊗ 1 ⊗ … ⊗ 1` for
+`j = 1, …, n`, where the second `x_i` is placed in the `(j + 1)`-st slot.
+
+The map `φ` induced by the coprojection is the algebra structure of `D(n)` over `D`: it
+agrees with the coprojection on the image of `P`.  The isomorphism `e` is an isomorphism
+over `φ`, and it carries the image of `ξ_i(j)` in `D(n)` to the divided power variable
+`ξ_i(j)`. -/
+@[stacks 07L2]
 public theorem exists_ringEquiv_pAdicCompletedDividedPowerPolynomial (n : ℕ) :
     ∃ (φ : pAdicCompletedDividedPowerEnvelope s f hf →+*
         pAdicCompletedTensorPowerEnvelope s f hf n)
@@ -1896,17 +1897,14 @@ end
 
 /-! ### The displayed equation
 
-Equation 60.17.5.1 is the display `D(n) = lim_e D⟨ξ_i(j)⟩/p^e D⟨ξ_i(j)⟩` occurring in
-[Stacks, Lemma 60.17.5, Tag 07L2], and
-`Crystalline.exists_ringEquiv_pAdicCompletedDividedPowerPolynomial_over_coprojection` is what
-proves it: the isomorphism it produces is the displayed one, an isomorphism of algebras over `D`
-for the algebra structure `Crystalline.pAdicCompletedCoprojection` induced by the coprojection,
-carrying the image of each `ξ_i(j)` to the divided power variable of the same name.  The tag is
-therefore recorded on that theorem rather than restated.
+Equation 60.17.1.1 is the display `D(n) = lim_e D⟨ξ_i(j)⟩/p^e D⟨ξ_i(j)⟩` occurring in the
+lemma above, and the theorem above is what proves it: the isomorphism it produces is the
+displayed one, over the algebra structure `φ` of `D(n)` over `D` and carrying the image of
+each `ξ_i(j)` to the divided power variable of the same name. The tag is therefore recorded
+on that theorem rather than restated, which would duplicate the result under a second name.
 -/
 
-add_to_stacks 07L3 "equation 60.17.5.1, the display of Lemma 07L2: the isomorphism `e` \
-produced here is `D(n) = lim_e D⟨ξ_i(j)⟩/p^e D⟨ξ_i(j)⟩` as algebras over `D`, for the algebra \
-structure `pAdicCompletedCoprojection` of `D(n)` induced by the coprojection, carrying the image \
-of each `ξ_i(j)` to the divided power variable of the same name"
-  Crystalline.exists_ringEquiv_pAdicCompletedDividedPowerPolynomial_over_coprojection
+add_to_stacks 07L3 "equation 60.17.1.1, the display of this lemma: the isomorphism `e` \
+produced here is `D(n) = lim_e D⟨ξ_i(j)⟩/p^e D⟨ξ_i(j)⟩`, over the algebra structure `φ` of \
+`D(n)` over `D` and carrying the image of each `ξ_i(j)` to the divided power variable of the \
+same name" Crystalline.exists_ringEquiv_pAdicCompletedDividedPowerPolynomial

@@ -28,8 +28,6 @@ model of the site, which is how
   `κ` form an essentially small property of objects.
 * `AlgebraicGeometry.essentiallySmall_schemeSizeBelow`: the schemes of size below `κ` form an
   essentially small property of objects.
-* `AlgebraicGeometry.exists_family_iso_of_size_le`: **Stacks 000I**, for every cardinal `κ`
-  there is a set of schemes representing every scheme of size at most `κ` up to isomorphism.
 * `AlgebraicGeometry.essentiallySmall_schemeBelow`: **Stacks 000J**, the cutoff category
   itself is essentially small. It needs no countability hypothesis on `κ`, so use it rather
   than the property form above when all that is wanted is a small model of `Sch_κ`.
@@ -58,7 +56,6 @@ arrows of the thin index category.
 
 ## References
 
-* [Stacks Project, Tag 000I](https://stacks.math.columbia.edu/tag/000I)
 * [Stacks Project, Tag 000J](https://stacks.math.columbia.edu/tag/000J)
 * [Stacks Project, Tag 021A](https://stacks.math.columbia.edu/tag/021A)
 -/

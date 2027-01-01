@@ -82,9 +82,7 @@ public lemma associatedPointInclusion_lift
   exact (IsHomLift.eqToHom_comp_lift_iff p (X.factor α)
     (X.pointInclusion α) (X.obj_eq α)).mp hi'
 
-/-- In a category cofibered in groupoids, the point inclusions of an associated morphism are
-strongly cocartesian. -/
-public lemma associatedPointInclusion_stronglyCocartesian
+private lemma associatedPointInclusion_stronglyCocartesian
     (hp : IsCofiberedInGroupoids p)
     {ξ : FormalObject p} (pushforwards : ChosenPushforwards p)
     (X : AssociatedMorphism ξ pushforwards)
@@ -114,9 +112,7 @@ private noncomputable def verticalIso
   letI : IsIso φ := vertical_isIso hp φ hφ
   exact asIso φ
 
-/-- The level maps of a morphism of formal objects commute with the composite transition
-maps. -/
-public lemma transitionTo_naturality
+private lemma transitionTo_naturality
     {ξ η : FormalObject p} (a : ξ ⟶ η) {n m : ℕ} (h : n ≤ m) :
     transitionTo ξ h ≫ a.app n = a.app m ≫ transitionTo η h := by
   induction m, h using Nat.le_induction with
@@ -136,7 +132,7 @@ private lemma transitionTo_top_cast
   simp
 
 /-- Pushing a transition map through `a` and a cast of levels, for equal levels `n = m`. -/
-public lemma transitionTo_comp_app_eqToHom {ξ η : FormalObject p} (a : ξ ⟶ η) {n m N : ℕ}
+private lemma transitionTo_comp_app_eqToHom {ξ η : FormalObject p} (a : ξ ⟶ η) {n m N : ℕ}
     (e : n = m) (hn : n ≤ N) (hm : m ≤ N) {Z : F} (i : η.level m ⟶ Z) :
     transitionTo ξ hn ≫ a.app n ≫ eqToHom (congrArg η.level e) ≫ i =
       a.app N ≫ transitionTo η hm ≫ i := by

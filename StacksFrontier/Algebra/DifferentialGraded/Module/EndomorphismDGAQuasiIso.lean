@@ -106,9 +106,19 @@ theorem exists_hom_nonpositiveEndomorphismDGA_bijective_cohomologyMap
         (toHomotopyCategory B ⋙ (quasiIsomorphisms' B).Q).obj (Q.shift k), f = 0) :
     ∃ φ : (DGCategory.homRepresentation
         (DGCategory.nonpositive (dgCategory.{u, u, u} B)) Q).algebra.Hom (endomorphismDGA B Q),
-      ∀ k : ℤ, Function.Bijective (φ.cohomologyMap k) :=
-  (exists_hom_nonpositiveEndomorphismDGA_bijective_cohomologyMap_algebraHom B Q hQ hvanish).imp
-    fun _ h => h.1
+      ∀ k : ℤ, Function.Bijective (φ.cohomologyMap k) := by
+  refine DGCategory.exists_hom_nonpositive_bijective_cohomologyMap
+    (dgCategory.{u, u, u} B) Q (endomorphismRepresentation B Q) ?_
+  intro n hn a ha
+  have heq : (DifferentialGraded.Bimodule.endomorphism B Q).cohomologyEndomorphismComparison n
+        (Quotient.mk _ ⟨a, ha⟩) =
+      (DifferentialGraded.Bimodule.endomorphism B Q).cohomologyEndomorphismComparison n
+        (Quotient.mk _ ⟨0, by rw [Submodule.coe_zero, map_zero]⟩) :=
+    (hvanish n hn _).trans (hvanish n hn _).symm
+  have hbij := DifferentialGraded.Bimodule.bijective_cohomologyEndomorphismComparison_endomorphism
+    B Q hQ n
+  obtain ⟨c, hc⟩ := Quotient.exact (hbij.injective heq)
+  exact ⟨c, by simpa using hc⟩
 
 end DifferentialGradedModule
 

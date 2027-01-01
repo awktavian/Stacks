@@ -1,7 +1,6 @@
 module
 
 public import Mathlib.Algebra.Category.FGModuleCat.Abelian
-public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRingsExact
 public import Mathlib.Algebra.Category.ModuleCat.Ext.Basic
 public import Mathlib.Algebra.Category.ModuleCat.Ext.Finite
 public import Mathlib.Algebra.Homology.DerivedCategory.Ext.EnoughProjectives
@@ -22,7 +21,6 @@ public import StacksFrontier.RingTheory.Module.AdicSystem.Hom
 public import StacksFrontier.RingTheory.Module.AdicSystem.Homology
 public import StacksFrontier.RingTheory.Module.ReduceModIdealExact
 public import StacksFrontier.RingTheory.Module.AdicSystem.Ext.AdicComparison
-public import StacksFrontier.CategoryTheory.Abelian.Projective.ExtMapExactFunctor
 
 /-!
 # Ext over adic quotients: flat base change on inverse limits (Tag 0EH0)
@@ -437,60 +435,6 @@ private lemma ker_inf_smul_map_of_flat [Module.Flat A M]
 
 end Relative
 
-section CanonicalMaps
-
-
-/-! ### The canonical change-of-rings maps on `Ext` -/
-
-universe uB v
-
-variable {B : Type uB} [CommRing B]
-
-/-- The quotient map `X → X ⧸ K X`, as a morphism of `B`-modules into the restriction of scalars
-of the `B ⧸ K`-module `X ⧸ K X`. -/
-def toRestrictQuotient (K : Ideal B) (X : ModuleCat.{v} B) :
-    X ⟶ (ModuleCat.restrictScalars.{v} (Ideal.Quotient.mk K)).obj
-      (ModuleCat.of (B ⧸ K) (X ⧸ K • (⊤ : Submodule B X))) :=
-  ModuleCat.ofHom
-    { toFun := Submodule.Quotient.mk
-      map_add' := fun _ _ => rfl
-      map_smul' := fun _ _ => rfl }
-
-/-- For ideals `K ≤ K'`, the quotient map `Y ⧸ K Y → Y ⧸ K' Y`, as a morphism of `B`-modules
-between restrictions of scalars. -/
-def restrictQuotientFactor {K K' : Ideal B} (h : K ≤ K') (Y : ModuleCat.{v} B) :
-    (ModuleCat.restrictScalars.{v} (Ideal.Quotient.mk K)).obj
-        (ModuleCat.of (B ⧸ K) (Y ⧸ K • (⊤ : Submodule B Y))) ⟶
-      (ModuleCat.restrictScalars.{v} (Ideal.Quotient.mk K')).obj
-        (ModuleCat.of (B ⧸ K') (Y ⧸ K' • (⊤ : Submodule B Y))) :=
-  ModuleCat.ofHom
-    { toFun := Submodule.factor (Submodule.smul_mono_left h)
-      map_add' := map_add _
-      map_smul' := fun b x => by
-        induction x using Submodule.Quotient.induction_on with
-        | _ x => rfl }
-
-/-- **The canonical comparison of `Ext` over `B ⧸ K` with `Ext` over `B`.** A class in
-`Ext^i_{B/K}(X ⧸ K X, Y ⧸ K Y)` is sent to `Ext^i_B(X, Y ⧸ K Y)` by restriction of scalars along
-`B → B ⧸ K` (`CategoryTheory.Abelian.Ext.mapExactFunctor`) followed by precomposition with the
-quotient map `X → X ⧸ K X`. -/
-def extQuotientToBase [Small.{v} B] (K : Ideal B) (X Y : ModuleCat.{v} B) (i : ℕ) :
-    Ext (ModuleCat.of (B ⧸ K) (X ⧸ K • (⊤ : Submodule B X)))
-        (ModuleCat.of (B ⧸ K) (Y ⧸ K • (⊤ : Submodule B Y))) i →+
-      Ext X ((ModuleCat.restrictScalars.{v} (Ideal.Quotient.mk K)).obj
-        (ModuleCat.of (B ⧸ K) (Y ⧸ K • (⊤ : Submodule B Y)))) i :=
-  ((Ext.mk₀ (toRestrictQuotient K X)).precomp _ (zero_add i)).comp
-    ((ModuleCat.restrictScalars.{v} (Ideal.Quotient.mk K)).mapExtAddHom _ _ i)
-
-lemma extQuotientToBase_apply [Small.{v} B] (K : Ideal B) (X Y : ModuleCat.{v} B) (i : ℕ)
-    (z : Ext (ModuleCat.of (B ⧸ K) (X ⧸ K • (⊤ : Submodule B X)))
-      (ModuleCat.of (B ⧸ K) (Y ⧸ K • (⊤ : Submodule B Y))) i) :
-    extQuotientToBase K X Y i z = (Ext.mk₀ (toRestrictQuotient K X)).comp
-      (z.mapExactFunctor (ModuleCat.restrictScalars.{v} (Ideal.Quotient.mk K))) (zero_add i) :=
-  rfl
-
-end CanonicalMaps
-
 section FlatResolution
 
 universe uA uB v
@@ -534,15 +478,15 @@ private lemma range_d_inf_smul_map (I : Ideal A) (n : ℕ) :
     rw [range_d_succ_eq_ker, ← f.ker_rangeRestrict]
     exact ker_inf_smul_map_of_flat I f.rangeRestrict f.surjective_rangeRestrict
 
-private def quotientResolution (I : Ideal A) {K : Ideal B} (hK : I.map (algebraMap A B) = K) :
-    ProjectiveResolution ((quotientFunctor K).obj M) := by
-  let J := K
+private def quotientResolution (I : Ideal A) :
+    ProjectiveResolution ((quotientFunctor (I.map (algebraMap A B))).obj M) := by
+  let J := I.map (algebraMap A B)
   let F := quotientFunctor.{uB, v} J
   haveI : F.Additive := quotientFunctor_additive J
-  let KC := (F.mapHomologicalComplex (ComplexShape.down ℕ)).obj P.complex
-  haveI hproj (n : ℕ) : Projective (KC.X n) := projective_quotient J (P.complex.X n)
-  let ε : KC.X 0 ⟶ F.obj M := F.map (P.π.f 0)
-  have hε : KC.d 1 0 ≫ ε = 0 := by
+  let K := (F.mapHomologicalComplex (ComplexShape.down ℕ)).obj P.complex
+  haveI hproj (n : ℕ) : Projective (K.X n) := projective_quotient J (P.complex.X n)
+  let ε : K.X 0 ⟶ F.obj M := F.map (P.π.f 0)
+  have hε : K.d 1 0 ≫ ε = 0 := by
     change F.map (P.complex.d 1 0) ≫ F.map (P.π.f 0) = 0
     rw [← F.map_comp, P.complex_d_comp_π_f_zero, F.map_zero]
   have hπ := augmentation_surjective P
@@ -552,40 +496,37 @@ private def quotientResolution (I : Ideal A) {K : Ideal B} (hK : I.map (algebraM
     obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective _ x
     obtain ⟨y, rfl⟩ := hπ x
     exact ⟨Submodule.Quotient.mk y, rfl⟩
-  apply projectiveResolutionOfExact KC (F.obj M) ε hε
+  apply projectiveResolutionOfExact K (F.obj M) ε hε
   · apply (ShortComplex.ShortExact.moduleCat_exact_iff_function_exact _).mpr
     exact LinearMap.reduceModIdeal_exact J (P.complex.d 1 0).hom (P.π.f 0).hom
       ((ShortComplex.ShortExact.moduleCat_exact_iff_function_exact _).mp P.exact₀) hπ
   · intro n
-    apply (HomologicalComplex.exactAt_iff' KC (n + 2) (n + 1) n (by simp) (by simp)).mpr
+    apply (HomologicalComplex.exactAt_iff' K (n + 2) (n + 1) n (by simp) (by simp)).mpr
     apply (ShortComplex.ShortExact.moduleCat_exact_iff_function_exact _).mpr
     exact reduceModIdeal_exact_of_range_inf J
       (P.complex.d (n + 2) (n + 1)).hom (P.complex.d (n + 1) n).hom
       ((ShortComplex.ShortExact.moduleCat_exact_iff_function_exact _).mp (P.exact_succ n))
-      (le_of_eq (by subst hK; exact range_d_inf_smul_map P I n))
+      (le_of_eq (range_d_inf_smul_map P I n))
 
-private lemma quotientResolution_complex (I : Ideal A)
-    {K : Ideal B} (hK : I.map (algebraMap A B) = K) :
-    letI := quotientFunctor_additive (K)
-    (quotientResolution P I hK).complex =
-      ((quotientFunctor K).mapHomologicalComplex
+private lemma quotientResolution_complex (I : Ideal A) :
+    letI := quotientFunctor_additive (I.map (algebraMap A B))
+    (quotientResolution P I).complex =
+      ((quotientFunctor (I.map (algebraMap A B))).mapHomologicalComplex
         (ComplexShape.down ℕ)).obj P.complex := rfl
 
-private lemma quotientResolution_d (I : Ideal A)
-    {K : Ideal B} (hK : I.map (algebraMap A B) = K) (i j : ℕ) :
-    (quotientResolution P I hK).complex.d i j =
-      (quotientFunctor K).map (P.complex.d i j) := rfl
+private lemma quotientResolution_d (I : Ideal A) (i j : ℕ) :
+    (quotientResolution P I).complex.d i j =
+      (quotientFunctor (I.map (algebraMap A B))).map (P.complex.d i j) := rfl
 
 variable [∀ n, Module.Finite B (P.complex.X n)]
 
 /-- A hom out of `P.X n` is a cocycle modulo `J = I B` iff its reduction is a cocycle for the
 reduced resolution. -/
-private lemma quotientResolution_d_comp_eq_zero_iff (I : Ideal A)
-    {K : Ideal B} (hK : I.map (algebraMap A B) = K) (Y : ModuleCat.{v} B) (n : ℕ)
+private lemma quotientResolution_d_comp_eq_zero_iff (I : Ideal A) (Y : ModuleCat.{v} B) (n : ℕ)
     (f : P.complex.X n ⟶ Y) :
-    (quotientResolution P I hK).complex.d (n + 1) n ≫ (quotientFunctor K).map f
+    (quotientResolution P I).complex.d (n + 1) n ≫ (quotientFunctor (I.map (algebraMap A B))).map f
       = 0 ↔ homDifferential (R := B) P Y n f ∈
-        K • (⊤ : Submodule B (P.complex.X (n + 1) ⟶ Y)) := by
+        I.map (algebraMap A B) • (⊤ : Submodule B (P.complex.X (n + 1) ⟶ Y)) := by
   rw [← homReduction_eq_zero_iff, homReduction_apply]
   change _ = 0 ↔ (quotientFunctor _).map (P.complex.d (n + 1) n ≫ f) = 0
   rw [Functor.map_comp]
@@ -593,16 +534,15 @@ private lemma quotientResolution_d_comp_eq_zero_iff (I : Ideal A)
 
 -- Quotient scalar structures and transported Ext actions require additional elaboration.
 set_option backward.isDefEq.respectTransparency false in
-private def reducedCyclesToExt (I : Ideal A)
-    {K : Ideal B} (hK : I.map (algebraMap A B) = K) (Y : ModuleCat.{v} B) (i : ℕ) :
-    ((K •
+private def reducedCyclesToExt (I : Ideal A) (Y : ModuleCat.{v} B) (i : ℕ) :
+    ((I.map (algebraMap A B) •
       (⊤ : Submodule B (P.complex.X (i + 1) ⟶ Y))).comap
         (homDifferential (R := B) P Y i)) →ₗ[B]
-      Ext ((quotientFunctor K).obj M)
-        ((quotientFunctor K).obj Y) i := by
-  let J := K
+      Ext ((quotientFunctor (I.map (algebraMap A B))).obj M)
+        ((quotientFunctor (I.map (algebraMap A B))).obj Y) i := by
+  let J := I.map (algebraMap A B)
   let F := quotientFunctor J
-  let Q := quotientResolution P I hK
+  let Q := quotientResolution P I
   have hf (f : (J • (⊤ : Submodule B (P.complex.X (i + 1) ⟶ Y))).comap
       (homDifferential (R := B) P Y i)) :
       Q.complex.d (i + 1) i ≫ F.map f.val = 0 :=
@@ -619,17 +559,16 @@ private def reducedCyclesToExt (I : Ideal A)
         simpa only [Submodule.coe_smul, hsmul, RingHom.id_apply] using
           smul_extMk (R := B) Q (F.obj Y) i (F.map f.val) (hf f) r }
 
-private lemma reducedCyclesToExt_surjective (I : Ideal A)
-    {K : Ideal B} (hK : I.map (algebraMap A B) = K) (Y : ModuleCat.{v} B) (i : ℕ) :
-    Function.Surjective (reducedCyclesToExt P I hK Y i) := by
-  let J := K
-  let Q := quotientResolution P I hK
+private lemma reducedCyclesToExt_surjective (I : Ideal A) (Y : ModuleCat.{v} B) (i : ℕ) :
+    Function.Surjective (reducedCyclesToExt P I Y i) := by
+  let J := I.map (algebraMap A B)
+  let Q := quotientResolution P I
   intro x
   obtain ⟨f, hf, hfx⟩ := Q.extMk_surjective x (i + 1) rfl
   obtain ⟨g, hg⟩ := homReduction_surjective J (P.complex.X i) Y f
   have hg' : g ∈ (J • (⊤ : Submodule B (P.complex.X (i + 1) ⟶ Y))).comap
       (homDifferential (R := B) P Y i) := by
-    rw [Submodule.mem_comap, ← quotientResolution_d_comp_eq_zero_iff P I hK]
+    rw [Submodule.mem_comap, ← quotientResolution_d_comp_eq_zero_iff]
     change _ ≫ homReduction J _ _ g = 0
     rw [hg]
     exact hf
@@ -639,17 +578,16 @@ private lemma reducedCyclesToExt_surjective (I : Ideal A)
 
 -- Quotient scalar structures and transported Ext actions require additional elaboration.
 set_option backward.isDefEq.respectTransparency false in
-private lemma ker_reducedCyclesToExt_succ (I : Ideal A)
-    {K : Ideal B} (hK : I.map (algebraMap A B) = K) (Y : ModuleCat.{v} B) (n : ℕ) :
-    let J := K
+private lemma ker_reducedCyclesToExt_succ (I : Ideal A) (Y : ModuleCat.{v} B) (n : ℕ) :
+    let J := I.map (algebraMap A B)
     let Z := (J • (⊤ : Submodule B (P.complex.X (n + 2) ⟶ Y))).comap
       (homDifferential (R := B) P Y (n + 1))
-    (reducedCyclesToExt P I hK Y (n + 1)).ker =
+    (reducedCyclesToExt P I Y (n + 1)).ker =
       ((homDifferential (R := B) P Y n).range ⊔
         J • (⊤ : Submodule B (P.complex.X (n + 1) ⟶ Y))).comap Z.subtype := by
-  let J := K
+  let J := I.map (algebraMap A B)
   let F := quotientFunctor J
-  let Q := quotientResolution P I hK
+  let Q := quotientResolution P I
   ext x
   have hxcycle : Q.complex.d (n + 2) (n + 1) ≫ F.map x.val = 0 :=
     (quotientResolution_d_comp_eq_zero_iff P I hK Y (n + 1) x.val).mpr x.property
@@ -682,35 +620,33 @@ private lemma ker_reducedCyclesToExt_succ (I : Ideal A)
     rw [map_add, hb', add_zero]
     exact (F.map_comp _ _).symm
 
-private def reducedHomologyEquivExtSucc (I : Ideal A)
-    {K : Ideal B} (hK : I.map (algebraMap A B) = K) (Y : ModuleCat.{v} B) (n : ℕ) :
-    let J := K
+private def reducedHomologyEquivExtSucc (I : Ideal A) (Y : ModuleCat.{v} B) (n : ℕ) :
+    let J := I.map (algebraMap A B)
     let Z := (J • (⊤ : Submodule B (P.complex.X (n + 2) ⟶ Y))).comap
       (homDifferential (R := B) P Y (n + 1))
     (Z ⧸ ((homDifferential (R := B) P Y n).range ⊔
         J • (⊤ : Submodule B (P.complex.X (n + 1) ⟶ Y))).comap Z.subtype) ≃ₗ[B]
       Ext ((quotientFunctor J).obj M) ((quotientFunctor J).obj Y) (n + 1) :=
-  (Submodule.quotEquivOfEq _ _ (ker_reducedCyclesToExt_succ P I hK Y n).symm).trans
-    ((reducedCyclesToExt P I hK Y (n + 1)).quotKerEquivOfSurjective
-      (reducedCyclesToExt_surjective P I hK Y (n + 1)))
+  (Submodule.quotEquivOfEq _ _ (ker_reducedCyclesToExt_succ P I Y n).symm).trans
+    ((reducedCyclesToExt P I Y (n + 1)).quotKerEquivOfSurjective
+      (reducedCyclesToExt_surjective P I Y (n + 1)))
 
 -- Reducing the cohomology quotient elaborates several compatible scalar structures.
 set_option backward.isDefEq.respectTransparency false in
-private lemma ker_reducedCyclesToExt (I : Ideal A)
-    {K : Ideal B} (hK : I.map (algebraMap A B) = K) (Y : ModuleCat.{v} B) (n : ℕ) :
-    let J := K
+private lemma ker_reducedCyclesToExt (I : Ideal A) (Y : ModuleCat.{v} B) (n : ℕ) :
+    let J := I.map (algebraMap A B)
     let Z := (J • (⊤ : Submodule B (P.complex.X (n + 1) ⟶ Y))).comap
       (homDifferential (R := B) P Y n)
-    (reducedCyclesToExt P I hK Y n).ker =
+    (reducedCyclesToExt P I Y n).ker =
       ((homIncoming (R := B) P Y n).range ⊔
         J • (⊤ : Submodule B (P.complex.X n ⟶ Y))).comap Z.subtype := by
   cases n with
   | succ n =>
-    simpa [homIncoming, homDifferential] using ker_reducedCyclesToExt_succ P I hK Y n
+    simpa [homIncoming, homDifferential] using ker_reducedCyclesToExt_succ P I Y n
   | zero =>
-    let J := K
+    let J := I.map (algebraMap A B)
     let F := quotientFunctor J
-    let Q := quotientResolution P I hK
+    let Q := quotientResolution P I
     ext x
     have hxcycle : Q.complex.d 1 0 ≫ F.map x.val = 0 :=
       (quotientResolution_d_comp_eq_zero_iff P I hK Y 0 x.val).mpr x.property
@@ -720,9 +656,8 @@ private lemma ker_reducedCyclesToExt (I : Ideal A)
     rw [homReduction_eq_zero_iff]
     simp [homIncoming, J]
 
-private def reducedHomologyEquivExt (I : Ideal A)
-    {K : Ideal B} (hK : I.map (algebraMap A B) = K) (Y : ModuleCat.{v} B) (n : ℕ) :
-    let J := K
+private def reducedHomologyEquivExt (I : Ideal A) (Y : ModuleCat.{v} B) (n : ℕ) :
+    let J := I.map (algebraMap A B)
     let Z := (J • (⊤ : Submodule B (P.complex.X (n + 1) ⟶ Y))).comap
       (homDifferential (R := B) P Y n)
     (Z ⧸ ((homIncoming (R := B) P Y n).range ⊔
@@ -853,15 +788,16 @@ universe uA uB uM uN
 
 set_option maxHeartbeats 2400000 in
 -- The Ext identifications carry quotient scalar structures in four universes.
-/-- An inverse system on the groups `Ext^i_{B / I^n B}(M / I^n M, N / I^n N)` whose limit is
-identified with the limit of the `I`-adic quotients of `Ext^i_B(M, N)`, for a flat map `A → B` of
-Noetherian rings, finite `B`-modules `M`, `N` and `M` flat over `A`.
+/-- **Stacks 0EH0.** Let `A → B` be a flat map of Noetherian rings, let `I` be an
+ideal of `A`, and let `M` and `N` be finite `B`-modules. If `M` is flat over `A`, the
+canonical reduction maps from the `I`-adic quotients of `Ext_B(M, N)` to the Ext groups over
+`B / I ^ n B` are compatible with all transition maps and induce an isomorphism on inverse
+limits.
 
-The transition maps, the maps from `Ext^i_B(M, N)` and the comparison maps are only asserted to
-*exist*, subject to their identity, composition, reduction and quotient-factorization laws; they
-are not identified with the canonical change-of-rings maps. This is therefore weaker than Stacks
-0EH0, which is `limit_ext_quotient_iso_limit_ext_canonical`: there the maps are pinned down by
-the canonical comparison `extQuotientToBase` with `Ext` over `B`. -/
+The maps are given simultaneously in every degree. Their identity, composition, reduction,
+and quotient-factorization laws record the canonical inverse-system structure. The induced
+map on limits is an isomorphism of `A`-modules. -/
+@[stacks 0EH0]
 public theorem limit_ext_quotient_iso_limit_ext_baseChange
     {A : Type uA} {B : Type uB} {M : Type uM} {N : Type uN}
     [CommRing A] [CommRing B] [Algebra A B]
@@ -951,8 +887,18 @@ public theorem limit_ext_quotient_iso_limit_ext_baseChange
       (homIncoming (R := B) P Y i) (homDifferential (R := B) P Y i)
       (homDifferential_comp_homIncoming P Y i) (homologyEquivExt P Y i)
     intro n
-    let en' := reducedHomologyEquivExt (A := A) P (I ^ n) (K := J ^ n)
-      (Ideal.map_pow _ _ _) Y i
+    let en := reducedHomologyEquivExt (A := A) P (I ^ n) Y i
+    have en' :
+        (((J ^ n • (⊤ : Submodule B (P.complex.X (i + 1) ⟶ Y))).comap
+          (homDifferential (R := B) P Y i)) ⧸
+          ((homIncoming (R := B) P Y i).range ⊔
+            J ^ n • (⊤ : Submodule B (P.complex.X i ⟶ Y))).comap
+              ((J ^ n • (⊤ : Submodule B (P.complex.X (i + 1) ⟶ Y))).comap
+                (homDifferential (R := B) P Y i)).subtype) ≃ₗ[B]
+        Ext ((quotientFunctor (J ^ n)).obj X) ((quotientFunctor (J ^ n)).obj Y) i := by
+      dsimp only [J]
+      rw [← Ideal.map_pow]
+      exact en
     exact en'.trans (extCongr (R := B) (Y := (quotientFunctor (J ^ n)).obj Y)
       (quotientULiftEquiv.{uB, uM, max uA uB uM uN} (J ^ n) M).toModuleIso
       (quotientULiftEquiv.{uB, uN, max uA uB uM uN} (J ^ n) N).toModuleIso i)

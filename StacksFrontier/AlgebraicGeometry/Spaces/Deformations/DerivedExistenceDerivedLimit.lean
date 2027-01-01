@@ -13,19 +13,18 @@ In the situation of [Stacks, Tag 0DIK], the tower `(Rjₙ,* Kₙ)` in `D(𝒪_X)
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.SeparatedDerivedExistenceSystem.spaceTower`: the tower `(Rjₙ,* Kₙ)` read
-  in
+* `AlgebraicGeometry.Space.DerivedExistenceSystem.spaceTower`: the tower `(Rjₙ,* Kₙ)` read in
   `spaceDerivedCategory X` (the `Modules` spelling of `D(𝒪_X)`).
 
 ## Main results
 
-* `SeparatedDerivedExistenceSystem.isQuasicoherentOnSite_homology_spaceTower`: the
+* `AlgebraicGeometry.Space.DerivedExistenceSystem.isQuasicoherentOnSite_homology_spaceTower`: the
   terms of the tower lie in `D_QCoh(𝒪_X)`.
-* `SeparatedDerivedExistenceSystem.exists_spaceCohomologyVanishesAbove_spaceTower`:
+* `AlgebraicGeometry.Space.DerivedExistenceSystem.exists_spaceCohomologyVanishesAbove_spaceTower`:
   the terms of the tower are uniformly bounded above.
-* `AlgebraicGeometry.Space.SeparatedDerivedExistenceSystem.exists_isDerivedLimit_spaceTower`:
+* `AlgebraicGeometry.Space.DerivedExistenceSystem.exists_isDerivedLimit_spaceTower`:
   `R lim_{D(𝒪_X)} Kₙ` exists.
-* `SeparatedDerivedExistenceSystem.exists_sectionsAmplitudeLE_of_isDerivedLimit`:
+* `AlgebraicGeometry.Space.DerivedExistenceSystem.exists_sectionsAmplitudeLE_of_isDerivedLimit`:
   there is `a` such that every derived limit of the tower, on every K-injective representative,
   has no cohomology over the affine étale charts of `X` in degrees `> a`.
 
@@ -51,7 +50,7 @@ namespace AlgebraicGeometry.Space
 
 namespace SeparatedDerivedExistenceSystem
 
-variable (D : SeparatedDerivedExistenceSystem.{u})
+variable (D : DerivedExistenceSystem.{u})
 
 /-- **The tower `(Rjₙ,* Kₙ)` in `D(𝒪_X)`**, read in `spaceDerivedCategory X`. -/
 def spaceTower : ℕᵒᵖ ⥤ spaceDerivedCategory D.B (limitBase D.system) D.containsLimitBase D.X.left :=
@@ -102,6 +101,6 @@ theorem exists_sectionsAmplitudeLE_of_isDerivedLimit :
     (limitBase D.system) D.containsLimitBase D.X.left D.spaceTower L p ⟨δ, hL⟩ b
     D.isQuasicoherentOnSite_homology_spaceTower hb I hI e⟩
 
-end SeparatedDerivedExistenceSystem
+end DerivedExistenceSystem
 
 end AlgebraicGeometry.Space
