@@ -17,8 +17,10 @@ subset `I' ⊆ I` for which the sequence
 
 is exact. **This file proves the right-hand half of that assertion**: exactness at `j_{U!} O_U`,
 i.e. that `⊕_{i ∈ I'} j_{U_i!} O_{U_i} ⟶ j_{U!} O_U` is an epimorphism. Exactness in the middle
-is not proved here; it needs the fibre products `U_i ×_U U_{i'}` to exist and the sheaf-axiom
-exactness of Stacks 0G1L, neither of which the surjectivity half uses.
+is `Stacks.SheafOfModules.exists_finite_restrictIndex_cechShortComplex_exact` of
+`StacksFrontier.Algebra.Category.ModuleCat.Sheaf.ExtensionByZeroCech`, downstream of this file; it
+needs the fibre products `U_i ×_U U_{i'}` to exist and the sheaf-axiom exactness of Stacks 0G1L,
+neither of which the surjectivity half uses.
 
 The proof is Stacks' own, and it is short because it never mentions local surjectivity. In a
 preadditive category a morphism is an epimorphism exactly when it is left-cancellable, so the
