@@ -184,7 +184,7 @@ theorem coordinateSection_mem_nonZeroDivisors (i : Fin n) :
     simpa using congrArg (gammaEquiv R m n).symm hz
   have h1 : (gammaEquiv R m n).symm z = 0 := by
     refine MvPolynomial.ext _ _ fun d => ?_
-    have h := congrArg (MvPolynomial.coeff (Finsupp.single (Sum.inr i) 1 + d)) h0
+    have h := DFunLike.congr_fun (congrArg AddMonoidAlgebra.coeff h0) (Finsupp.single (Sum.inr i) 1 + d)
     rw [MvPolynomial.coeff_X_mul, MvPolynomial.coeff_zero] at h
     rw [h, MvPolynomial.coeff_zero]
   simpa using congrArg (gammaEquiv R m n) h1

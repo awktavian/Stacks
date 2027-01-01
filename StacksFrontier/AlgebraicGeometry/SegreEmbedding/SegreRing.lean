@@ -170,9 +170,9 @@ public theorem grading_isInternal : DirectSum.IsInternal (grading R X Y) := by
         simpa [map_sum] using this
       have key : ((z n₀ : segre R X Y) : MvPolynomial (X ⊕ Y) R) = 0 := by
         refine MvPolynomial.ext _ _ fun α => ?_
-        rw [coeff_zero]
+        rw [AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply]
         by_cases hα : weight (weightLeft X Y) α = n₀
-        · have hc := congrArg (coeff α) hsum
+        · have hc := DFunLike.congr_fun (congrArg AddMonoidAlgebra.coeff hsum) α
           rw [coeff_sum, coeff_zero, Finset.sum_eq_single_of_mem n₀ hmem ?_] at hc
           · exact hc
           · intro n _ hne

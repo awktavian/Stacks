@@ -212,7 +212,7 @@ theorem exists_specialization_planeCurve {n : ℕ} (P : Polynomial (MvPolynomial
   let gF := GS.map φS.toRingHom
   have hgF0 : gF ≠ 0 := by
     intro h
-    have := congrArg (MvPolynomial.coeff m0) h
+    have := DFunLike.congr_fun (congrArg AddMonoidAlgebra.coeff h) m0
     rw [MvPolynomial.coeff_map, MvPolynomial.coeff_zero] at this
     exact hφSc this
   refine ⟨fF, gF, MvPolynomial.totalDegree_map_le _ _, MvPolynomial.totalDegree_map_le _ _, ?_,

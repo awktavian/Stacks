@@ -156,7 +156,7 @@ theorem exists_nonzero_common_zero_of_isHomogeneous_mvPolynomial
   refine ⟨fun l => MvPolynomial.map (MvPolynomial.eval a) (β l), ?_, fun i => ?_⟩
   · obtain ⟨⟨i₀, b₀⟩, hib⟩ := Function.ne_iff.mp ha0
     intro hcon
-    have h2 := congrArg (MvPolynomial.coeff (boxExponent b₀)) (congrFun hcon i₀)
+    have h2 := DFunLike.congr_fun (congrArg AddMonoidAlgebra.coeff (congrFun hcon i₀)) (boxExponent b₀)
     simp only [hβ, MvPolynomial.coeff_map, coeff_genericBoundedPolynomial, MvPolynomial.eval_X,
       Pi.zero_apply, MvPolynomial.coeff_zero] at h2
     exact hib h2

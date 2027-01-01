@@ -663,7 +663,7 @@ theorem srcFinsuppEquiv_srcMono (f : Fin c → R) (e : Fin c →₀ ℕ) (m : M)
     Finsupp.single_apply]
   have hc :
     ((AddMonoidAlgebra.coeffLinearEquiv (qrRbar f)) ((MvPolynomial.monomial e) 1)) i =
-      MvPolynomial.coeff i (MvPolynomial.monomial e (1 : qrRbar f)) :=
+      (MvPolynomial.monomial e (1 : qrRbar f)).coeff i :=
     rfl
   rw [hc, MvPolynomial.coeff_monomial]
   by_cases h : e = i <;> simp [h]

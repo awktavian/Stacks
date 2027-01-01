@@ -134,7 +134,7 @@ coefficients in `J`. -/
 def IsQuasiRegularRel (f : Fin c → R) : Prop :=
   ∀ (p : MvPolynomial (Fin c) R) (T : Finset (Fin c →₀ ℕ)), p.support ⊆ T →
     (∀ d : ℕ, gradedPartOn f p T d ∈ (Jid f ^ (d + 1) : Ideal R)) →
-      ∀ e : Fin c →₀ ℕ, MvPolynomial.coeff e p ∈ Jid f
+      ∀ e : Fin c →₀ ℕ, p.coeff e ∈ Jid f
 
 /-- The elementary relation condition is bijectivity of the quasi-regularity map. -/
 theorem isQuasiRegularRel_iff_bijective (f : Fin c → R) :
@@ -196,7 +196,7 @@ theorem isQuasiRegularRel_of_bijective {S : Type*} [CommRing S] (φ : R →+* S)
     obtain ⟨x, hx, hxe⟩ :=
       (Ideal.mem_map_iff_of_surjective φ fun y => ⟨ψ y, hφψ y⟩).mp hdd
     rwa [← hψφ x, hxe, hψφ] at hx
-  have hco : φ (MvPolynomial.coeff e (MvPolynomial.map ψ p)) ∈ Ideal.map φ (Jid f) :=
+  have hco : φ ((MvPolynomial.map ψ p).coeff e) ∈ Ideal.map φ (Jid f) :=
     Ideal.mem_map_of_mem _ (h _ T hsupp hd₀ e)
   rwa [MvPolynomial.coeff_map, hφψ, ← hJ] at hco
 
@@ -262,7 +262,7 @@ theorem exists_mul_coeff_mem_of_localization (T : Submonoid R) (S : Type*) [Comm
     (hS : IsQuasiRegularRel (fun i => algebraMap R S (f i)))
     (p : MvPolynomial (Fin c) R) (T' : Finset (Fin c →₀ ℕ)) (hT : p.support ⊆ T')
     (hd : ∀ d : ℕ, gradedPartOn f p T' d ∈ (Jid f ^ (d + 1) : Ideal R)) (e : Fin c →₀ ℕ) :
-    ∃ t ∈ T, t * MvPolynomial.coeff e p ∈ Jid f := by
+    ∃ t ∈ T, t * p.coeff e ∈ Jid f := by
   have hsupp : (MvPolynomial.map (algebraMap R S) p).support ⊆ T' :=
     (MvPolynomial.support_map_subset _ _).trans hT
   have hd' : ∀ d : ℕ,

@@ -63,7 +63,7 @@ theorem linearFormPolynomial_ne_zero {ℓ : D.V →ₗ[D.k] D.k} (hℓ : ℓ ≠
     simp only [not_exists, not_not] at h
     exact hℓ (D.basis.ext fun i => by simpa using h i)
   intro h0
-  have hc := congrArg (MvPolynomial.coeff (Finsupp.single (ULift.up i) 1)) h0
+  have hc := DFunLike.congr_fun (congrArg AddMonoidAlgebra.coeff h0) (Finsupp.single (ULift.up i) 1)
   rw [linearFormPolynomial, MvPolynomial.coeff_sum] at hc
   simp only [MvPolynomial.coeff_C_mul, MvPolynomial.coeff_X, coeff_zero] at hc
   rw [Finset.sum_eq_single i] at hc

@@ -134,7 +134,7 @@ def IsSelfIntersectionNumber (d : ℕ) (L : X.Modules)
       (@eulerCharacteristic k _ X f _
         (twistedSheaf (SheafOfModules.unit X.ringCatSheaf) (fun _ ↦ L) n)
         (twistedSheaf_isCoherent _ _ n) : ℚ)) ∧
-    MvPolynomial.coeff (∑ j : Fin d, Finsupp.single j 1) P = c
+    P.coeff (∑ j : Fin d, Finsupp.single j 1) = c
 
 /-- **The twist of `𝒪_X` by the first tensor power of an invertible module is that module.**
 Raising the single exponent from `0` to `1` tensors the empty twist of `𝒪_X` by `𝓛`, and
@@ -190,7 +190,7 @@ theorem eq_invertibleCurveDegree_of_isSelfIntersectionNumber
       (twistedSheafUnitOneIso L)
   -- The two values of the polynomial pin down its linear coefficient.
   have hlin : ∀ t : ℤ, MvPolynomial.constantCoeff P +
-      MvPolynomial.coeff (Finsupp.single 0 1) P * (t : ℚ) = @eulerCharacteristic k _ X f _
+      P.coeff (Finsupp.single 0 1) * (t : ℚ) = @eulerCharacteristic k _ X f _
         (twistedSheaf (SheafOfModules.unit X.ringCatSheaf) (fun _ : Fin 1 ↦ L) (fun _ ↦ t))
         (twistedSheaf_isCoherent _ _ _) :=
     fun t ↦ (MvPolynomial.eval_const_eq_of_totalDegree_le_one hdeg t).symm.trans

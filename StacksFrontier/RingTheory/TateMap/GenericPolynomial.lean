@@ -56,7 +56,7 @@ theorem map_genPoly {A : Type v} [CommRing A] [Algebra R A] (p : ι → MvPolyno
   refine MvPolynomial.ext _ _ fun m ↦ ?_
   simp only [genPoly, map_sum, MvPolynomial.map_monomial, MvPolynomial.coeff_sum,
     MvPolynomial.coeff_monomial]
-  by_cases hcoeff : MvPolynomial.coeff m (p j) = 0
+  by_cases hcoeff : (p j).coeff m = 0
   · rw [hcoeff]
     refine Finset.sum_eq_zero fun E _ ↦ ?_
     by_cases he : multiIndexExponent N e E = m

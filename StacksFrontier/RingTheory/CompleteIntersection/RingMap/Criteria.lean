@@ -791,10 +791,10 @@ private lemma exists_noetherian_model {R : Type*} [CommRing R] {ι α : Type*}
   let _ := Fintype.ofFinite α
   let T : Finset R :=
     Finset.univ.biUnion fun i : α =>
-      (g i).support.image fun d => MvPolynomial.coeff d (g i)
+      (g i).support.image fun d => (g i).coeff d
   let R₀ : Subalgebra ℤ R := Algebra.adjoin ℤ (T : Set R)
   have hmem (i : α) (d : ι →₀ ℕ) (hd : d ∈ (g i).support) :
-      MvPolynomial.coeff d (g i) ∈ R₀ := by
+      (g i).coeff d ∈ R₀ := by
     apply Algebra.subset_adjoin
     simp only [Finset.mem_coe, T, Finset.mem_biUnion, Finset.mem_univ, true_and]
     exact ⟨i, Finset.mem_image_of_mem _ hd⟩
@@ -803,7 +803,7 @@ private lemma exists_noetherian_model {R : Type*} [CommRing R] {ι α : Type*}
     refine ⟨∑ d ∈ (g i).support,
       MvPolynomial.monomial d
         (if h : d ∈ (g i).support then
-          (⟨MvPolynomial.coeff d (g i), hmem i d h⟩ : R₀) else 0), ?_⟩
+          (⟨(g i).coeff d, hmem i d h⟩ : R₀) else 0), ?_⟩
     rw [map_sum]
     conv_rhs => rw [(g i).as_sum]
     refine Finset.sum_congr rfl fun d hd => ?_

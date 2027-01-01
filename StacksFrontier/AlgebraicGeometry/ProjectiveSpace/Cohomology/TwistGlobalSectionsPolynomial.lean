@@ -249,7 +249,7 @@ theorem eq_of_X_pow_mul_eq {σ : Type*} (R : Type u) [CommRing R] (i : σ) (N : 
   have hz : MvPolynomial.X i ^ N * (f - g) = 0 := by rw [mul_sub, h, sub_self]
   have hfg : f - g = 0 := by
     refine MvPolynomial.ext _ _ fun m => ?_
-    have h2 := congrArg (MvPolynomial.coeff (Finsupp.single i N + m)) hz
+    have h2 := DFunLike.congr_fun (congrArg AddMonoidAlgebra.coeff hz) (Finsupp.single i N + m)
     rw [MvPolynomial.X_pow_eq_monomial, MvPolynomial.coeff_monomial_mul, one_mul,
       MvPolynomial.coeff_zero] at h2
     rw [h2, MvPolynomial.coeff_zero]

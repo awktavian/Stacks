@@ -719,7 +719,7 @@ theorem mem_smul_liftedGrading_of_reduction_eq_zero
     rw [map_mul, hĝ j, hRmap j, smul_eq_mul]
   have hdiff : MvPolynomial.map (algebraMap A k) (u - ∑ j, ĝ j * R j) = 0 := by
     rw [map_sub, hmapr, sub_self]
-  have hcoeff : ∀ m, MvPolynomial.coeff m (u - ∑ j, ĝ j * R j) ∈
+  have hcoeff : ∀ m, (u - ∑ j, ĝ j * R j).coeff m ∈
       RingHom.ker (algebraMap A k) := by
     intro m
     rw [RingHom.mem_ker, ← MvPolynomial.coeff_map, hdiff, MvPolynomial.coeff_zero]

@@ -142,7 +142,7 @@ public def coeffDegreeOne (i : Fin 2) : degOne k →ₗ[k] k :=
 
 /-- `coeffDegreeOne k i a` is the coefficient of the variable `i` in `a`. -/
 @[simp] public theorem coeffDegreeOne_apply (i : Fin 2) (a : degOne k) :
-    coeffDegreeOne k i a = MvPolynomial.coeff (Finsupp.single i 1) (a : MvPolynomial (Fin 2) k) :=
+    coeffDegreeOne k i a = (a : MvPolynomial (Fin 2) k).coeff (Finsupp.single i 1) :=
   rfl
 
 /-- The functional on `S₁ ⊗_k S₁` sending `a ⊗ b` to the coefficient of `x` in `a` times the

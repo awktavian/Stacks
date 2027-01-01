@@ -543,7 +543,7 @@ theorem coeff_eq_zero_of_map_eq_zero {E : X.Cᵒᵖ ⥤ Type (max u v w)} {Z : X
     (m : E.obj Z →₀ ℕ) :
     ((inverseImageCommRingFunctor S.f.toToposHom).map S.baseReduction).hom.app Z
       (q.coeff m) = 0 :=
-  (MvPolynomial.coeff_map _ q m).symm.trans (congrArg (fun q ↦ MvPolynomial.coeff m q) hq)
+  (MvPolynomial.coeff_map _ q m).symm.trans (congrArg (fun q ↦ q.coeff m) hq)
 
 namespace CompatibleFirstOrderThickening
 

@@ -387,7 +387,7 @@ theorem not_isRegular_spec_chart :
       (nodalOriginIdeal k 0).primeCompl_le_nonZeroDivisors
       (mem_nonZeroDivisors_of_ne_zero ?_))
     intro h
-    have h' := congrArg (MvPolynomial.coeff (Finsupp.single 0 2)) h
+    have h' := DFunLike.congr_fun (congrArg AddMonoidAlgebra.coeff h) (Finsupp.single 0 2)
     simp [MvPolynomial.coeff_X_pow, Finsupp.single_eq_single_iff] at h'
   · rw [← IsLocalization.AtPrime.map_eq_maximalIdeal (nodalOriginIdeal k 0), ← Ideal.map_pow]
     exact Ideal.mem_map_of_mem _ (sum_sq_mem_origin_sq k)

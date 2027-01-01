@@ -103,13 +103,13 @@ public theorem coeffs_of_eq_smul_sq_affineLinear {k : Type*} [Field k] (a b c d 
       d = j * h ^ 2 ∧ e = 2 * (j * h * i) ∧ f = j * i ^ 2 := by
   rw [smul_sq_affineLinear_eq, sixTerm_eq_monomialSum, sixTerm_eq_monomialSum] at hid
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-  [have hco := congrArg (MvPolynomial.coeff (0 : Fin 2 →₀ ℕ)) hid;
-    have hco := congrArg (MvPolynomial.coeff (Finsupp.single (0 : Fin 2) 1)) hid;
-    have hco := congrArg (MvPolynomial.coeff (Finsupp.single (1 : Fin 2) 1)) hid;
-    have hco := congrArg (MvPolynomial.coeff (Finsupp.single (0 : Fin 2) 2)) hid;
+  [have hco := DFunLike.congr_fun (congrArg AddMonoidAlgebra.coeff hid) (0 : Fin 2 →₀ ℕ);
+    have hco := DFunLike.congr_fun (congrArg AddMonoidAlgebra.coeff hid) (Finsupp.single (0 : Fin 2) 1);
+    have hco := DFunLike.congr_fun (congrArg AddMonoidAlgebra.coeff hid) (Finsupp.single (1 : Fin 2) 1);
+    have hco := DFunLike.congr_fun (congrArg AddMonoidAlgebra.coeff hid) (Finsupp.single (0 : Fin 2) 2);
     have hco := congrArg
-      (MvPolynomial.coeff (Finsupp.single (0 : Fin 2) 1 + Finsupp.single 1 1)) hid;
-    have hco := congrArg (MvPolynomial.coeff (Finsupp.single (1 : Fin 2) 2)) hid] <;>
+      ((fun q => AddMonoidAlgebra.coeff q (Finsupp.single (0 : Fin 2) 1 + Finsupp.single 1 1))) hid;
+    have hco := DFunLike.congr_fun (congrArg AddMonoidAlgebra.coeff hid) (Finsupp.single (1 : Fin 2) 2)] <;>
   · simp only [MvPolynomial.coeff_add, MvPolynomial.coeff_monomial] at hco
     norm_num [finsupp_fin_two_eq_iff] at hco
     linear_combination hco

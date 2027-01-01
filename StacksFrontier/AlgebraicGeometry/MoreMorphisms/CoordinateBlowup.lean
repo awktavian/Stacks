@@ -306,8 +306,8 @@ private theorem chartPivot_mem_nonZeroDivisors :
       p * X (Sum.inr (Sum.inl ())) = 0 → p = 0 := by
     intro p hp
     ext d
-    have h := congrArg (coeff (d + Finsupp.single (Sum.inr (Sum.inl ())) 1)) hp
-    rwa [coeff_mul_X, coeff_zero] at h
+    have h := DFunLike.congr_fun (congrArg AddMonoidAlgebra.coeff hp) (d + Finsupp.single (Sum.inr (Sum.inl ())) 1)
+    rwa [coeff_mul_X, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply] at h
   rw [mem_nonZeroDivisors_iff]
   exact ⟨fun p hp ↦ key p (by rwa [mul_comm]), key⟩
 

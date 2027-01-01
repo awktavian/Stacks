@@ -286,7 +286,7 @@ theorem ker_constantCoeff_fin_one (B : Type u) [CommRing B] :
 theorem eq_zero_of_X_mul_eq_zero (B : Type u) [CommRing B] (p : MvPolynomial (Fin 1) B)
     (h : MvPolynomial.X 0 * p = 0) : p = 0 := by
   refine MvPolynomial.ext _ _ fun m => ?_
-  have hc := congrArg (MvPolynomial.coeff (Finsupp.single 0 1 + m)) h
+  have hc := DFunLike.congr_fun (congrArg AddMonoidAlgebra.coeff h) (Finsupp.single 0 1 + m)
   rwa [MvPolynomial.coeff_X_mul, MvPolynomial.coeff_zero] at hc
 
 /-- Two elements of a commutative ring generating the same principal ideal differ by a unit,

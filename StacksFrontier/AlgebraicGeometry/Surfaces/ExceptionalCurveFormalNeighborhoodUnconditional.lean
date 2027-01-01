@@ -215,8 +215,8 @@ public theorem coeff_mem_one_of_sum_genMonomial_mem {x y : formalNeighborhoodRin
     rw [hE.formalNeighborhoodSymbol_add 1 hax hby, hE.formalNeighborhoodSymbol_smul 1 a hx,
       hE.formalNeighborhoodSymbol_smul 1 b hy, hsx, hsy, hE.formalNeighborhoodSymbol_zero,
       hE.formalNeighborhoodSymbol_zero] at hsym
-    have h0 := congrArg (MvPolynomial.coeff (Finsupp.single 0 1)) hsym
-    have h1 := congrArg (MvPolynomial.coeff (Finsupp.single 1 1)) hsym
+    have h0 := DFunLike.congr_fun (congrArg AddMonoidAlgebra.coeff hsym) (Finsupp.single 0 1)
+    have h1 := DFunLike.congr_fun (congrArg AddMonoidAlgebra.coeff hsym) (Finsupp.single 1 1)
     simp only [MvPolynomial.coeff_add, MvPolynomial.coeff_C_mul, MvPolynomial.coeff_X',
       MvPolynomial.coeff_zero, Finsupp.single_eq_single_iff] at h0 h1
     simp only [↓reduceIte, mul_one, Fin.isValue, one_ne_zero, and_true,
