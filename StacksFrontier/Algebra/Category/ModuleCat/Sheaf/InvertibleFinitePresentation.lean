@@ -129,10 +129,10 @@ results are stated for `AlgebraicGeometry.RingedSpace.{u, u}` and `SheafOfModule
 the single universe the site `Opens X` forces and is the setting of
 Tag 01CB and of Tag 0B8J.
 
-**What is still not proved.** The parenthetical remark of Tag 0B8M, that the converse fails for a
-general ringed space, is not addressed here; see the implementation notes of
-`StacksFrontier/Algebra/Category/ModuleCat/Sheaf/InvertibleRankOneLocal.lean` for why the pinned
-Mathlib cannot supply a witness.
+**What is proved elsewhere.** The parenthetical remark of Tag 0B8M, that the converse fails for a
+general ringed space, is `Stacks.RingedSpace.exists_isInvertible_not_isFiniteLocallyFreeOfRank_one`
+of `StacksFrontier/AlgebraicGeometry/InvertibleCounterexample/Clause3.lean`, whose witness is the
+ideal `(2, 1 + √-5)` of `ℤ[√-5]` on a one-point space.
 
 ## References
 

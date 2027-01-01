@@ -57,10 +57,11 @@ sieve through which the point factors gives, on taking germs, a factorisation in
   tagged form of 05VB is `Stacks.isFlatModuleStalk_of_isFlat` in
   `StacksDraft.Ch18.Sec39.Tag05VB`, which is stated at `max v w`; see the implementation notes.
 * `Stacks.forall_isFlatModuleStalk_of_isFlat` : the forward implication of **Stacks 05VC**. The
-  converse is not proved here; see the implementation notes.
+  converse is `Stacks.isFlat_of_forall_isFlatModuleStalk`, downstream of this file; see the
+  implementation notes.
 * `Stacks.SheafOfModules.isFlat_of_mono_sheafTensorRight_map` : flatness of a sheaf of modules
   follows from the single statement that tensoring with it keeps the first map of a short exact
-  sequence a monomorphism. This reduces the converse half of Stacks 05VC to one named gap.
+  sequence a monomorphism. The converse half of Stacks 05VC is proved through this reduction.
 
 ## Implementation notes
 
@@ -99,14 +100,15 @@ this file is therefore written through the bundled semilinear map
 `PresheafOfModules.restrictₛₗ`, and every germ through the bundled `AddMonoidHom`
 `Stacks.toPresheafModuleFiber`; `rfl` bridges the remaining `0 = 0`.
 
-**The converse of 05VC is not proved.** By
+**The converse of 05VC is proved downstream**, as `Stacks.isFlat_of_forall_isFlatModuleStalk` of
+`StacksFrontier.Algebra.Category.ModuleCat.Sheaf.StalkTensorComparison`. By
 `Stacks.SheafOfModules.isFlat_of_mono_sheafTensorRight_map` it reduces to showing that
 `(Stacks.SheafOfModules.Tensor.sheafTensor O).flip.obj F` preserves the monomorphism of a short
 exact sequence, which in turn reduces, via `Stacks.mono_of_mono_sheafModuleFiber`, to a
 comparison of the stalk of a tensor product of sheaves of modules with the tensor product of the
 stalks (Stacks 03EL and 05V3) at the level of a general *site*. That comparison exists for a
-ringed *space* (`Stacks.SheafOfModules.TensorStalkRingedSpace.tensorStalkIso`) but not for a
-site, and it is not built here.
+ringed *space* as `Stacks.SheafOfModules.TensorStalkRingedSpace.tensorStalkIso`; the form needed
+for a site is built in that downstream file, not here.
 
 ## References
 
@@ -317,7 +319,8 @@ theorem isFlatModuleStalk_of_isFlat_freeUniverse (Φ : J.Point.{w})
 
 /-- The forward implication of **Stacks 05VC**: a flat sheaf of modules has flat stalks at every
 point of the site, in particular at every point of a conservative family. The conservativity of
-the family is used only for the converse, which is not proved here. -/
+the family is used only for the converse, `Stacks.isFlat_of_forall_isFlatModuleStalk`, which is
+proved downstream of this file. -/
 @[sga "4 V 1.6" "assertion 1"]
 theorem forall_isFlatModuleStalk_of_isFlat {I : Type*} (p : I → J.Point.{w})
     (hF : SheafOfModules.IsFlat F) : ∀ i, IsFlatModuleStalk (p i) O F :=
@@ -342,8 +345,8 @@ right-exactness half holds for every sheaf of modules
 `CategoryTheory.Functor.preservesFiniteLimits_iff_forall_exact_map_and_mono`, the conjunction of
 the exactness of the image of a short exact sequence — which right exactness already supplies —
 with the preservation of its monomorphism. So the monomorphism clause is all that is left, and
-this lemma is the statement of that reduction. It is the form in which the converse half of
-Stacks 05VC is still open. -/
+this lemma is the statement of that reduction. The converse half of Stacks 05VC,
+`Stacks.isFlat_of_forall_isFlatModuleStalk`, is proved from it. -/
 theorem isFlat_of_mono_sheafTensorRight_map
     (h : ∀ S : ShortComplex
         (_root_.SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf O)),

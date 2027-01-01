@@ -164,11 +164,14 @@ formally available, and that step is exactly
 `Stacks.ModuleUp.pullbackIsoUpModuleFunctor` below discharges everything after it: given that
 adjunction, `PresheafOfModules.pullback (ringUnit u O) ≅ upModuleFunctor u O` by uniqueness of
 left adjoints, and composing with `SheafOfModules.pullbackIso` gives the source's statement.
-The adjunction itself is NOT proved here.  Its two non-formal halves are the two linearity
-checks: that the Ab-level adjunction `Functor.lanAdjunction` carries a `u_p O`-linear map to an
-`O`-semilinear one (which is `upModule_unit_smul`), and that it carries an `O`-semilinear map
-to a `u_p O`-linear one (which needs `germ_jointly_surjective₂` and `germ_smul` together with a
-formula, not proved here, for the Kan-extension descent evaluated on a germ).
+The adjunction itself is not proved in this file; it is `Stacks.ModuleUp.upModuleAdjunction` of
+`StacksFrontier.Algebra.Category.ModuleCat.Presheaf.SiteUpColimitAdjunction`, which makes the
+comparison unconditional as `Stacks.ModuleUp.pullbackIsoUpModuleFunctorOfColimit`.  Its two
+non-formal halves are the two linearity checks: that the Ab-level adjunction
+`Functor.lanAdjunction` carries a `u_p O`-linear map to an `O`-semilinear one (which is
+`upModule_unit_smul`), and that it carries an `O`-semilinear map to a `u_p O`-linear one (which
+needs `germ_jointly_surjective₂` and `germ_smul` together with a formula, proved there as
+`descHom_abGerm`, for the Kan-extension descent evaluated on a germ).
 
 **Relation to `Stacks.PresheafOfModules.Pullback`.**  The six Kan-extension/colimit lemmas reused
   below

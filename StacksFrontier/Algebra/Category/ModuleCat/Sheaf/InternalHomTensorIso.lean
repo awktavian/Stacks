@@ -47,10 +47,14 @@ naturality is the naturality of that isomorphism.
 
 The two contravariant naturality statements, phrased with precomposition on the internal Hom
 sheaf (`internalHomMapLeft` of Stacks 03EN), and the value of the isomorphism on local pure
-tensors are not proved here. `pre_comp_ihomIsoInternalHomSecondFunctor` carries
-`MonoidalClosed.pre k` across the bridge to the conjugate of the tensor whiskering, which
-`Stacks.SheafOfModules.InternalHom.conjugateEquiv_tensoringLeft_map` identifies with
-precomposition by `k`.
+tensors are not proved here for this construction of the isomorphism. They are proved for the
+currying isomorphism `Stacks.SheafOfModules.InternalHom.sheafCurryIso` of
+`StacksFrontier.Algebra.Category.ModuleCat.Sheaf.InternalHomTensorCurrying`, as
+`sheafCurryIso_natural_left`, `sheafCurryIso_natural_middle` and `sheafCurryIso_hom_app_tmul`.
+`pre_comp_ihomIsoInternalHomSecondFunctor` carries `MonoidalClosed.pre k` across the bridge to the
+conjugate of the tensor whiskering, which
+`Stacks.SheafOfModules.InternalHom.conjugateEquiv_tensoringLeft_map` identifies with precomposition
+by `k`.
 
 **Universe narrowing, inherited from the chain and recorded rather than decided here.** The
 statements are at ring universe `max u v` and module universe `max u v` for a site with objects

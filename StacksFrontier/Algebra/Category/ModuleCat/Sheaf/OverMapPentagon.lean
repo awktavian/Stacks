@@ -71,8 +71,10 @@ comparisons are stated at that level for exactly this reason, and they determine
 they compute because `forget₂` is faithful — which is what
 `Stacks.SheafOfModules.overMapCompIso_assoc_of_forget₂` uses.
 
-**The one step that is still missing, and exactly where it stops.**  The reduction of the pentagon
-runs as follows, and every step of it is cheap:
+**The one step not performed in this file, and exactly where the direct route stops.**  The
+pentagon itself is `Stacks.SheafOfModules.overMapCompIso_assoc` of
+`StacksFrontier/Algebra/Category/ModuleCat/Sheaf/OverMapPentagonTransport.lean`, downstream of this
+file.  The direct reduction runs as follows, and every step of it is cheap:
 
     ext M A : 5
     apply (forget₂ (ModuleCat.{w} _) Ab).map_injective
@@ -109,10 +111,9 @@ with nothing else in the declaration.  Both routes away from it are exhausted:
   `R.obj.map (𝟙 _)`, which is not the identity ring map but only propositionally equal to it.
 
 So the residue is not a missing mathematical fact — every ingredient is proved here — but a single
-definitional identification that the elaborator cannot perform inside the fixed budget.  Closing
-it needs either a raised budget, which this round forbids, or a Mathlib-side change making
-`CategoryTheory.Sheaf.over` and `SheafOfModules.overMap` irreducible with `obj`/`map` simp lemmas,
-so that the layers are peeled by rewriting rather than by `whnf`.
+definitional identification that the elaborator cannot perform inside the fixed budget along this
+route.  `OverMapPentagonTransport.lean` discharges it without a raised budget, as
+`Stacks.SheafOfModules.forget₂_map_overMapCompIso_assoc`.
 
 **Relation to the pseudofunctor coherence for `pullHom` and `pullModComp`.**  The coherence that
 `CategoryTheory.Pseudofunctor.DescentData.pullHom_hom` needs for the quasi-coherent descent datum

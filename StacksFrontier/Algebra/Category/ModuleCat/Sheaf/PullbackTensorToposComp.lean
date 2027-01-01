@@ -58,10 +58,10 @@ be assembled one step at a time past step 2.
 `StacksFrontier.Algebra.Category.ModuleCat.Sheaf.PullbackTensorToposCompBilinear` takes it from
 here by *regrouping* the chain: those four steps compose to a single bijection on bilinear
 pairings, with which the two routes do correspond, and the composition law becomes one equation
-— `Stacks.SheafOfModules.pullbackTensorHomEquiv_comp_iff`. That one equation is still open, so
-the composition law for the comparison of Tag 03EL is not yet available, and neither is the
-composition law for the canonical map of Tag 0GMX that is read off it in
-`StacksFrontier.CategoryTheory.Sites.Modules.InternalHomAndFlatness.PullbackInternalHomFlat`.
+— `Stacks.SheafOfModules.pullbackTensorHomEquiv_comp_iff`. That equation is proved there, as
+`Stacks.SheafOfModules.pullbackTensorBilinEquiv_comp`, and the composition law for the chain of
+Tag 03EL is `Stacks.SheafOfModules.pullbackTensorHomEquiv_comp`. The composition law for the
+canonical map of Tag 0GMX, which is read off it, is a separate statement and is not treated here.
 
 ## References
 
