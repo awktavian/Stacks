@@ -223,7 +223,7 @@ theorem restrictScalars_symm_map_smul_id (M : ModuleCat.{w} R) (a : R) :
     (ModuleCat.restrictScalars.{w} e.symm.toRingHom).map (a • 𝟙 M) =
       e a • 𝟙 ((ModuleCat.restrictScalars.{w} e.symm.toRingHom).obj M) := by
   ext x
-  show a • x = e.symm.toRingHom (e a) • x
+  change a • x = e.symm.toRingHom (e a) • x
   simp
 
 /-- Restriction of scalars along `e.symm`, applied degreewise to cochain complexes, carries the
@@ -388,7 +388,7 @@ theorem isDerivedComplete_of_isNilpotent {I : Ideal A} (hI : IsNilpotent I) (K :
   apply isDerivedCompleteAt_of_isNilpotent
   have hfn : f ^ n ∈ I ^ n := Ideal.pow_mem_pow hf n
   rw [hn, Ideal.zero_eq_bot, Ideal.mem_bot] at hfn
-  exact ⟨n, by rw [smul_id_pow, hfn, zero_smul]⟩
+  exact ⟨n, by rw [smul_pow, one_pow, hfn, zero_smul]⟩
 
 /-- If `I` is nilpotent, the full subcategory of objects derived complete with respect to `I` is
 the whole category: its inclusion is an equivalence. -/
