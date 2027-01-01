@@ -60026,6 +60026,9 @@ public import StacksFrontier.RingTheory.Sequence.QuasiRegular.DegreeOne
 public import StacksFrontier.RingTheory.Sequence.QuasiRegular.Graded
 public import StacksFrontier.RingTheory.Sequence.QuasiRegular.GradedBasis
 public import StacksFrontier.RingTheory.Sequence.QuasiRegular.MonomialComparison
+public import StacksFrontier.RingTheory.Sequence.QuasiRegular.NonNoetherianLocal
+public import StacksFrontier.RingTheory.Sequence.QuasiRegular.Permutation
+public import StacksFrontier.RingTheory.Sequence.QuasiRegular.SeparatedConverse
 public import StacksFrontier.RingTheory.Sequence.QuasiRegular.SymmetricAlgebra
 public import StacksFrontier.RingTheory.Sequence.QuotientByMinimalGenerator
 public import StacksFrontier.RingTheory.Sequence.Regular.Append
